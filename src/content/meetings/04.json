@@ -1,0 +1,57 @@
+{
+  "n": 4,
+  "date": "2026-11-22",
+  "published": true,
+  "kicker": "הרצאת אורח",
+  "title": "מיכאל קלמן",
+  "speakers": [
+    "kalman"
+  ],
+  "location": {
+    "name": "אוניברסיטת רייכמן"
+  },
+  "topicsLabel": "על מה דיברנו",
+  "topics": [
+    "חדשנות וטרנספורמציה בכספים – איך זה נראה בפועל בארגון",
+    "מה באמת מבדיל מועמד אחד מאחר",
+    "איך מתנהלים נכון בצעדים הראשונים בארגון",
+    "מה נשאר חשוב גם כשהטכנולוגיה עושה חלק מהעבודה"
+  ],
+  "summary": [
+    "מיכאל, תודה על הזמן, על הפתיחות ועל התובנות.",
+    "ואחרי ההרצאה, השיחות המשיכו סביב השולחן."
+  ],
+  "reels": [
+    {
+      "id": "m04-recap",
+      "kind": "recap",
+      "title": "המפגש הרביעי: מיכאל קלמן",
+      "published": true
+    },
+    {
+      "id": "m04-promo",
+      "kind": "promo",
+      "title": "לקראת המפגש עם מיכאל קלמן",
+      "published": true
+    }
+  ],
+  "album": "m04",
+  "links": {
+    "instagram": [
+      {
+        "href": "https://www.instagram.com/p/DgCuHAPDBid/",
+        "label": "פוסט ההכרזה"
+      },
+      {
+        "href": "https://www.instagram.com/reel/DgCuN6ksLZC/",
+        "label": "ריל לפני המפגש"
+      },
+      {
+        "href": "https://www.instagram.com/reel/DgE5ckGsVoq/",
+        "label": "ריל הסיכום"
+      }
+    ],
+    "linkedin": []
+  },
+  "note": "AI stays modest on this page. Nothing built from the slides."
+}

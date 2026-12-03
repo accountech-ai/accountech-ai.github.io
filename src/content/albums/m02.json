@@ -1,0 +1,35 @@
+{
+  "title": "מפגש 02 · אוראל לוי",
+  "date": "2026-11-08",
+  "published": true,
+  "order": 0,
+  "meeting": 2,
+  "place": "אוניברסיטת רייכמן",
+  "cover": "photos/m02/orel-hall.jpg",
+  "photos": [
+    {
+      "src": "photos/m02/orel-hall.jpg",
+      "alt": "אוראל לוי מרצה מול כיתה מלאה"
+    },
+    {
+      "src": "photos/m02/orel-agenda.jpg",
+      "alt": "אוראל לוי פותח את ההרצאה"
+    },
+    {
+      "src": "photos/m02/orel-screen.jpg",
+      "alt": "אוראל לוי מרצה מול הכיתה"
+    },
+    {
+      "src": "photos/m02/room-full.jpg",
+      "alt": "הכיתה המלאה בהרצאה של אוראל לוי"
+    },
+    {
+      "src": "photos/m02/room-back.jpg",
+      "alt": "מבט מאחור על הכיתה המלאה"
+    },
+    {
+      "src": "photos/m02/orel-students.jpg",
+      "alt": "אוראל לוי משוחח עם סטודנטים אחרי ההרצאה"
+    }
+  ]
+}

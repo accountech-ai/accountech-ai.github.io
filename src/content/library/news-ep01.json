@@ -1,0 +1,28 @@
+{
+  "type": "series",
+  "kicker": "חדשות AI ופיננסים · פרק 1",
+  "title": "ה-AI בפיננסים כבר לא רק עונה על שאלות. הוא מזיז כסף אמיתי",
+  "date": "2026-11-12",
+  "published": true,
+  "order": 3,
+  "points": [
+    "סוכן AI שקונה מניות בשבילכם",
+    "12,700 סוכני AI בתוך בנק אחד",
+    "הבנקים נגד הסוכנים של הלקוחות"
+  ],
+  "description": [
+    "הטיפ: הכישרון הבא בפיננסים הוא לא לבצע את הפעולה, אלא להגדיר לסוכן מה מותר לו."
+  ],
+  "sources": "Fortune · PYMNTS · Federal Reserve Bank of Dallas",
+  "market": true,
+  "reels": [
+    {
+      "id": "news-ep01",
+      "kind": "clip",
+      "title": "חדשות AI ופיננסים · פרק 1",
+      "published": true
+    }
+  ],
+  "note": "date is for ordering only.",
+  "url": "https://www.instagram.com/reel/DfnEP3sPmQO/"
+}

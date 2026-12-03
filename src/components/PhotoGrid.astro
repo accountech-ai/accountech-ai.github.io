@@ -1,0 +1,68 @@
+---
+/**
+ * Real photos, optimised at build. A tap opens the lightbox (site script),
+ * which loads a 1800px WebP of the same photo.
+ */
+import { Image, getImage } from 'astro:assets';
+import { img } from '../lib/media';
+interface Props {
+  photos: { src: string; alt: string }[];
+  /** photos with the same group page through together in the lightbox */
+  group: string;
+  variant?: 'masonry' | 'strip';
+  limit?: number;
+}
+const { photos, group, variant = 'masonry', limit } = Astro.props;
+const list = limit ? photos.slice(0, limit) : photos;
+
+const LONG_EDGE = 1800;
+const items = await Promise.all(
+  list.map(async (p) => {
+    const meta = img(p.src);
+    const scale = Math.min(1, LONG_EDGE / Math.max(meta.width, meta.height));
+    const big = await getImage({ src: meta, width: Math.round(meta.width * scale), format: 'webp', quality: 80 });
+    const widths = [320, 480, 720, 960].filter((w) => w <= meta.width);
+    return { ...p, meta, big: big.src, widths: widths.length ? widths : [meta.width] };
+  }),
+);
+const sizes =
+  variant === 'strip'
+    ? '(min-width: 900px) 320px, 62vw'
+    : '(min-width: 1100px) 280px, (min-width: 700px) 32vw, 48vw';
+---
+<ul class:list={['photo-grid', variant]}>
+  {items.map((p) => (
+    <li>
+      <a href={p.big} data-lightbox={group} data-alt={p.alt} aria-label={`הגדלה: ${p.alt}`}>
+        <Image src={p.meta} alt={p.alt} widths={p.widths} sizes={sizes} quality={76} loading="lazy" decoding="async" />
+      </a>
+    </li>
+  ))}
+</ul>
+<style>
+  .photo-grid a {
+    display: block; position: relative; overflow: hidden; border-radius: var(--radius-sm);
+    background: var(--ink-1); box-shadow: 0 0 0 1px var(--line-soft);
+  }
+  .photo-grid img { width: 100%; height: auto; transition: transform .6s var(--ease), filter .3s; }
+  .photo-grid a:hover img { transform: scale(1.035); filter: brightness(1.06); }
+  .photo-grid a:focus-visible { outline-offset: 2px; }
+
+  /* masonry: CSS columns, photos keep their own shape */
+  .masonry { columns: 2; column-gap: 10px; }
+  .masonry li { break-inside: avoid; margin-bottom: 10px; }
+  @media (min-width: 700px) { .masonry { columns: 3; column-gap: 14px; } .masonry li { margin-bottom: 14px; } }
+  @media (min-width: 1100px) { .masonry { columns: 4; } }
+
+  /* strip: one row that scrolls sideways, photos at one height */
+  .strip {
+    display: flex; gap: 10px; overflow-x: auto; overscroll-behavior-inline: contain;
+    scroll-snap-type: inline mandatory; scrollbar-width: none;
+    padding-inline: var(--gutter); margin-inline: calc(-1 * var(--gutter));
+    scroll-padding-inline: var(--gutter);
+  }
+  .strip::-webkit-scrollbar { display: none; }
+  .strip li { flex: none; scroll-snap-align: start; }
+  .strip a { height: clamp(200px, 34vw, 300px); }
+  .strip img { height: 100%; width: auto; max-width: none; }
+</style>

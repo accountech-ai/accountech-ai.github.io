@@ -1,0 +1,989 @@
+<title>מפגש 5 ב-EY · Accountech AI</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+/* Meeting-5 mini-site: RSVP + talk + speaker + getting there + rides.
+   Same ground and tokens as checkin/index.html - keep them in step. */
+:root{
+  direction:rtl;
+  --ink-0:#0E061C; --wine:#4C1246;
+  --lilac:#C082E2; --sky:#61A5FA; --paper:#FFFFFF;
+  --mist:#D2C6E6; --dim:#9F90BC; --rose:#FFB4C8; --mint:#7FE3C1; --ey:#FFE600;
+  --line:rgba(192,130,226,.24); --line-soft:rgba(255,255,255,.09);
+  --glass:rgba(255,255,255,.055);
+  --sans:"Heebo","Segoe UI",system-ui,sans-serif;
+  --latin:"Poppins","Heebo",system-ui,sans-serif;
+  --col:760px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:70px}
+body{
+  margin:0; min-height:100svh; background:var(--ink-0); color:var(--mist);
+  font-family:var(--sans); font-weight:300; font-size:16.5px; line-height:1.6;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+h1,h2,h3,p{margin:0}
+bdi,.en{direction:ltr; unicode-bidi:isolate}
+.en{font-family:var(--latin)}
+
+.ground{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+  background:
+    radial-gradient(120% 75% at 78% 0%,   #3A1550 0%, transparent 62%),
+    radial-gradient(110% 70% at 10% 18%,  #241040 0%, transparent 58%),
+    radial-gradient(130% 80% at 88% 74%,  var(--wine) 0%, transparent 60%),
+    linear-gradient(170deg,#1B0D31 0%,#150929 46%,#1E0B2E 100%);
+}
+.bloom{position:absolute; border-radius:50%; filter:blur(60px); opacity:.5;
+  animation:drift 34s ease-in-out infinite alternate}
+.bloom.b1{width:78vw; height:78vw; max-width:640px; max-height:640px; top:-16vw; right:-22vw;
+  background:radial-gradient(circle,rgba(150,74,190,.55),transparent 66%)}
+.bloom.b2{width:88vw; height:88vw; max-width:700px; max-height:700px; bottom:-22vw; left:-24vw;
+  background:radial-gradient(circle,rgba(97,165,250,.18),transparent 66%); animation-duration:48s; animation-delay:-12s}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)} to{transform:translate3d(-4%,5%,0) scale(1.1)}}
+
+main{position:relative; z-index:1; width:100%; max-width:var(--col); margin:0 auto; padding:0 16px 40px}
+
+/* ─────────────────  sticky section nav  ───────────────── */
+.nav{position:sticky; top:0; z-index:50; margin:0 -16px; padding:10px 16px;
+  background:rgba(14,6,28,.72); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line-soft); transform:translateY(-110%); transition:transform .35s cubic-bezier(.2,.9,.3,1)}
+.nav.on{transform:none}
+.nav ul{list-style:none; margin:0; padding:0; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a{display:block; white-space:nowrap; padding:7px 13px; border-radius:99px; font-size:14px; font-weight:500;
+  color:var(--dim); text-decoration:none; border:1px solid transparent; transition:all .2s}
+.nav a.cur{color:var(--paper); border-color:var(--line); background:rgba(192,130,226,.14)}
+.nav a:focus-visible{outline:2px solid var(--lilac); outline-offset:2px}
+
+/* ─────────────────  hero  ───────────────── */
+.hero{padding:clamp(34px,9vw,64px) 0 10px}
+.lock{display:flex; align-items:center; gap:16px; margin-bottom:26px}
+.lock .disc{width:64px; height:64px; filter:drop-shadow(0 0 14px rgba(192,130,226,.45))}
+.lock .x{font-size:22px; color:var(--dim)}
+.lock .ey{height:48px; width:auto}
+.eyebrow{font-family:var(--latin); font-size:13px; font-weight:600; letter-spacing:.04em;
+  color:var(--lilac); margin-bottom:10px}
+.hero h1{font-size:clamp(40px,11vw,72px); font-weight:900; color:var(--paper);
+  line-height:1.02; letter-spacing:-.03em; margin-bottom:14px}
+.grad{background:linear-gradient(95deg,var(--lilac),var(--sky)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.lede{font-size:18px; color:var(--mist); max-width:34em; text-wrap:pretty}
+
+.count{display:flex; gap:10px; margin:26px 0 18px; direction:rtl}
+.count div{flex:1; max-width:110px; text-align:center; padding:12px 6px 10px; border-radius:16px;
+  background:var(--glass); border:1px solid var(--line)}
+.count b{display:block; font-family:var(--latin); font-size:clamp(26px,8vw,38px); font-weight:700; color:var(--paper);
+  line-height:1.05; font-variant-numeric:tabular-nums}
+.count span{font-size:12.5px; color:var(--dim)}
+.count.live div{border-color:var(--mint)}
+
+.event{display:flex; flex-direction:column; gap:2px; padding:14px 18px; margin-bottom:18px;
+  border-inline-start:2px solid var(--lilac); background:linear-gradient(90deg,transparent,rgba(192,130,226,.07))}
+.event b{color:var(--paper); font-weight:700; font-size:16.5px}
+.event span{font-size:14.5px; color:var(--dim)}
+
+/* gift strip */
+.gift{all:unset; box-sizing:border-box; cursor:pointer; position:relative; display:flex; align-items:center; gap:16px; width:100%;
+  padding:14px 18px; border-radius:18px; overflow:hidden;
+  background:linear-gradient(110deg,rgba(255,230,0,.12),rgba(192,130,226,.16) 55%,rgba(97,165,250,.14));
+  border:1px solid rgba(255,230,0,.35)}
+.gift:focus-visible{outline:2px solid var(--ey); outline-offset:3px}
+.gift .gtxt b{display:block; color:var(--paper); font-size:18px; font-weight:800; line-height:1.3}
+.gift .gtxt small{font-size:13.5px; color:var(--mist)}
+.box{position:relative; flex:none; width:54px; height:54px}
+.box i{position:absolute; display:block}
+.box .bd{left:7px; right:7px; bottom:4px; height:30px; border-radius:4px; background:linear-gradient(160deg,#C082E2,#7A4BC9)}
+.box .ld{left:3px; right:3px; top:12px; height:12px; border-radius:4px; background:linear-gradient(160deg,#D9A6F2,#9C6BE0);
+  transform-origin:20% 100%; transition:transform .55s cubic-bezier(.3,1.6,.5,1)}
+.box .rb{left:24px; width:6px; top:12px; bottom:4px; background:var(--ey); border-radius:2px}
+.box .bw{left:15px; top:2px; width:24px; height:12px; transition:transform .55s cubic-bezier(.3,1.6,.5,1)}
+.box .bw::before,.box .bw::after{content:""; position:absolute; top:0; width:11px; height:10px; border:3px solid var(--ey); border-radius:50% 50% 10% 50%}
+.box .bw::before{left:0; transform:rotate(-20deg)} .box .bw::after{right:0; transform:scaleX(-1) rotate(-20deg)}
+.gift:not(.open) .box{animation:wiggle 3.2s ease-in-out infinite}
+@keyframes wiggle{0%,82%,100%{transform:rotate(0)} 86%{transform:rotate(-9deg)} 90%{transform:rotate(8deg)} 94%{transform:rotate(-5deg)}}
+.gift.open .ld{transform:translate(-6px,-14px) rotate(-28deg)}
+.gift.open .bw{transform:translate(-8px,-16px) rotate(-28deg)}
+.spark{position:absolute; width:7px; height:7px; border-radius:2px; pointer-events:none;
+  animation:burst .9s cubic-bezier(.1,.8,.3,1) forwards}
+@keyframes burst{from{transform:translate(0,0) rotate(0); opacity:1} to{transform:translate(var(--dx),var(--dy)) rotate(260deg); opacity:0}}
+
+/* ─────────────────  sections  ───────────────── */
+.sec{padding:64px 0 8px}
+.kick{display:flex; align-items:center; gap:10px; font-family:var(--latin); font-size:12.5px; font-weight:600;
+  letter-spacing:.14em; color:var(--lilac); margin-bottom:10px}
+.kick::after{content:""; flex:1; height:1px; background:linear-gradient(270deg,var(--line),transparent)}
+.sec h2{font-size:clamp(28px,7.4vw,42px); font-weight:900; color:var(--paper); line-height:1.1; letter-spacing:-.02em; margin-bottom:10px; text-wrap:balance}
+.sec .intro{font-size:17px; margin-bottom:24px; max-width:36em; text-wrap:pretty}
+.card{padding:18px; background:var(--glass); border:1px solid var(--line); border-radius:18px}
+.muted{color:var(--dim); font-size:13.5px}
+
+/* ─────────────────  RSVP form (unchanged flow)  ───────────────── */
+.rsvp{max-width:520px}
+form{display:flex; flex-direction:column; gap:14px}
+.stack{display:flex; flex-direction:column; gap:14px}
+.row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.field label{display:block; font-size:13.5px; font-weight:500; color:var(--dim); margin-bottom:6px}
+.hint{font-size:12.5px; color:var(--dim); opacity:.8; margin-top:6px}
+input[type=text],input[type=tel],input[type=time],select{width:100%; font:inherit; font-size:17px; font-weight:400; color:var(--paper);
+  background:rgba(255,255,255,.06); border:1px solid var(--line-soft); border-radius:12px;
+  padding:13px 14px; outline:none; transition:border-color .2s, background .2s; color-scheme:dark}
+select{appearance:none; -webkit-appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
+  background-position:16px 52%,22px 52%; background-size:6px 6px; background-repeat:no-repeat; padding-left:36px}
+select option{background:#1B0D31}
+input[type=tel],input[type=time]{direction:ltr; text-align:right; font-family:var(--latin); letter-spacing:.02em}
+input::placeholder{color:rgba(210,198,230,.42)}
+input:focus,select:focus{border-color:var(--lilac); background-color:rgba(255,255,255,.09)}
+.legend{font-size:clamp(19px,5.4vw,22px); font-weight:800; color:var(--paper); line-height:1.3; margin:0}
+.choices{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.choice{position:relative}
+.choice input{position:absolute; opacity:0; inset:0; margin:0; cursor:pointer}
+.choice span{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  min-height:76px; padding:12px 10px; text-align:center; border-radius:14px;
+  border:1px solid var(--line-soft); background:rgba(255,255,255,.04);
+  font-size:16.5px; font-weight:700; color:var(--mist);
+  transition:border-color .2s, background .2s, color .2s, transform .16s cubic-bezier(.2,.9,.3,1)}
+.choice small{font-size:12.5px; font-weight:400; color:var(--dim)}
+.choice input:checked + span{border-color:var(--lilac); color:var(--paper);
+  background:linear-gradient(160deg,rgba(192,130,226,.22),rgba(97,165,250,.12)); box-shadow:inset 0 0 0 1px var(--lilac)}
+.choice input:active + span{transform:scale(.97)}
+.choice input:focus-visible + span{outline:2px solid var(--lilac); outline-offset:3px}
+.btn{display:flex; align-items:center; justify-content:center; gap:9px; width:100%;
+  font-family:var(--sans); font-size:17px; font-weight:800; color:#170A26; text-decoration:none;
+  padding:15px 22px; border-radius:14px; border:0; cursor:pointer;
+  background:linear-gradient(100deg,var(--lilac),var(--sky)); box-shadow:0 10px 30px -10px rgba(192,130,226,.75);
+  transition:transform .16s cubic-bezier(.2,.9,.3,1), opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6; cursor:default}
+.btn:focus-visible,.link:focus-visible,.ghost:focus-visible{outline:2px solid var(--lilac); outline-offset:3px}
+.ghost{display:inline-flex; align-items:center; justify-content:center; gap:8px; font:inherit; font-size:14.5px; font-weight:600;
+  color:var(--paper); text-decoration:none; padding:10px 14px; border-radius:12px; cursor:pointer;
+  background:rgba(255,255,255,.06); border:1px solid var(--line); transition:background .2s}
+.ghost:hover{background:rgba(255,255,255,.11)}
+.link{font:inherit; font-size:14px; color:var(--lilac); background:none; border:0;
+  padding:6px 0; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+.err{font-size:14.5px; color:var(--rose); min-height:1em}
+.err a{color:var(--paper)}
+.done{display:flex; flex-direction:column; align-items:center; text-align:center; padding:28px 18px}
+.done .disc{width:96px; height:96px; margin-bottom:18px; animation:pop .7s cubic-bezier(.2,1.4,.4,1) backwards;
+  filter:drop-shadow(0 0 14px rgba(192,130,226,.45))}
+.done h3{font-size:clamp(24px,6.6vw,30px); font-weight:900; color:var(--paper); line-height:1.15; margin-bottom:8px}
+.done .gline{margin:14px 0 4px; padding:8px 14px; border-radius:99px; font-size:14.5px; font-weight:600; color:var(--paper);
+  background:rgba(255,230,0,.1); border:1px solid rgba(255,230,0,.3)}
+@keyframes pop{from{transform:scale(.6); opacity:0}}
+
+
+/* ─────────────────  speaker  ───────────────── */
+.ran{display:grid; gap:18px; align-items:end}
+@media (min-width:700px){.ran{grid-template-columns:260px 1fr}}
+.ran .ph{position:relative; border-radius:22px; overflow:hidden; aspect-ratio:1/1; max-width:300px;
+  background:radial-gradient(80% 70% at 50% 30%,rgba(192,130,226,.35),transparent 70%),linear-gradient(170deg,#2A1146,#170A2B)}
+.ran .ph img{position:absolute; inset:auto 0 0 0; width:100%; height:auto}
+.ran h3{font-size:clamp(30px,8vw,40px); font-weight:900; color:var(--paper); line-height:1.05}
+.ran .role{font-size:16px; color:var(--lilac); font-weight:500; margin:4px 0 12px}
+.ran .bio{font-size:16.5px; text-wrap:pretty}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:22px 0 14px}
+.stats div{text-align:center; padding:14px 6px; border-radius:16px; background:var(--glass); border:1px solid var(--line)}
+.stats b{display:block; font-family:var(--latin); font-size:clamp(22px,6.4vw,32px); font-weight:700; color:var(--paper); direction:ltr; font-variant-numeric:tabular-nums}
+.stats span{font-size:12.5px; color:var(--dim); line-height:1.3; display:block}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px}
+.chips span{font-size:13.5px; padding:6px 12px; border-radius:99px; border:1px solid var(--line-soft); background:rgba(255,255,255,.04)}
+.pod{margin-top:26px}
+.pod h4{margin:0 0 4px; font-size:19px; font-weight:800; color:var(--paper); line-height:1.3}
+.pod .frame{position:relative; border-radius:16px; overflow:hidden; aspect-ratio:16/9; background:#000; margin-top:12px}
+.pod iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+.moments{display:grid; gap:10px; margin-top:12px}
+
+/* ─────────────────  map  ───────────────── */
+.tabs{display:flex; gap:6px; margin-bottom:12px; overflow-x:auto; scrollbar-width:none}
+.tabs button{flex:none; font:inherit; font-size:15px; font-weight:600; color:var(--dim); padding:9px 16px; border-radius:99px; cursor:pointer;
+  background:rgba(255,255,255,.04); border:1px solid var(--line-soft); transition:all .2s}
+.tabs button[aria-selected=true]{color:var(--paper); border-color:var(--lilac); background:rgba(192,130,226,.16)}
+.tabs button:focus-visible{outline:2px solid var(--lilac); outline-offset:2px}
+#map{height:min(62vh,440px); border-radius:18px; overflow:hidden; border:1px solid var(--line); background:#120822}
+.maplibregl-map{font-family:var(--sans)}
+.maplibregl-popup-content{background:#1B0D31; color:var(--mist); border:1px solid var(--line); border-radius:12px; padding:10px 14px;
+  font-size:14px; line-height:1.5; direction:rtl; text-align:right; box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.maplibregl-popup-content b{color:var(--paper)} .maplibregl-popup-content a{color:var(--lilac)}
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:#1B0D31}
+.maplibregl-popup-anchor-top .maplibregl-popup-tip{border-bottom-color:#1B0D31}
+.maplibregl-ctrl-group{background:#1B0D31!important; border:1px solid var(--line)}
+.maplibregl-ctrl-group button+button{border-top-color:var(--line)!important}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
+.maplibregl-ctrl-attrib{direction:ltr; font-size:10px}
+.maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(14,6,28,.75)!important; color:var(--dim)}
+.maplibregl-ctrl-attrib a{color:var(--mist)!important}
+.maplibregl-ctrl-attrib-button{filter:invert(1)}
+.maplibregl-cooperative-gesture-screen{font-family:var(--sans); font-size:17px; font-weight:600; direction:rtl}
+.maplibregl-marker{cursor:pointer}
+.pin{display:grid; place-items:center; width:36px; height:36px; border-radius:50% 50% 50% 6px; transform:rotate(-45deg);
+  font-family:var(--latin); font-weight:700; font-size:14px; box-shadow:0 6px 16px rgba(0,0,0,.45); border:2px solid rgba(255,255,255,.85)}
+.pin span{transform:rotate(45deg)}
+.pin.r{background:linear-gradient(160deg,var(--lilac),#7A4BC9); color:#fff}
+.pin.e{background:var(--ey); color:#2E2E38}
+.pin.p{width:28px; height:28px; border-radius:8px; transform:none; background:#2B6BE0; color:#fff; font-size:13px}
+.pin.p span{transform:none}
+.pin.t{width:28px; height:28px; border-radius:50%; transform:none; background:#1B0D31; color:var(--paper); font-size:14px; border-color:var(--sky)}
+.pin.t span{transform:none}
+.how{margin-top:14px}
+.how h3{font-size:19px; font-weight:800; color:var(--paper); margin-bottom:8px}
+.steps{list-style:none; margin:0 0 14px; padding:0; display:flex; flex-direction:column; gap:10px; counter-reset:s}
+.steps li{position:relative; padding-inline-start:38px; font-size:15.5px; counter-increment:s}
+.steps li::before{content:counter(s); position:absolute; inset-inline-start:0; top:0; width:26px; height:26px; border-radius:50%;
+  display:grid; place-items:center; font-family:var(--latin); font-size:13px; font-weight:700; color:#170A26; background:linear-gradient(140deg,var(--lilac),var(--sky))}
+.steps b{color:var(--paper)}
+.go{display:flex; flex-wrap:wrap; gap:8px}
+.pk{display:grid; gap:10px; margin-bottom:12px}
+.pk button{all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px;
+  background:rgba(255,255,255,.04); border:1px solid var(--line-soft); transition:border-color .2s}
+.pk button:hover,.pk button:focus-visible{border-color:var(--lilac)}
+.pk .pin{flex:none}
+.pk b{display:block; color:var(--paper); font-weight:700; font-size:15.5px}
+.pk small{font-size:13px; color:var(--dim)}
+.pk .d{margin-inline-start:auto; font-family:var(--latin); font-size:13px; color:var(--mist); white-space:nowrap}
+
+/* ─────────────────  rides  ───────────────── */
+.rtabs{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px}
+.rtabs button{font:inherit; font-size:15.5px; font-weight:700; color:var(--dim); padding:12px 8px; border-radius:14px; cursor:pointer;
+  background:rgba(255,255,255,.04); border:1px solid var(--line-soft)}
+.rtabs button b{font-family:var(--latin); margin-inline-start:6px; padding:1px 8px; border-radius:99px; background:rgba(255,255,255,.08); font-size:13px}
+.rtabs button[aria-selected=true]{color:var(--paper); border-color:var(--lilac); background:linear-gradient(160deg,rgba(192,130,226,.2),rgba(97,165,250,.1))}
+.rtabs button:focus-visible{outline:2px solid var(--lilac); outline-offset:2px}
+.filters{display:flex; gap:6px; overflow-x:auto; scrollbar-width:none; margin-bottom:12px}
+.filters button{flex:none; font:inherit; font-size:13.5px; color:var(--dim); padding:6px 12px; border-radius:99px; cursor:pointer;
+  background:none; border:1px solid var(--line-soft)}
+.filters button[aria-pressed=true]{color:var(--paper); border-color:var(--lilac)}
+.list{display:grid; gap:10px; min-height:90px}
+.ride{display:grid; grid-template-columns:auto 1fr auto; gap:12px; align-items:center; padding:14px; border-radius:16px;
+  background:var(--glass); border:1px solid var(--line); animation:rin .5s cubic-bezier(.16,.84,.34,1) backwards}
+@keyframes rin{from{opacity:0; transform:translateY(8px)}}
+.ride .t{font-family:var(--latin); font-size:20px; font-weight:700; color:var(--paper); text-align:center; line-height:1; min-width:58px}
+.ride .t small{display:block; font-family:var(--sans); font-size:11.5px; font-weight:400; color:var(--dim); margin-top:4px}
+.ride .who b{color:var(--paper); font-weight:700; font-size:16px}
+.ride .who p{font-size:14px; color:var(--mist); line-height:1.4}
+.ride .who .note{font-size:13px; color:var(--dim)}
+.ride .acts{display:flex; flex-direction:column; gap:6px; align-items:stretch}
+.wa{display:inline-flex; align-items:center; justify-content:center; gap:6px; padding:9px 12px; border-radius:12px; text-decoration:none;
+  font-size:14px; font-weight:700; color:#06240F; background:#25D366}
+.wa svg{width:16px; height:16px}
+.wa:focus-visible{outline:2px solid var(--paper); outline-offset:2px}
+.del{font:inherit; font-size:12.5px; color:var(--rose); background:none; border:0; cursor:pointer; text-decoration:underline}
+.mine{border-color:var(--sky)}
+.empty{padding:22px; text-align:center; border-radius:16px; border:1px dashed var(--line); color:var(--dim); font-size:15px}
+.add{margin-top:16px}
+.add summary{list-style:none; cursor:pointer}
+.add summary::-webkit-details-marker{display:none}
+.add[open] summary{margin-bottom:12px}
+.status{font-size:12.5px; color:var(--dim); display:flex; align-items:center; gap:6px; margin-bottom:10px}
+.status i{width:8px; height:8px; border-radius:50%; background:var(--dim)}
+.status.ok i{background:var(--mint); box-shadow:0 0 0 4px rgba(127,227,193,.15); animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(127,227,193,0)}}
+
+/* ─────────────────  footer  ───────────────── */
+.foot{margin-top:72px; padding-top:26px; border-top:1px solid var(--line-soft); display:flex; flex-direction:column; align-items:center; gap:16px}
+.foot .band{width:min(100%,420px); height:auto; opacity:.9}
+.foot p{font-family:var(--latin); font-size:11px; letter-spacing:.18em; color:var(--dim); opacity:.7; direction:ltr}
+
+.rise{animation:rise .8s cubic-bezier(.16,.84,.34,1) backwards}
+@keyframes rise{from{opacity:0; transform:translateY(14px)}}
+.reveal{opacity:0; transform:translateY(18px); transition:opacity .7s cubic-bezier(.16,.84,.34,1), transform .7s cubic-bezier(.16,.84,.34,1)}
+.reveal.in{opacity:1; transform:none}
+[hidden]{display:none!important}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+@media (max-width:420px){.nav a{padding:7px 10px; font-size:13.5px} .nav ul{gap:2px} .row{grid-template-columns:1fr} .ride{grid-template-columns:auto 1fr} .ride .acts{grid-column:1/-1; flex-direction:row; justify-content:space-between}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important} .reveal{opacity:1; transform:none} html{scroll-behavior:auto}}
+</style>
+
+<div class="ground" aria-hidden="true"><div class="bloom b1"></div><div class="bloom b2"></div></div>
+
+<main>
+  <nav class="nav" id="nav" aria-label="ניווט באתר">
+    <ul>
+      <li><a href="#rsvp">מגיעים?</a></li>
+      <li><a href="#ran">מי זה רן</a></li>
+      <li><a href="#map-sec">איך מגיעים</a></li>
+      <li><a href="#rides">טרמפים</a></li>
+    </ul>
+  </nav>
+
+  <!-- ═════════════  HERO  ═════════════ -->
+  <header class="hero" id="top">
+    <div class="lock rise"><img class="disc" id="disc" src="../assets/club-disc-320.png" alt="Accountech AI"><span class="x" aria-hidden="true">×</span><img class="ey" src="../assets/ey-white-180.png" alt="EY"></div>
+    <p class="eyebrow rise" id="eyebrow"></p>
+    <h1 class="rise">נתראה <span class="grad" id="h1place"></span></h1>
+    <p class="lede rise">כל מה שצריך לערב הזה במקום אחד: אישור הגעה, מי המרצה, איך מגיעים, איפה חונים, ומי לוקח את מי.</p>
+
+    <div class="count rise" id="count" role="timer" aria-live="off">
+      <div><b id="cd">–</b><span>ימים</span></div>
+      <div><b id="ch">–</b><span>שעות</span></div>
+      <div><b id="cm">–</b><span>דקות</span></div>
+      <div><b id="cs">–</b><span>שניות</span></div>
+    </div>
+
+    <div class="event rise" id="event"><b id="evSpeaker"></b><span id="evWhen"></span></div>
+
+    <button type="button" class="gift rise" id="gift" aria-live="polite">
+      <span class="box" aria-hidden="true"><i class="bd"></i><i class="rb"></i><i class="ld"></i><i class="bw"></i></span>
+      <span class="gtxt"><b id="giftT">מחכה לכם הפתעה חמודה</b><small id="giftS">הקישו על הקופסה</small></span>
+    </button>
+  </header>
+
+  <!-- ═════════════  RSVP  ═════════════ -->
+  <section class="sec" id="rsvp">
+    <p class="kick"><span class="en">01</span> אישור הגעה</p>
+    <h2>מגיעים?</h2>
+    <p class="intro" id="sub"></p>
+
+    <div class="rsvp">
+      <div id="ask">
+        <form id="f" novalidate>
+          <div class="card stack">
+            <div class="row">
+              <div class="field"><label for="first">שם פרטי</label>
+                <input id="first" type="text" autocomplete="given-name" required></div>
+              <div class="field"><label for="last">שם משפחה</label>
+                <input id="last" type="text" autocomplete="family-name" required></div>
+            </div>
+            <div class="field"><label for="phone">טלפון נייד</label>
+              <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="050-0000000" maxlength="16" required>
+              <p class="hint" id="phoneHint"></p></div>
+          </div>
+          <div class="card stack" role="radiogroup" aria-labelledby="goingQ">
+            <p class="legend" id="goingQ">מגיעים?</p>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="going" value="מגיע/ה"><span>כן<small>שמרו לי אישור כניסה</small></span></label>
+              <label class="choice"><input type="radio" name="going" value="לא מגיע/ה"><span>לא<small>הפעם לא אגיע</small></span></label>
+            </div>
+          </div>
+          <p class="err" id="err" role="alert"></p>
+          <button class="btn" id="go" type="submit">שליחה</button>
+        </form>
+      </div>
+
+      <div class="card done" id="done" hidden>
+        <img class="disc" id="doneDisc" alt="">
+        <h3 id="doneTitle"></h3>
+        <p id="doneSub"></p>
+        <p class="gline" id="doneGift" hidden>🎁 מחכה לכם הפתעה חמודה</p>
+        <button type="button" class="link" id="change">שינוי תשובה</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════  SPEAKER  ═════════════ -->
+  <section class="sec" id="ran">
+    <p class="kick"><span class="en">02</span> מי זה רן</p>
+    <div class="ran reveal">
+      <div class="ph"><img src="../assets/ran-matoki.webp" alt="רן מתוקי" loading="lazy"></div>
+      <div>
+        <h3>רן מתוקי</h3>
+        <p class="role">מייסד <span class="en">Matoki Strategic Finance</span></p>
+        <p class="bio">מייסד פירמת בוטיק המתמחה במימון וצמיחה של חברות טכנולוגיה. בעל ניסיון של מעל 20 שנה כ-<span class="en">CFO</span> בחברות תעשייתיות וחברות תוכנה, בישראל, ארה״ב ואירופה. גיוסי הון בהיקף של 650 מיליון דולר ו-7 מיליארד דולר באקזיטים. חבר בוועדת השקעות מוסדית, מרצה באקדמיה ומוליך סדנאות צמיחה לבכירים.</p>
+      </div>
+    </div>
+    <div class="stats reveal" id="stats">
+      <div><b data-to="20" data-fmt="+">0</b><span>שנה כ-<span class="en">CFO</span></span></div>
+      <div><b data-to="650" data-fmt="$M">0</b><span>גיוסי הון</span></div>
+      <div><b data-to="7" data-fmt="$B">0</b><span>באקזיטים</span></div>
+    </div>
+    <div class="chips reveal"><span>🇮🇱 ישראל · ארה״ב · אירופה</span><span>ועדת השקעות מוסדית</span><span>מרצה באקדמיה</span><span>סדנאות צמיחה לבכירים</span></div>
+    <a class="ghost reveal" href="https://www.linkedin.com/in/ran-matoki/" target="_blank" rel="noopener">רן ב-<span class="en">LinkedIn</span> ↗</a>
+
+    <div class="pod reveal">
+      <p class="kick" style="margin-bottom:6px">להאזין לפני</p>
+      <h4 id="podTitle">בקריירה, הדרך הקצרה ביותר בין שתי נקודות היא בכלל לא קו ישר</h4>
+      <p class="muted">רן בשיחה עם ליאור זהבי מ-<span class="en">InBalance</span></p>
+      <div class="frame"><iframe id="podFrame" title="הפודקאסט עם רן מתוקי ב-Spotify" loading="lazy"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen
+        src="https://open.spotify.com/embed/episode/7hA9MZnF2cTQO1kcYE9YTD/video?utm_source=generator"></iframe></div>
+      <div class="moments" id="moments" hidden></div>
+      <p style="margin-top:10px"><a class="link" href="https://open.spotify.com/episode/7hA9MZnF2cTQO1kcYE9YTD" target="_blank" rel="noopener">לפתוח ב-<span class="en">Spotify</span> ↗</a></p>
+    </div>
+  </section>
+
+  <!-- ═════════════  MAP  ═════════════ -->
+  <section class="sec" id="map-sec">
+    <p class="kick"><span class="en">03</span> איך מגיעים</p>
+    <h2 id="mapH">מרייכמן <span class="grad">ל-<bdi>EY</bdi></span></h2>
+    <p class="intro">המפגש במשרדי <bdi>EY</bdi> במידטאון, צמוד לתחנת רכבת השלום ולעזריאלי.</p>
+
+    <div class="tabs" role="tablist" aria-label="דרך הגעה">
+      <button role="tab" id="t-car" aria-selected="true" aria-controls="p-car">🚗 ברכב</button>
+      <button role="tab" id="t-train" aria-selected="false" aria-controls="p-train">🚆 ברכבת</button>
+      <button role="tab" id="t-park" aria-selected="false" aria-controls="p-park">🅿️ חניה</button>
+    </div>
+    <div id="map" role="region" aria-label="מפה"></div>
+
+    <div class="how" id="p-car" role="tabpanel" aria-labelledby="t-car">
+      <h3 id="carH">נסיעה של כ-<bdi id="carKm"></bdi> ק״מ</h3>
+      <ol class="steps">
+        <li>יוצאים מרייכמן לכיוון <b>כביש 2 או נתיבי איילון</b> דרומה.</li>
+        <li>יורדים ביציאה <b>השלום</b> ונכנסים לדרך מנחם בגין.</li>
+        <li>מידטאון, <b>דרך מנחם בגין 144א</b>. התכנסות ב-18:30.</li>
+      </ol>
+      <p class="muted" id="carNote" style="margin-bottom:12px"></p>
+      <div class="go">
+        <a class="ghost" id="waze" target="_blank" rel="noopener"><span class="en">Waze</span> ↗</a>
+        <a class="ghost" id="gmCar" target="_blank" rel="noopener"><span class="en">Google Maps</span> ↗</a>
+        <a class="ghost" href="#rides">צריכים טרמפ? ←</a>
+      </div>
+    </div>
+
+    <div class="how" id="p-train" role="tabpanel" aria-labelledby="t-train" hidden>
+      <h3>רכבת עד השלום, ומשם ברגל</h3>
+      <ol class="steps">
+        <li>מגיעים ל<b>תחנת רכבת הרצליה</b>. מרייכמן זה <bdi id="hrzKm"></bdi> ק״מ, כ-<bdi id="hrzMin"></bdi> דקות ברגל, אז עדיף אוטובוס או טרמפ. <span class="en">Moovit</span> ימצא את הקו.</li>
+        <li>רכבת לכיוון תל אביב, יורדים ב<b>תל אביב השלום</b>.</li>
+        <li>מהתחנה למידטאון: <bdi id="tlvKm"></bdi> ק״מ, כ-<bdi id="tlvMin"></bdi> דקות הליכה.</li>
+      </ol>
+      <p class="muted" style="margin-bottom:12px">הקו בין התחנות במפה סכמטי. זמני נסיעה ולוחות זמנים עדכניים יש באפליקציות.</p>
+      <div class="go">
+        <a class="ghost" id="moovit" target="_blank" rel="noopener"><span class="en">Moovit</span> ↗</a>
+        <a class="ghost" id="gmTransit" target="_blank" rel="noopener"><span class="en">Google Maps</span> ↗</a>
+        <a class="ghost" href="https://www.rail.co.il/" target="_blank" rel="noopener">רכבת ישראל ↗</a>
+      </div>
+    </div>
+
+    <div class="how" id="p-park" role="tabpanel" aria-labelledby="t-park" hidden>
+      <h3>חניונים ליד מידטאון</h3>
+      <div class="pk" id="pk"></div>
+      <p class="muted">מיקומים מ-<span class="en">OpenStreetMap</span>. לא מצאנו מחירים מאומתים, אז תבדקו בשלט בכניסה לחניון או באפליקציה. המרחק הוא בקו אווירי.</p>
+    </div>
+  </section>
+
+  <!-- ═════════════  RIDES  ═════════════ -->
+  <section class="sec" id="rides">
+    <p class="kick"><span class="en">04</span> טרמפים</p>
+    <h2>מי לוקח <span class="grad">את מי?</span></h2>
+    <p class="intro">יש לכם אוטו ומקום פנוי? צריכים הסעה? מוסיפים נסיעה, וכל מי שנכנס רואה אותה מיד. הקשר ישיר, בוואטסאפ.</p>
+
+    <p class="status" id="rStatus"><i></i><span>מתחבר…</span></p>
+    <div class="rtabs" role="tablist" aria-label="סוג נסיעה">
+      <button role="tab" id="rt-offer" aria-selected="true">מציעים טרמפ<b id="nOffer">0</b></button>
+      <button role="tab" id="rt-need" aria-selected="false">מחפשים טרמפ<b id="nNeed">0</b></button>
+    </div>
+    <div class="filters" id="filters" aria-label="סינון לפי אזור"></div>
+    <div class="list" id="list" aria-live="polite"></div>
+
+    <details class="add card" id="addBox">
+      <summary class="btn" id="addBtn">+ להוסיף נסיעה</summary>
+      <form id="rf" novalidate>
+        <div class="choices" role="radiogroup" aria-label="מה אתם">
+          <label class="choice"><input type="radio" name="kind" value="offer" checked><span>🚗 יש לי מקום<small>אני נוהג/ת</small></span></label>
+          <label class="choice"><input type="radio" name="kind" value="need"><span>🙋 צריך/ה טרמפ<small>מחפש/ת הסעה</small></span></label>
+        </div>
+        <div class="row">
+          <div class="field"><label for="rName">שם</label><input id="rName" type="text" maxlength="40" autocomplete="name" required></div>
+          <div class="field"><label for="rPhone">טלפון לוואטסאפ</label><input id="rPhone" type="tel" inputmode="numeric" placeholder="050-0000000" maxlength="16" required></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="rArea">יוצאים מ…</label><select id="rArea"></select></div>
+          <div class="field"><label for="rNote2">נקודה מדויקת <span class="muted">(לא חובה)</span></label><input id="rNote2" type="text" maxlength="60" placeholder="למשל: שער ראשי"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="rTime">שעת יציאה</label><input id="rTime" type="time" value="17:45" step="300" required></div>
+          <div class="field"><label for="rSeats" id="seatsL">מקומות פנויים</label><select id="rSeats"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        </div>
+        <div class="field"><label for="rNote">הערה <span class="muted">(לא חובה)</span></label><input id="rNote" type="text" maxlength="120" placeholder="למשל: חוזר/ת גם לרייכמן אחרי"></div>
+        <p class="hint">השם, האזור, השעה והטלפון יופיעו בלוח לכל מי שיש לו את הלינק, כדי שיוכלו לפנות אליכם. אפשר למחוק בכל רגע מהטלפון הזה.</p>
+        <p class="err" id="rErr" role="alert"></p>
+        <button class="btn" id="rGo" type="submit">לפרסם בלוח</button>
+      </form>
+    </details>
+  </section>
+
+  <footer class="foot">
+    <img class="band" src="../assets/partners-band-white.svg" alt="רייכמן · InBalance · אריסון ליד">
+    <p>ACCOUNTECH AI × EY</p>
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ── the evening ─────────────────────────────────────────────────────────
+   One event per page load. To reuse the page, change EVENT and FORM (a new
+   Google Form per event keeps each guest list in its own Sheet). */
+const EVENT = {
+  n:       5,
+  date:    "2026-11-29",
+  start:   "2026-11-29T18:30:00+02:00",   // התכנסות, Israel winter time
+  speaker: "רן מתוקי · מייסד Matoki Strategic Finance",
+  place:   "EY",             // shown as "ב-EY"
+  time:    "התכנסות 18:30 · מתחילים 19:00",
+  address: "מידטאון, דרך מנחם בגין 144א, תל אביב",
+};
+
+/* ── Google Form behind the RSVP ─────────────────────────────────────────
+   Posts straight to the form's /formResponse, so answers land in its linked Sheet. */
+const FORM = {
+  id:    "1FAIpQLSc6kSrhW582DwsPa8zSv5GKc6woWpZ0rIglsSuQIgG183_UHQ",   // "אישור הגעה – מפגש 5 · EY"
+  first: "entry.1969058051",
+  last:  "entry.1736429621",
+  phone: "entry.549804240",
+  going: "entry.66582956",     // options must match the radio values exactly
+};
+
+/* ── ride board: Supabase project accountech-ey-rides ─────────────────────
+   Public anon key by design: RLS allows read; writes only via add_ride /
+   delete_ride, and deleting needs the token only the poster's browser holds. */
+const SB = {
+  url: "https://kyvxnvolfjxgynfyjvqx.supabase.co",
+  key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt5dnhudm9sZmp4Z3luZnlqdnF4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUzNzc5MzQsImV4cCI6MjExMDk1MzkzNH0.ZY_Po92kO0nL3xsrlykvpliPx01appO62Yi-cBzo-tE",
+};
+
+/* ── podcast moments: [seconds, title, short line] - filled when Ido sends the clips */
+const MOMENTS = [];
+
+/* routes from route.py (OSRM over OpenStreetMap), inlined by build.py */
+const ROUTES = /*ROUTES*/null;
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const iso = s => `<bdi>${esc(s)}</bdi>`;
+const KEY = "acc-rsvp:";
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} },
+};
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* 050-1234567, 0501234567, +972 50 123 4567, 972501234567 → 050-1234567 */
+function normPhone(raw) {
+  let p = String(raw || "").replace(/\D/g, "");
+  if (p.startsWith("972")) p = "0" + p.slice(3);
+  return /^05\d{8}$/.test(p) ? `${p.slice(0, 3)}-${p.slice(3)}` : null;
+}
+
+/* ═════════════ hero ═════════════ */
+const [, mo, d] = EVENT.date.split("-");
+const weekday = new Date(EVENT.date + "T12:00").toLocaleDateString("he-IL", { weekday: "long" });
+$("eyebrow").innerHTML = `מפגש <bdi>${pad(EVENT.n)}</bdi> · <bdi>${d}.${mo}</bdi> · הרצאת חוץ`;
+$("h1place").innerHTML = `ב-${iso(EVENT.place)}?`;
+$("evSpeaker").textContent = EVENT.speaker;
+$("evWhen").innerHTML = [`${weekday}, ${d}.${mo}`, EVENT.time, EVENT.address].map(esc).join("<br>");
+
+const T0 = new Date(EVENT.start).getTime();
+function tick() {
+  let s = Math.max(0, Math.floor((T0 - Date.now()) / 1000));
+  if (s === 0) {
+    $("count").classList.add("live");
+    $("count").innerHTML = `<div style="max-width:none"><b>${Date.now() - T0 < 4 * 3600e3 ? "עכשיו!" : "היה מדהים 💜"}</b><span>${Date.now() - T0 < 4 * 3600e3 ? "נתראה במידטאון" : "תודה שהגעתם"}</span></div>`;
+    return;
+  }
+  $("cd").textContent = Math.floor(s / 86400); s %= 86400;
+  $("ch").textContent = pad(Math.floor(s / 3600)); s %= 3600;
+  $("cm").textContent = pad(Math.floor(s / 60));
+  $("cs").textContent = pad(s % 60);
+  setTimeout(tick, 1000 - (Date.now() % 1000));
+}
+tick();
+
+/* the gift: a surprise, no details - that's the point */
+$("gift").addEventListener("click", () => {
+  const g = $("gift");
+  if (g.classList.contains("open")) return;
+  g.classList.add("open");
+  $("giftT").innerHTML = "את זה תגלו ב-<bdi>29.11</bdi> 🎁";
+  $("giftS").textContent = "הפתעה חמודה מחכה לכם במפגש";
+  if (reduce) return;
+  const box = g.querySelector(".box").getBoundingClientRect(), gr = g.getBoundingClientRect();
+  const cols = ["#FFE600", "#C082E2", "#61A5FA", "#FFFFFF", "#7FE3C1"];
+  for (let i = 0; i < 26; i++) {
+    const sp = document.createElement("i");
+    sp.className = "spark";
+    const a = Math.random() * Math.PI * 2, r = 50 + Math.random() * 90;
+    sp.style.cssText = `left:${box.left - gr.left + 24}px;top:${box.top - gr.top + 18}px;background:${cols[i % cols.length]};--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r - 30}px;animation-delay:${Math.random() * .12}s`;
+    g.appendChild(sp);
+    setTimeout(() => sp.remove(), 1200);
+  }
+});
+
+/* ═════════════ RSVP (same flow, same Sheet) ═════════════ */
+$("sub").innerHTML = `המפגש הבא אצל ${iso(EVENT.place)}, והכניסה לבניין רק עם אישור שמכינים מראש. חצי דקה ואתם ברשימה.`;
+$("phoneHint").innerHTML = `רק בשביל אישור הכניסה ל-${iso(EVENT.place)}.`;
+$("doneDisc").src = $("disc").src;   // one inlined copy of the disc, not two
+
+function showDone(v, again) {
+  $("ask").hidden = true; $("done").hidden = false;
+  const yes = v.going.startsWith("מגיע");   // also the old "מגיע/ה בוודאות"
+  $("doneTitle").innerHTML = yes
+    ? `מעולה, ${esc(v.first)}. <span class="grad">נתראה ב-${iso(EVENT.place)}.</span>`
+    : `תודה שעדכנת, ${esc(v.first)}. <span class="grad">נתראה בפעם הבאה.</span>`;
+  $("doneSub").textContent = (again ? (yes ? "כבר אישרת הגעה. " : "כבר עדכנת שלא תגיע/י. ") : "")
+    + (yes ? "ניפגש שם 💜" : "משהו השתנה? אפשר לחזור לכאן ולשנות 💜");
+  $("doneGift").hidden = !yes;
+  $("change").textContent = yes ? "לא אוכל להגיע? שינוי תשובה" : "בכל זאת מגיע/ה? שינוי תשובה";
+}
+
+const me = store.get("me");
+if (me) { $("first").value = me.first || ""; $("last").value = me.last || ""; $("phone").value = me.phone || ""; }
+const prev = store.get("done:" + EVENT.n);
+if (prev) showDone(prev, true);
+/* changing an answer just sends again: the Sheet keeps every row, and its "סיכום" tab takes the latest per phone */
+$("change").onclick = () => {
+  $("done").hidden = true; $("ask").hidden = false; $("go").disabled = false; $("go").textContent = "עדכון תשובה";
+  const cur = store.get("done:" + EVENT.n);
+  const wasYes = !!(cur && cur.going && cur.going.startsWith("מגיע"));
+  document.querySelector(`input[name=going][value="${wasYes ? "לא מגיע/ה" : "מגיע/ה"}"]`).checked = true;
+};
+
+function fields(v) { return [[FORM.first, v.first], [FORM.last, v.last], [FORM.phone, v.phone], [FORM.going, v.going]]; }
+function prefillUrl(v) {
+  const p = new URLSearchParams({ usp: "pp_url" });
+  for (const [k, val] of fields(v)) p.set(k, val);
+  return `https://docs.google.com/forms/d/e/${FORM.id}/viewform?${p}`;
+}
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const clean = s => s.trim().replace(/\s+/g, " ");
+  const going = document.querySelector("input[name=going]:checked");
+  const v = { first: clean($("first").value), last: clean($("last").value), phone: normPhone($("phone").value), going: going && going.value };
+  const err = $("err"); err.textContent = "";
+  if (!v.first) { err.textContent = "חסר שם פרטי."; $("first").focus(); return; }
+  if (!v.last)  { err.textContent = "חסר שם משפחה."; $("last").focus(); return; }
+  if (!v.phone) { err.textContent = "מספר נייד בפורמט 05X-XXXXXXX, בבקשה."; $("phone").focus(); return; }
+  if (!v.going) { err.textContent = "מגיעים? כן או לא."; return; }
+
+  const go = $("go"); go.disabled = true; go.textContent = "שולחים…";
+  const body = new URLSearchParams();
+  for (const [k, val] of fields(v)) body.set(k, val);
+  try {
+    // no-cors: Google answers with an opaque response, so a resolved fetch is the success signal
+    await fetch(`https://docs.google.com/forms/d/e/${FORM.id}/formResponse`, { method: "POST", mode: "no-cors", body });
+    store.set("me", { first: v.first, last: v.last, phone: v.phone });
+    store.set("done:" + EVENT.n, v);
+    $("phone").value = v.phone;
+    showDone(v, false);
+    prefillRide();
+  } catch (x) {
+    go.disabled = false; go.textContent = "שליחה";
+    err.innerHTML = `השליחה לא עברה. <a href="${prefillUrl(v)}" target="_blank" rel="noopener">שלחו מכאן ←</a>`;
+  }
+});
+
+
+/* ═════════════ speaker: counters, podcast moments ═════════════ */
+function count(el) {
+  const to = +el.dataset.to, f = el.dataset.fmt, t0 = performance.now(), dur = 1300;
+  const fmt = v => f === "+" ? v + "+" : f === "$M" ? "$" + v + "M" : "$" + v + "B";
+  if (reduce) { el.textContent = fmt(to); return; }
+  const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(to * e)); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+if (MOMENTS.length) {
+  const mm = s => `${Math.floor(s / 60)}:${pad(s % 60)}`;
+  $("moments").innerHTML = MOMENTS.map(([s, t, line]) => `
+    <a class="ghost" style="justify-content:space-between" href="https://open.spotify.com/episode/7hA9MZnF2cTQO1kcYE9YTD?t=${s}" target="_blank" rel="noopener">
+      <span><b style="color:var(--paper)">${esc(t)}</b><br><span class="muted">${esc(line)}</span></span><span class="en">▶ ${mm(s)}</span></a>`).join("");
+  $("moments").hidden = false;
+}
+
+/* reveal on scroll + counters */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("in");
+  if (e.target.id === "stats") e.target.querySelectorAll("b[data-to]").forEach(count);
+  io.unobserve(e.target);
+}), { threshold: .18 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+/* sticky nav: appears after the hero, highlights the section in view */
+const navLinks = [...document.querySelectorAll(".nav a")];
+const secs = { rsvp: $("rsvp"), ran: $("ran"), map: $("map-sec"), rides: $("rides") };
+function onScroll() {
+  $("nav").classList.toggle("on", scrollY > $("top").offsetHeight * .6);
+  let cur = null;
+  for (const [k, el] of Object.entries(secs)) if (el.getBoundingClientRect().top < innerHeight * .4) cur = k;
+  navLinks.forEach(a => a.classList.toggle("cur", a.getAttribute("href") === "#" + (cur === "map" ? "map-sec" : cur)));
+  const a = document.querySelector(".nav a.cur"), ul = document.querySelector(".nav ul");
+  if (a && a !== onScroll.last && ul.scrollWidth > ul.clientWidth) {   // keep the current chip in view (RTL: scrollLeft runs 0 → negative)
+    onScroll.last = a;
+    ul.scrollTo({ left: a.offsetLeft - ul.offsetLeft + a.offsetWidth / 2 - ul.clientWidth / 2 - (ul.scrollWidth - ul.clientWidth), behavior: reduce ? "auto" : "smooth" });
+  }
+}
+addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+/* ═════════════ map ═════════════ */
+const PTS = {
+  reichman: [32.17625, 34.83709], ey: [32.07728, 34.79335],
+  hashalom: [32.07356, 34.79316], herzliya: [32.16324, 34.81834],
+};
+/* public, paid parking near Midtown - OpenStreetMap, 22.11.2026 */
+const PARKING = [
+  { name: "חניון מידטאון", sub: "בתוך המתחם", at: [32.07728, 34.79335], src: "WeWork" },
+  { name: "חניון עזריאלי 2", sub: "חניון קומות", at: [32.07361, 34.79165] },
+  { name: "חניון היובל", sub: "חניון תת-קרקעי", at: [32.07282, 34.78852] },
+  { name: "חניון גולדה", sub: "חניון תת-קרקעי", at: [32.07697, 34.78704] },
+];
+const meters = (a, b) => {
+  const R = 6371e3, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r;
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+const ll = p => p.join(",");
+$("waze").href = `https://waze.com/ul?ll=${ll(PTS.ey)}&navigate=yes`;
+$("gmCar").href = `https://www.google.com/maps/dir/?api=1&origin=${ll(PTS.reichman)}&destination=${ll(PTS.ey)}&travelmode=driving`;
+$("gmTransit").href = `https://www.google.com/maps/dir/?api=1&origin=${ll(PTS.reichman)}&destination=${ll(PTS.ey)}&travelmode=transit`;
+$("moovit").href = `https://moovitapp.com/?from=${encodeURIComponent("אוניברסיטת רייכמן")}&fll=${PTS.reichman.join("_")}&to=${encodeURIComponent("מידטאון, דרך מנחם בגין 144")}&tll=${PTS.ey.join("_")}&lang=he`;
+if (ROUTES) {
+  $("carKm").textContent = ROUTES.car.km;
+  $("carNote").textContent = `בלי פקקים זה כ-${ROUTES.car.min} דקות. ביום ראשון בערב איילון עמוס, אז שווה לבדוק ב-Waze לפני שיוצאים.`;
+  $("hrzKm").textContent = ROUTES.walk_hrz.km; $("hrzMin").textContent = ROUTES.walk_hrz.min;
+  $("tlvKm").textContent = ROUTES.walk_tlv.km; $("tlvMin").textContent = ROUTES.walk_tlv.min;
+} else {
+  $("carH").textContent = "ברכב";
+}
+$("pk").innerHTML = PARKING.map((p, i) => `
+  <button type="button" data-i="${i}"><span class="pin p"><span>P</span></span>
+    <span><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span>
+    <span class="d">${i === 0 ? "במקום" : "~" + (Math.round(meters(p.at, PTS.ey) / 10) * 10) + " מ׳"}</span></button>`).join("");
+
+/* MapLibre on OpenFreeMap's dark style: free, no key, and - unlike OSM's own
+   tile servers - no Referer check, so it also works inside the WhatsApp /
+   Instagram in-app browsers and from a file:// copy. */
+let map, mapOk = false, curTab = "car";
+const lnglat = p => [p[1], p[0]];
+const LINES = {
+  car: ROUTES ? [{ id: "car", line: ROUTES.car.line, color: "#C082E2", w: 4 }]
+              : [{ id: "car", line: [PTS.reichman, PTS.ey], color: "#C082E2", w: 3, dash: [2, 2] }],
+  train: [
+    ...(ROUTES ? [{ id: "walkH", line: ROUTES.walk_hrz.line, color: "#7FE3C1", w: 3, dash: [.6, 1.8] }] : []),
+    { id: "rail", line: [PTS.herzliya, PTS.hashalom], color: "#61A5FA", w: 4, dash: [2.2, 1.4] },
+    ...(ROUTES ? [{ id: "walkT", line: ROUTES.walk_tlv.line, color: "#7FE3C1", w: 3, dash: [.6, 1.8] }] : []),
+  ],
+  park: [],
+};
+const marks = { base: [], car: [], train: [], park: [] };
+function pin(cls, txt, at, html, group) {
+  const el = document.createElement("div");   // MapLibre owns this element's transform, so the rotated pin goes inside
+  el.innerHTML = `<div class="pin ${cls}"><span>${txt}</span></div>`;
+  const round = cls === "p" || cls === "t";
+  const m = new maplibregl.Marker({ element: el, anchor: round ? "center" : "bottom", offset: round ? [0, 0] : [0, -4] })
+    .setLngLat(lnglat(at)).setPopup(new maplibregl.Popup({ offset: round ? 16 : 30, closeButton: false }).setHTML(html));
+  marks[group].push(m);
+  return m;
+}
+function mapFail() {
+  $("map").innerHTML = `<p class="empty" style="margin:16px">המפה לא נטענה במכשיר הזה. <a class="link" href="https://www.google.com/maps/search/?api=1&query=${ll(PTS.ey)}" target="_blank" rel="noopener">פתחו את המיקום ב-Google Maps</a></p>`;
+}
+function boundsFor(k) {
+  const pts = k === "park" ? [PTS.ey, ...PARKING.map(p => p.at)] : [PTS.reichman, PTS.ey];
+  const b = new maplibregl.LngLatBounds(lnglat(pts[0]), lnglat(pts[0]));
+  pts.forEach(p => b.extend(lnglat(p)));
+  return b;
+}
+function initMap() {
+  if (!window.maplibregl) return mapFail();
+  try {
+    // Hebrew labels need the RTL shaping plugin
+    if (maplibregl.getRTLTextPluginStatus() === "unavailable")
+      maplibregl.setRTLTextPlugin("https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js", true);
+    map = new maplibregl.Map({
+      container: "map", style: "https://tiles.openfreemap.org/styles/dark",
+      bounds: boundsFor("car"), fitBoundsOptions: { padding: 48 },
+      attributionControl: { compact: true }, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false,
+      locale: {
+        "CooperativeGesturesHandler.WindowsHelpText": "Ctrl + גלגלת כדי להתקרב",
+        "CooperativeGesturesHandler.MacHelpText": "⌘ + גלגלת כדי להתקרב",
+        "CooperativeGesturesHandler.MobileHelpText": "הזיזו את המפה עם שתי אצבעות",
+      },
+    });
+  } catch (e) { return mapFail(); }
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+  map.touchZoomRotate.disableRotation();
+
+  pin("r", "R", PTS.reichman, "<b>אוניברסיטת רייכמן</b><br>הרצליה", "base");
+  pin("e", "EY", PTS.ey, `<b>EY · מידטאון</b><br>${esc(EVENT.address)}<br>${esc(EVENT.time)}`, "base");
+  pin("t", "🚆", PTS.herzliya, "<b>תחנת רכבת הרצליה</b>", "train");
+  pin("t", "🚆", PTS.hashalom, "<b>תחנת תל אביב השלום</b>", "train");
+  PARKING.forEach((p, i) => {
+    if (i === 0) return;   // the Midtown garage sits under the EY pin
+    p.m = pin("p", "P", p.at, `<b>${esc(p.name)}</b><br>${esc(p.sub)}<br><a href="https://waze.com/ul?ll=${ll(p.at)}&navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze ↗</a>`, "park");
+  });
+  marks.base.forEach(m => m.addTo(map));
+
+  map.on("load", () => {
+    // street and place names in Hebrew where OSM has them, in the club's purple palette
+    const paint = (id, prop, v) => { try { if (map.getLayer(id)) map.setPaintProperty(id, prop, v); } catch (e) {} };
+    for (const l of map.getStyle().layers) {
+      if (l.type === "symbol" && map.getLayoutProperty(l.id, "text-field") != null) {
+        map.setLayoutProperty(l.id, "text-field", ["coalesce", ["get", "name:he"], ["get", "name"]]);
+        paint(l.id, "text-color", l.id.startsWith("place_city") || l.id === "place_town" ? "#F1E8FF" : "#CDBBEA");
+        paint(l.id, "text-halo-color", "#140A24");
+      }
+    }
+    paint("background", "background-color", "#170B2B");
+    paint("water", "fill-color", "#0B0618");
+    paint("landuse_park", "fill-color", "rgba(127,227,193,.07)");
+    paint("landcover_wood", "fill-color", "rgba(127,227,193,.05)");
+    paint("building", "fill-color", "#22133A");
+    paint("highway_minor", "line-color", "#33224F");
+    paint("highway_path", "line-color", "#2A1C42");
+    paint("highway_major_casing", "line-color", "#120822");
+    paint("highway_major_inner", "line-color", "#4E3778");
+    paint("highway_major_subtle", "line-color", "#4E3778");
+    paint("highway_motorway_casing", "line-color", "#120822");
+    paint("highway_motorway_inner", "line-color", "#6A4B9E");
+    paint("highway_motorway_subtle", "line-color", "#6A4B9E");
+    ["railway", "railway_transit", "railway_minor"].forEach(id => paint(id, "line-color", "#3F5E92"));
+    for (const [k, list] of Object.entries(LINES)) for (const L of list) {
+      map.addSource(L.id, { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: L.line.map(lnglat) } } });
+      map.addLayer({ id: L.id + "-glow", type: "line", source: L.id, layout: { "line-cap": "round", "line-join": "round", visibility: "none" },
+        paint: { "line-color": L.color, "line-width": L.w + 9, "line-opacity": .2, "line-blur": 4 } });
+      map.addLayer({ id: L.id, type: "line", source: L.id, layout: { "line-cap": L.dash ? "butt" : "round", "line-join": "round", visibility: "none" },
+        paint: { "line-color": L.color, "line-width": L.w, ...(L.dash ? { "line-dasharray": L.dash } : {}) } });
+    }
+    mapOk = true;
+    show(curTab, true);
+  });
+  map.on("error", e => { if (!mapOk && e && e.error && /style|Failed to fetch/i.test(String(e.error.message))) mapFail(); });
+}
+function show(k, instant) {
+  curTab = k;
+  ["car", "train", "park"].forEach(x => {
+    $("t-" + x).setAttribute("aria-selected", x === k);
+    $("p-" + x).hidden = x !== k;
+  });
+  if (!mapOk) return;
+  for (const [x, list] of Object.entries(LINES)) for (const L of list)
+    for (const id of [L.id + "-glow", L.id]) map.setLayoutProperty(id, "visibility", x === k ? "visible" : "none");
+  for (const x of ["car", "train", "park"]) marks[x].forEach(m => x === k ? m.addTo(map) : m.remove());
+  map.fitBounds(boundsFor(k), { padding: k === "park" ? 70 : 48, duration: instant || reduce ? 0 : 900 });
+}
+["car", "train", "park"].forEach(k => $("t-" + k).addEventListener("click", () => show(k)));
+$("pk").addEventListener("click", e => {
+  const b = e.target.closest("button[data-i]"); if (!b || !mapOk) return;
+  const p = PARKING[+b.dataset.i];
+  marks.park.forEach(m => m.getPopup().isOpen() && m.togglePopup());
+  map.flyTo({ center: lnglat(p.at), zoom: 16.5, duration: reduce ? 0 : 900 });
+  if (p.m) map.once("moveend", () => p.m.togglePopup());
+  $("map").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+});
+initMap();
+
+/* ═════════════ rides ═════════════ */
+const AREAS = ["רייכמן (הרצליה)", "תל אביב", "רמת גן / גבעתיים", "פתח תקווה", "רעננה / כפר סבא", "הוד השרון / רמת השרון", "נתניה", "ראשון לציון / חולון / בת ים", "מודיעין", "ירושלים", "אחר"];
+$("rArea").innerHTML = AREAS.map(a => `<option>${esc(a)}</option>`).join("");
+const MINE_KEY = "acc-rides:mine";
+const mine = (() => { try { return JSON.parse(localStorage.getItem(MINE_KEY)) || {}; } catch (e) { return {}; } })();
+const saveMine = () => { try { localStorage.setItem(MINE_KEY, JSON.stringify(mine)); } catch (e) {} };
+let rides = [], tab = "offer", areaF = null;
+
+const H_ = { apikey: SB.key, Authorization: "Bearer " + SB.key, "Content-Type": "application/json" };
+async function api(path, opts = {}) {
+  const r = await fetch(SB.url + "/rest/v1/" + path, { ...opts, headers: { ...H_, ...(opts.headers || {}) } });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw Object.assign(new Error(j && j.message || r.status), { body: j });
+  return j;
+}
+function status(ok, txt) { $("rStatus").className = "status" + (ok ? " ok" : ""); $("rStatus").lastElementChild.textContent = txt; }
+async function load() {
+  try {
+    rides = await api("rides?select=*&event=eq.5&order=depart_at.asc,created_at.asc");
+    status(true, live ? "מתעדכן בזמן אמת" : "מעודכן");
+    render();
+  } catch (e) {
+    status(false, "אין חיבור ללוח כרגע. נסו לרענן בעוד רגע.");
+    if (!rides.length) $("list").innerHTML = `<p class="empty">הלוח לא נטען. רעננו את הדף בעוד רגע.</p>`;
+  }
+}
+const waNum = p => "972" + p.replace(/\D/g, "").slice(1);
+const WA_ICON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5 0a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.2c0-.1-.2-.2-.5-.3z"/></svg>';
+function placeOf(r) { return r.area === "אחר" ? (r.area_note || "אחר") : r.area + (r.area_note ? " · " + r.area_note : ""); }
+function render() {
+  const off = rides.filter(r => r.kind === "offer"), need = rides.filter(r => r.kind === "need");
+  $("nOffer").textContent = off.length; $("nNeed").textContent = need.length;
+  const list = (tab === "offer" ? off : need);
+  const areas = [...new Set(list.map(r => r.area))];
+  if (areaF && !areas.includes(areaF)) areaF = null;
+  $("filters").innerHTML = areas.length > 1
+    ? [`<button type="button" aria-pressed="${!areaF}" data-a="">הכול</button>`, ...areas.map(a => `<button type="button" aria-pressed="${areaF === a}" data-a="${esc(a)}">${esc(a)}</button>`)].join("")
+    : "";
+  const shown = list.filter(r => !areaF || r.area === areaF);
+  if (!shown.length) {
+    $("list").innerHTML = `<p class="empty">${tab === "offer" ? "עוד אין טרמפים בלוח. יש לכם אוטו? תהיו הראשונים 🚗" : "אף אחד עוד לא ביקש טרמפ. צריכים? תוסיפו את עצמכם 🙋"}</p>`;
+    return;
+  }
+  $("list").innerHTML = shown.map(r => {
+    const place = placeOf(r), isMine = !!mine[r.id];
+    const msg = r.kind === "offer"
+      ? `היי ${r.name}! ראיתי בלוח הטרמפים של Accountech שיש לך מקום מ${place} ב-${r.depart_at} למפגש ב-EY. נשאר מקום בשבילי? 🙏`
+      : `היי ${r.name}! ראיתי בלוח הטרמפים של Accountech שצריך טרמפ מ${place} למפגש ב-EY. יש לי מקום באוטו 🚗`;
+    return `<article class="ride${isMine ? " mine" : ""}">
+      <div class="t">${esc(r.depart_at)}<small>יציאה</small></div>
+      <div class="who"><b>${esc(r.name)}</b>
+        <p>מ${esc(place)} · ${r.kind === "offer" ? `${r.seats} ${r.seats === 1 ? "מקום פנוי" : "מקומות פנויים"}` : `${r.seats === 1 ? "צריך/ה מקום אחד" : `צריכים ${r.seats} מקומות`}`}</p>
+        ${r.note ? `<p class="note">${esc(r.note)}</p>` : ""}</div>
+      <div class="acts">${isMine
+        ? `<span class="muted">הנסיעה שלך</span><button type="button" class="del" data-del="${r.id}">מחיקה</button>`
+        : `<a class="wa" href="https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">${WA_ICON}וואטסאפ</a>`}</div>
+    </article>`;
+  }).join("");
+}
+$("rt-offer").onclick = () => { tab = "offer"; areaF = null; $("rt-offer").setAttribute("aria-selected", true); $("rt-need").setAttribute("aria-selected", false); render(); };
+$("rt-need").onclick = () => { tab = "need"; areaF = null; $("rt-need").setAttribute("aria-selected", true); $("rt-offer").setAttribute("aria-selected", false); render(); };
+$("filters").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; areaF = b.dataset.a || null; render(); });
+$("list").addEventListener("click", async e => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  if (!confirm("למחוק את הנסיעה מהלוח?")) return;
+  const id = +b.dataset.del;
+  try {
+    const ok = await api("rpc/delete_ride", { method: "POST", body: JSON.stringify({ p_id: id, p_token: mine[id] }) });
+    if (ok) { delete mine[id]; saveMine(); }
+    load();
+  } catch (x) { alert("המחיקה לא עברה. נסו שוב."); }
+});
+
+/* the form */
+document.querySelectorAll("input[name=kind]").forEach(r => r.addEventListener("change", () => {
+  $("seatsL").textContent = r.value === "offer" && r.checked ? "מקומות פנויים" : "כמה מקומות צריך";
+  if (r.checked && r.value === "need") $("rSeats").value = "1";
+}));
+function prefillRide() {
+  const m = store.get("me");
+  if (m) { if (!$("rName").value) $("rName").value = [m.first, m.last].filter(Boolean).join(" "); if (!$("rPhone").value) $("rPhone").value = m.phone || ""; }
+}
+prefillRide();
+$("rf").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("rErr"); err.textContent = "";
+  const kind = document.querySelector("input[name=kind]:checked").value;
+  const name = $("rName").value.trim().replace(/\s+/g, " ");
+  const phone = normPhone($("rPhone").value);
+  const area = $("rArea").value, note2 = $("rNote2").value.trim(), time = $("rTime").value;
+  if (name.length < 2) { err.textContent = "חסר שם."; $("rName").focus(); return; }
+  if (!phone) { err.textContent = "מספר נייד בפורמט 05X-XXXXXXX, כדי שיוכלו לשלוח לך וואטסאפ."; $("rPhone").focus(); return; }
+  if (area === "אחר" && note2.length < 2) { err.textContent = "מאיפה יוצאים? כתבו בשדה הנקודה המדויקת."; $("rNote2").focus(); return; }
+  if (!/^\d{2}:\d{2}$/.test(time)) { err.textContent = "חסרה שעת יציאה."; $("rTime").focus(); return; }
+  const go = $("rGo"); go.disabled = true; go.textContent = "מפרסמים…";
+  try {
+    const res = await api("rpc/add_ride", { method: "POST", body: JSON.stringify({
+      p_kind: kind, p_name: name, p_area: area, p_area_note: note2 || null, p_depart_at: time,
+      p_seats: +$("rSeats").value, p_phone: phone, p_note: $("rNote").value.trim() || null }) });
+    const row = Array.isArray(res) ? res[0] : res;
+    mine[row.id] = row.token; saveMine();
+    store.set("me", { ...(store.get("me") || {}), phone, ...(store.get("me") ? {} : { first: name.split(" ")[0], last: name.split(" ").slice(1).join(" ") }) });
+    $("rNote").value = ""; $("addBox").open = false;
+    tab = kind; $("rt-" + kind).click();
+    await load();
+    $("list").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+  } catch (x) {
+    err.textContent = "הפרסום לא עבר. בדקו את הפרטים ונסו שוב.";
+  } finally { go.disabled = false; go.textContent = "לפרסם בלוח"; }
+});
+
+/* live updates: Supabase Realtime when the library loaded, polling otherwise */
+let live = false;
+try {
+  if (window.supabase) {
+    const sb = window.supabase.createClient(SB.url, SB.key, { auth: { persistSession: false } });
+    sb.channel("rides").on("postgres_changes", { event: "*", schema: "public", table: "rides" }, () => load())
+      .subscribe(s => { live = s === "SUBSCRIBED"; if (live) status(true, "מתעדכן בזמן אמת"); });
+  }
+} catch (e) {}
+load();
+setInterval(() => { if (!live && !document.hidden) load(); }, 20000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+</script>

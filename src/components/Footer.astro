@@ -1,0 +1,44 @@
+---
+import Icon from './Icon.astro';
+import PartnerBand from './PartnerBand.astro';
+import { url } from '../lib/site';
+import { settings } from '../lib/settings';
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="wrap inner">
+    <PartnerBand />
+    <hr class="hairline" />
+    <div class="row">
+      <a class="disc" href={url('')} aria-label="Accountech AI, לעמוד הבית">
+        <img src={url('logos/club-disc-320.png')} alt="" width="56" height="56" loading="lazy" />
+      </a>
+      <p class="who">
+        <strong><bdi class="nw">Accountech AI</bdi></strong> · המועדון הרשמי תחת <bdi class="nw">Arison Lead</bdi>, בית הספר למנהל עסקים, אוניברסיטת רייכמן
+      </p>
+    </div>
+    <ul class="social" aria-label="עקבו אחרינו">
+      <li><a href={settings.links.instagram} target="_blank" rel="noopener"><Icon name="instagram" /> <span>אינסטגרם</span></a></li>
+      <li><a href={settings.links.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" /> <span>לינקדאין</span></a></li>
+      {settings.links.spotify && <li><a href={settings.links.spotify} target="_blank" rel="noopener"><Icon name="spotify" /> <span>הפודקאסט</span></a></li>}
+      {settings.links.community && <li><a href={settings.links.community} target="_blank" rel="noopener"><Icon name="people" /> <span>הקהילה</span></a></li>}
+      {settings.email && <li><a href={`mailto:${settings.email}`}><Icon name="mail" /> <span>מייל</span></a></li>}
+    </ul>
+    <p class="fine tiny muted">
+      © <bdi>{year}</bdi> <bdi>Accountech AI</bdi>
+      {settings.adminEnabled && <> · <a href={url('admin/')}>כניסה למנהלים</a></>}
+    </p>
+  </div>
+</footer>
+<style>
+  .site-footer { margin-top: clamp(1.5rem, 4vw, 3rem); padding: 3rem 0 calc(2.5rem + env(safe-area-inset-bottom)); border-top: 1px solid var(--line-soft); background: linear-gradient(180deg, transparent, rgba(7, 5, 26, .65)); }
+  .inner { display: grid; gap: 1.6rem; }
+  .row { display: flex; gap: 1rem; align-items: center; }
+  .disc img { width: 56px; height: 56px; border-radius: 50%; }
+  .who { color: var(--muted); font-size: .95rem; line-height: 1.6; }
+  .who strong { color: var(--text-strong); }
+  .social { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .social a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--line-soft); color: var(--text); }
+  .social a:hover { border-color: var(--line); color: var(--text-strong); }
+  .fine a { text-decoration: underline; text-underline-offset: 3px; }
+</style>

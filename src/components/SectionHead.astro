@@ -1,0 +1,23 @@
+---
+import Icon from './Icon.astro';
+import { bidi } from '../lib/site';
+interface Props {
+  eyebrow?: string;
+  title: string;
+  /** a word or phrase after the title, painted in the brand gradient */
+  accent?: string;
+  lead?: string;
+  more?: { href: string; label: string };
+  id?: string;
+  as?: 'h1' | 'h2';
+}
+const { eyebrow, title, accent, lead, more, id, as: H = 'h2' } = Astro.props;
+---
+<header class="section-head reveal">
+  {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+  <div class="row">
+    <H id={id}><Fragment set:html={bidi(title)} />{accent && <> <span class="grad" set:html={bidi(accent)} /></>}</H>
+    {more && <a class="more" href={more.href}>{more.label} <Icon name="arrow" size={18} /></a>}
+  </div>
+  {lead && <p set:html={bidi(lead)} />}
+</header>

@@ -1,0 +1,114 @@
+---
+import Icon from './Icon.astro';
+import { url } from '../lib/site';
+import { settings } from '../lib/settings';
+
+const NAV = [
+  { href: 'about/', label: 'המועדון' },
+  { href: 'cohort-a/', label: 'מחזור א׳' },
+  { href: 'ai/', label: 'AI במועדון' },
+  { href: 'content/', label: 'תוכן' },
+  { href: 'partners/', label: 'שותפים' },
+  { href: 'gallery/', label: 'גלריה' },
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) => path.startsWith(url(href));
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href={url('')} aria-label="Accountech AI, לעמוד הבית">
+      <img src={url('logos/wordmark-sweep.svg')} alt="Accountech AI" width="1527" height="230" />
+    </a>
+
+    <nav class="nav" aria-label="ניווט ראשי">
+      <ul>
+        {NAV.map((n) => (
+          <li><a href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="actions">
+      <a class="icon-btn" href={settings.links.instagram} target="_blank" rel="noopener" aria-label="Accountech AI באינסטגרם">
+        <Icon name="instagram" />
+      </a>
+      <button class="icon-btn menu-btn" type="button" aria-expanded="false" aria-controls="menu" data-menu-toggle>
+        <Icon name="menu" />
+        <span class="sr-only">תפריט</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="menu" id="menu" hidden data-menu>
+    <nav aria-label="תפריט">
+      <ul>
+        <li><a href={url('')} aria-current={path === url('') ? 'page' : undefined}>בית</a></li>
+        {NAV.map((n) => (
+          <li><a href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="menu-social">
+      <a href={settings.links.instagram} target="_blank" rel="noopener"><Icon name="instagram" /> אינסטגרם</a>
+      <a href={settings.links.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" /> לינקדאין</a>
+      {settings.links.spotify && <a href={settings.links.spotify} target="_blank" rel="noopener"><Icon name="spotify" /> פודקאסט</a>}
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  /* The frosted glass sits on its own layer. On the header itself, backdrop-filter would make
+     the header the containing block of the fixed mobile menu and squash the menu to the bar. */
+  .site-header::before {
+    content: ''; position: absolute; inset: 0; z-index: -1;
+    background: rgba(14, 6, 28, .78);
+    -webkit-backdrop-filter: saturate(140%) blur(14px);
+    backdrop-filter: saturate(140%) blur(14px);
+  }
+  .bar { height: var(--header-h); display: flex; align-items: center; gap: 1.5rem; }
+  .brand { display: flex; align-items: center; min-height: 44px; flex: none; }
+  .brand img { height: 22px; width: auto; }
+  .nav { flex: 1; display: none; }
+  .nav ul { display: flex; gap: .25rem; justify-content: center; }
+  .nav a {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 .85rem; border-radius: 999px;
+    font-size: .95rem; font-weight: 450; color: var(--text);
+    transition: color .2s, background .2s;
+  }
+  .nav a:hover { color: var(--text-strong); background: rgba(255, 255, 255, .05); }
+  .nav a[aria-current='page'] { color: var(--text-strong); background: rgba(192, 130, 226, .14); box-shadow: inset 0 0 0 1px var(--line); }
+  .actions { margin-inline-start: auto; display: flex; gap: .35rem; align-items: center; }
+  .icon-btn {
+    display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+    color: var(--text); background: transparent; border: 0; cursor: pointer;
+  }
+  .icon-btn:hover { color: var(--text-strong); background: rgba(255, 255, 255, .06); }
+
+  .menu {
+    position: fixed; inset: var(--header-h) 0 0 0; z-index: 49;
+    background: rgb(10, 5, 22);
+    padding: 1.5rem var(--gutter) 2.5rem;
+    display: flex; flex-direction: column; justify-content: space-between;
+    overflow-y: auto;
+  }
+  .menu ul { display: grid; gap: .25rem; }
+  .menu li a {
+    display: flex; align-items: center; min-height: 56px;
+    font-family: var(--display); font-weight: 900; font-size: 1.9rem; line-height: 1.1;
+    color: var(--text);
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .menu li a[aria-current='page'] { color: var(--orchid); }
+  .menu-social { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; }
+  .menu-social a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--line); }
+
+  @media (min-width: 960px) {
+    .nav { display: block; }
+    .menu-btn, .menu { display: none !important; }
+    .brand img { height: 24px; }
+  }
+</style>

@@ -1,0 +1,35 @@
+{
+  "name": "AI Finance",
+  "order": 3,
+  "published": true,
+  "role": "מלווים את מפגשי ה-AI ומעבירים סדנאות",
+  "about": [
+    "רו״ח טל ולנשטין ורועי ולנשטין. אחים, דור שלישי לרואי חשבון, ומהשמות המובילים בישראל בחיבור בין פיננסים ל-AI.",
+    "אצלם כבר למדו סמנכ״לי כספים, מחלקות פיננסיות וכנסים גדולים בתעשייה. בין הלקוחות: פנגו, פרשקובסקי ו-UVision."
+  ],
+  "logos": [
+    {
+      "src": "aifinance-white.png",
+      "alt": "AI Finance",
+      "h": 38
+    }
+  ],
+  "people": [
+    {
+      "name": "רו״ח טל ולנשטין",
+      "title": "AI Finance"
+    },
+    {
+      "name": "רועי ולנשטין",
+      "title": "AI Finance"
+    }
+  ],
+  "reels": [
+    {
+      "id": "aifinance-intro",
+      "kind": "intro",
+      "title": "הכירו את AI Finance",
+      "published": true
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Icon from '../../components/Icon.astro';
+import about from '../../data/about.json';
+import { settings } from '../../lib/settings';
+import { bidi, url, pad2 } from '../../lib/site';
+import { img, logo } from '../../lib/media';
+
+const reichman = logo('reichman-he-white.svg', 52);
+const arison = logo('arison-lead-full-white.svg', 44);
+const photoA = img('photos/m05/workshop-room.jpg');
+const photoB = img('photos/m01/crowd.jpg');
+---
+<Base title="המועדון" description={about.lead}>
+  <PageHead eyebrow="About" title="המועדון" lead={about.lead} />
+
+  <section class="section wrap who">
+    <div class="who-text">
+      <span class="eyebrow he">מי אנחנו</span>
+      <h2 set:html={bidi(about.whoTitle)} />
+      <div class="prose">
+        {about.who.map((p) => <p set:html={bidi(p)} />)}
+      </div>
+    </div>
+    <div class="who-photos" aria-hidden="false">
+      <Image class="ph a" src={photoA} alt="סטודנטים עובדים בקבוצות בסדנה במשרדי EY" widths={[480, 720, 960]} sizes="(min-width: 900px) 420px, 90vw" loading="lazy" />
+      <Image class="ph b" src={photoB} alt="סטודנטים באולם במפגש הראשון" widths={[320, 480, 640]} sizes="(min-width: 900px) 220px, 45vw" loading="lazy" />
+    </div>
+  </section>
+
+  <section class="statement" aria-label="המשפט שלנו">
+    <div class="wrap">
+      <p class="big">
+        {about.statement.split(/(?<=\.)\s+/).map((line, i) => (
+          <span class:list={['line', { grad: i > 0 }]} set:html={bidi(line)} />
+        ))}
+      </p>
+      <p class="sub" set:html={bidi(about.statementSub)} />
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <SectionHead eyebrow="Goals" title={about.goalsTitle} />
+    <ol class="goals">
+      {about.goals.map((g, i) => (
+        <li class="reveal">
+          <span class="n latin">{pad2(i + 1)}</span>
+          <span class="g" set:html={bidi(g)} />
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section wrap fit">
+    <SectionHead eyebrow="For whom" title={about.fitTitle} />
+    <p class="lead" set:html={bidi(about.fit)} />
+  </section>
+
+  <section class="section wrap team" aria-labelledby="team-title">
+    <SectionHead eyebrow="Team" title={about.teamTitle} lead={about.teamLead} id="team-title" />
+    <ul class="team-grid">
+      {about.team.map((t) => (
+        <li class="member reveal">
+          <span class="ring">
+            <Image src={img(t.photo)} alt={t.name} widths={[160, 240, 320]} sizes="132px" loading="lazy" />
+          </span>
+          <span class="t-name">{t.name}</span>
+          <span class="t-role" set:html={bidi(t.role)} />
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section wrap home">
+    <div class="home-card reveal">
+      <div class="logos">
+        <img src={reichman.src} width={reichman.w} height={reichman.h} alt="אוניברסיטת רייכמן" loading="lazy" />
+        <span class="bar" aria-hidden="true"></span>
+        <img src={arison.src} width={arison.w} height={arison.h} alt="Arison Lead" loading="lazy" />
+      </div>
+      <p>המועדון הרשמי תחת <bdi>Arison Lead</bdi>, בבית הספר למנהל עסקים באוניברסיטת רייכמן.</p>
+    </div>
+  </section>
+
+  <section class="section wrap contact">
+    <SectionHead eyebrow="Contact" title="דברו איתנו" />
+    <div class="btn-row">
+      {settings.email && <a class="btn primary" href={`mailto:${settings.email}`}><Icon name="mail" /> <bdi>{settings.email}</bdi></a>}
+      <a class:list={['btn', { primary: !settings.email }]} href={settings.links.instagram} target="_blank" rel="noopener"><Icon name="instagram" /> <bdi>@accountech.ai</bdi></a>
+      <a class="btn" href={settings.links.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" /> לינקדאין</a>
+      <a class="btn" href={url('partners/')}>שותפים <Icon name="arrow" /></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .who { display: grid; gap: 2.5rem; align-items: center; }
+  .who-text { display: grid; gap: 1.1rem; justify-items: start; }
+  .who-text h2 { max-width: 18ch; }
+  .who-text .prose p { font-size: clamp(1.02rem, .4vw + .96rem, 1.14rem); }
+  .who-photos { position: relative; min-height: 340px; }
+  .who-photos :global(.ph) { border-radius: var(--radius); box-shadow: 0 30px 60px -30px #000, 0 0 0 1px var(--line-soft); object-fit: cover; }
+  .who-photos :global(.a) { width: 86%; aspect-ratio: 4/3; margin-inline-start: auto; }
+  .who-photos :global(.b) { position: absolute; bottom: -8%; inset-inline-start: 0; width: 40%; aspect-ratio: 9/14; transform: rotate(-3deg); }
+  @media (min-width: 900px) { .who { grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 4rem; } }
+
+  .statement { padding-block: clamp(3rem, 8vw, 6rem); margin-block: var(--section); border-block: 1px solid var(--line-soft); background: radial-gradient(60% 120% at 50% 50%, rgba(110, 16, 80, .28), transparent 70%); }
+  .statement .wrap { display: grid; gap: 1rem; }
+  .big { font-family: var(--display); font-weight: 900; font-size: clamp(2.1rem, 5.5vw + .4rem, 4.4rem); line-height: 1.08; color: var(--text-strong); max-width: 24ch; text-wrap: balance; }
+  .big .line { display: block; }
+  .statement .sub { font-size: clamp(1.05rem, .8vw + .95rem, 1.35rem); color: var(--text); max-width: 46ch; }
+
+  .goals { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .goals li {
+    display: grid; gap: 1.6rem; align-content: space-between; min-height: 170px; padding: 1.3rem;
+    border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-soft);
+  }
+  .goals .n { color: var(--orchid); font-weight: 600; letter-spacing: .08em; font-size: .85rem; direction: ltr; justify-self: start; }
+  .goals .g { font-family: var(--display); font-weight: 900; font-size: clamp(1.25rem, 1vw + 1rem, 1.5rem); line-height: 1.2; color: var(--text-strong); }
+  /* one column on a phone: number and goal on one row, no empty tile */
+  @media (max-width: 519px) { .goals li { min-height: 0; grid-template-columns: 2.2rem 1fr; align-items: baseline; gap: .8rem; } }
+
+  .fit .lead { max-width: 52ch; }
+
+  .team-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  @media (min-width: 860px) { .team-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; } }
+  .member {
+    display: grid; justify-items: center; align-content: start; text-align: center; gap: .3rem;
+    padding: 1.5rem .8rem 1.35rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-soft);
+  }
+  /* the ring from the club's team post, drawn in CSS so it stays sharp */
+  .ring {
+    width: clamp(96px, 27vw, 132px); aspect-ratio: 1; border-radius: 50%; padding: 3px; margin-bottom: .75rem;
+    background: linear-gradient(135deg, var(--sky), var(--lilac));
+    box-shadow: 0 22px 44px -24px rgba(192, 130, 226, .75);
+  }
+  .ring :global(img) { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .t-name { font-family: var(--display); font-weight: 900; font-size: clamp(1.02rem, .5vw + .95rem, 1.22rem); line-height: 1.25; color: var(--text-strong); }
+  .t-role { color: var(--muted); font-size: .92rem; line-height: 1.4; }
+
+  .home-card { display: grid; gap: 1.2rem; justify-items: center; text-align: center; padding: clamp(1.6rem, 5vw, 3rem); border-radius: calc(var(--radius) + 6px); border: 1px solid var(--line-soft); background: rgba(27, 13, 49, .45); }
+  .logos { display: flex; align-items: center; gap: clamp(1rem, 4vw, 2rem); flex-wrap: wrap; justify-content: center; }
+  .logos img { width: auto; }
+  .logos img:first-child { height: 52px; }
+  .logos img:last-child { height: 44px; }
+  .bar { width: 1px; height: 40px; background: var(--line); }
+  .home-card p { color: var(--muted); max-width: 46ch; }
+</style>

@@ -1,0 +1,43 @@
+{
+  "title": "מפגש 01 · עומר קורן",
+  "date": "2026-11-01",
+  "published": true,
+  "order": 0,
+  "meeting": 1,
+  "place": "אוניברסיטת רייכמן",
+  "cover": "photos/m01/omer-podium.jpg",
+  "photos": [
+    {
+      "src": "photos/m01/omer-podium.jpg",
+      "alt": "עומר קורן מרצה מול האולם במפגש הראשון"
+    },
+    {
+      "src": "photos/m01/omer-stage.jpg",
+      "alt": "עומר קורן על הבמה, האולם מלא סטודנטים"
+    },
+    {
+      "src": "photos/m01/crowd.jpg",
+      "alt": "סטודנטים באולם במפגש הראשון"
+    },
+    {
+      "src": "photos/m01/hall-wide.jpg",
+      "alt": "האולם המלא במפגש הראשון"
+    },
+    {
+      "src": "photos/m01/rows.jpg",
+      "alt": "שורות האולם מלאות"
+    },
+    {
+      "src": "photos/m01/hall-screen.jpg",
+      "alt": "סטודנטים באולם, מול המסך"
+    },
+    {
+      "src": "photos/m01/hall-back.jpg",
+      "alt": "מבט מהשורות האחוריות על האולם המלא"
+    },
+    {
+      "src": "photos/m01/table.jpg",
+      "alt": "שולחן הכיבוד לפני המפגש"
+    }
+  ]
+}

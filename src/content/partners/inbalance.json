@@ -1,0 +1,31 @@
+{
+  "name": "InBalance",
+  "order": 1,
+  "published": true,
+  "role": "נותנת חסות של המועדון",
+  "about": [
+    "InBalance היא פירמת ייעוץ אסטרטגי מהדור החדש, המתמחה בליווי עסקאות מקצה לקצה ובהערכות שווי, המשלבת מומחיות פיננסית עמוקה עם הבנה עסקית ואנושית ושימוש בכלי AI מתקדמים.",
+    "Lead with numbers: להוביל עם מספרים. זה בדיוק הלב של מה שאנחנו עושים במועדון."
+  ],
+  "logos": [
+    {
+      "src": "inbalance-white-tag.svg",
+      "alt": "InBalance, Lead with numbers",
+      "h": 54
+    }
+  ],
+  "people": [
+    {
+      "name": "רו״ח ליאור זהבי",
+      "title": "מייסדת InBalance"
+    }
+  ],
+  "reels": [
+    {
+      "id": "inbalance-collab",
+      "kind": "intro",
+      "title": "שמחים לשתף פעולה עם פירמת InBalance",
+      "published": true
+    }
+  ]
+}

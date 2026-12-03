@@ -1,0 +1,313 @@
+---
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Ticker from '../components/Ticker.astro';
+import LatestMeeting from '../components/LatestMeeting.astro';
+import EpisodeCard from '../components/EpisodeCard.astro';
+import SectionHead from '../components/SectionHead.astro';
+import ReelPlayer from '../components/ReelPlayer.astro';
+import SpotifyEmbed from '../components/SpotifyEmbed.astro';
+import PhotoGrid from '../components/PhotoGrid.astro';
+import TopicList from '../components/TopicList.astro';
+import Icon from '../components/Icon.astro';
+import { settings } from '../lib/settings';
+import { url, bidi, SHOW_DRAFTS, oneLine } from '../lib/site';
+import { img, video, logo } from '../lib/media';
+import {
+  getMeetings, getLatest, coverReel, subOf, epHref, tickerItems,
+  getLibrary, getAlbums, photosOf, getPartners,
+} from '../lib/content';
+
+const meetings = await getMeetings();
+const latest = await getLatest();
+const ticker = await tickerItems(settings.ticker);
+const cards = await Promise.all(meetings.map(async (m) => ({ m, sub: await subOf(m), cover: coverReel(m) })));
+const spot = latest ? cards.find((c) => c.m.id === latest.id) : null;
+
+const lib = await getLibrary();
+const podcast = lib.find((l) => l.data.type === 'podcast');
+
+const aif = (await getPartners()).find((p) => p.id === 'aifinance');
+const ai = meetings.find((m) => m.data.hosts.some((h) => h.id === 'aifinance'));
+const aiReel = ai ? coverReel(ai) : null;
+const aifLogo = aif?.data.logos[0] ? { ...logo(aif.data.logos[0].src, 30), alt: aif.data.logos[0].alt } : null;
+
+// the strip: the newest album's best two, then one from each of the others
+const albums = (await getAlbums()).reverse();
+const strip = albums.flatMap((a, i) => photosOf(a).slice(0, i === 0 ? 3 : 2));
+
+const numbers = settings.numbers.filter((x) => x.published || SHOW_DRAFTS);
+
+// the hero: a still (the loop's first frame) under a silent loop; the wide cut on landscape
+// screens, the tall one on phones. Only the loop that is on screen ever downloads.
+async function heroCut(cut: { photo: string; video: string | null }, widths: number[]) {
+  const src = img(cut.photo);
+  const fit = widths.filter((w) => w <= src.width);
+  const still = await getImage({ src, widths: fit.length ? fit : [src.width], format: 'webp', quality: 70 });
+  return { still, w: src.width, h: src.height, loop: cut.video ? video(cut.video) : null };
+}
+const heroWide = await heroCut(settings.hero.wide, [640, 960, 1280, 1800]);
+const heroTall = settings.hero.tall ? await heroCut(settings.hero.tall, [480, 720, 1080]) : null;
+const held = meetings.length;
+---
+<Base page="home">
+  <Ticker items={ticker} />
+
+  <section class="hero">
+    <div class:list={['hero-media', { graded: !!heroWide.loop }]} aria-hidden="true">
+      <picture>
+        {heroTall && <source media="(orientation: portrait)" srcset={heroTall.still.srcSet.attribute} sizes="100vw" type="image/webp" />}
+        <img src={heroWide.still.src} srcset={heroWide.still.srcSet.attribute} sizes="100vw" width={heroWide.w} height={heroWide.h} alt="" fetchpriority="high" decoding="async" />
+      </picture>
+      {heroWide.loop && (
+        <video class:list={['loop', { 'only-wide': !!heroTall?.loop }]} data-ambient data-src={heroWide.loop.src} muted loop playsinline preload="none"></video>
+      )}
+      {heroTall?.loop && (
+        <video class="loop only-tall" data-ambient data-src={heroTall.loop.src} muted loop playsinline preload="none"></video>
+      )}
+    </div>
+    <div class="wrap hero-inner">
+      <span class="eyebrow">Accountech AI</span>
+      <h1 class="hero-title">אנחנו לא מדברים על <bdi>AI</bdi>.<br /><span class="grad">אנחנו עובדים איתו.</span></h1>
+      <p class="lead">
+        המועדון הרשמי תחת <bdi>Arison Lead</bdi>, בבית הספר למנהל עסקים באוניברסיטת רייכמן.
+      </p>
+      <div class="btn-row">
+        <a class="btn primary" href={url('cohort-a/')}>לפרקים של מחזור א׳ <Icon name="arrow" /></a>
+        <a class="btn" href={settings.links.instagram} target="_blank" rel="noopener"><Icon name="instagram" /> עקבו באינסטגרם</a>
+      </div>
+    </div>
+  </section>
+
+  {spot && (
+    <section class="section spot-wrap wrap" aria-label="המפגש האחרון">
+      <LatestMeeting
+        n={spot.m.data.n}
+        date={spot.m.data.date}
+        time={spot.m.data.time}
+        kicker={spot.m.data.kicker}
+        title={spot.m.data.title}
+        sub={spot.sub}
+        theme={spot.m.data.theme}
+        location={spot.m.data.location}
+        href={epHref(spot.m.data.n)}
+        video={spot.cover?.video}
+      />
+    </section>
+  )}
+
+  <section class="section">
+    <div class="wrap">
+      <SectionHead
+        eyebrow="Season 01"
+        title="מחזור א׳"
+        accent="תשפ״ז"
+        lead={`כל מפגש הוא פרק: מי הגיע, על מה דיברנו, הסרטונים והתמונות. ${held > 0 ? `עד עכשיו ${held} פרקים.` : ''}`}
+        more={{ href: url('cohort-a/'), label: 'לכל הפרקים' }}
+      />
+      <ul class="shelf" aria-label="הפרקים של מחזור א׳">
+        {cards.map(({ m, sub, cover }) => (
+          <li>
+            <EpisodeCard
+              href={epHref(m.data.n)}
+              n={m.data.n}
+              date={m.data.date}
+              kicker={m.data.kicker}
+              title={m.data.title}
+              sub={sub}
+              video={cover?.video}
+              draft={!m.data.published}
+              compact
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  {aif && ai && (
+    <section class="section">
+      <div class="wrap ai">
+        <div class="ai-text">
+          <SectionHead eyebrow="AI × Finance" title="AI במועדון" more={{ href: url('ai/'), label: 'לעמוד ה-AI' }} />
+          <div class="aif">
+            {aifLogo && <img src={aifLogo.src} width={aifLogo.w} height={aifLogo.h} alt={aifLogo.alt} loading="lazy" />}
+            <p set:html={bidi(aif.data.role)} />
+          </div>
+          <h3 class="ai-ep">
+            <a href={epHref(ai.data.n)}><span class="latin">EP {String(ai.data.n).padStart(2, '0')}</span> · {oneLine(ai.data.title)}</a>
+          </h3>
+          {ai.data.theme && <p class="muted" set:html={bidi(ai.data.theme)} />}
+          <TopicList items={ai.data.topics.slice(0, 4)} />
+          <a class="btn" href={epHref(ai.data.n)}>לפרק המלא <Icon name="arrow" /></a>
+        </div>
+        {aiReel && (
+          <div class="ai-media">
+            <ReelPlayer video={aiReel.video} title={aiReel.title} draft={aiReel.draft} size="sm" />
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {podcast && (
+    <section class="section wrap" id="podcast">
+      <div class="pod">
+        <div class="pod-text">
+          <span class="eyebrow">Podcast · {podcast.data.show}</span>
+          <h2 set:html={bidi(podcast.data.title)} />
+          <p class="pod-meta">
+            {podcast.data.duration && <span class="num" dir="ltr">{podcast.data.duration}</span>}
+            <span>פרק מלא</span>
+          </p>
+          {podcast.data.description.map((p) => <p class="pod-desc" set:html={bidi(p)} />)}
+          <a class="btn" href={url('content/#podcast')}>קליפים מהפרק <Icon name="arrow" /></a>
+        </div>
+        {podcast.data.spotify && (
+          <div class="pod-media">
+            <SpotifyEmbed id={podcast.data.spotify} title={podcast.data.title} />
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {numbers.length > 0 && (
+    <section class="section wrap">
+      <ul class="numbers">
+        {numbers.map((x) => (
+          <li class="reveal">
+            <span class="big grad num" dir="ltr">{x.value}</span>
+            <span class="lbl" set:html={bidi(x.label)} />
+            {!x.published && <span class="draft-badge">טיוטה</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {strip.length > 0 && (
+    <section class="section">
+      <div class="wrap">
+        <SectionHead eyebrow="Gallery" title="רגעים מהמפגשים" more={{ href: url('gallery/'), label: 'לגלריה' }} />
+        <PhotoGrid photos={strip} group="home" variant="strip" />
+      </div>
+    </section>
+  )}
+
+  <section class="section wrap">
+    <div class="follow reveal">
+      <img class="disc" src={url('logos/club-disc-320.png')} alt="" width="120" height="120" loading="lazy" />
+      <div class="follow-text">
+        <h2>עקבו אחרינו</h2>
+        <p>הפרקים, הסרטונים והעדכונים של המועדון.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn primary" href={settings.links.instagram} target="_blank" rel="noopener"><Icon name="instagram" /> <bdi>@accountech.ai</bdi></a>
+        <a class="btn" href={settings.links.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" /> לינקדאין</a>
+        {settings.links.spotify && <a class="btn" href={settings.links.spotify} target="_blank" rel="noopener"><Icon name="spotify" /> הפודקאסט</a>}
+        {settings.links.community && <a class="btn" href={settings.links.community} target="_blank" rel="noopener"><Icon name="people" /> הקהילה</a>}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  /* ───────── hero ───────── */
+  .hero {
+    position: relative; isolation: isolate; overflow: hidden;
+    min-height: min(84svh, 780px); display: grid; align-items: end;
+  }
+  .hero-media {
+    position: absolute; inset: 0; z-index: -1;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 52%, transparent 100%);
+  }
+  .hero-media img, .hero-media video {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%;
+    filter: saturate(.8) contrast(1.04) brightness(.78);
+  }
+  /* the loop arrives graded in the club's duotone: no second grade, centred as it was framed */
+  .hero-media.graded img, .hero-media.graded video { filter: none; object-position: 50% 50%; }
+  .hero-media video { opacity: 0; transition: opacity 1s var(--ease); }
+  .hero-media video:global(.on) { opacity: 1; }
+  .hero-media .only-tall { display: none; }
+  @media (orientation: portrait) {
+    .hero-media .only-wide { display: none; }
+    .hero-media .only-tall { display: block; }
+  }
+  .hero-media::after {
+    content: ''; position: absolute; inset: 0;
+    background:
+      radial-gradient(70% 55% at 85% 20%, rgba(110, 16, 80, .38), transparent 70%),
+      linear-gradient(180deg, rgba(14, 6, 28, .62) 0%, rgba(14, 6, 28, .3) 32%, rgba(14, 6, 28, .78) 74%);
+  }
+  .hero-inner { display: grid; gap: 1.15rem; justify-items: start; padding-block: 6rem clamp(2.5rem, 6vw, 4.5rem); }
+  .hero-title { font-size: clamp(2.55rem, 8.2vw + .3rem, 5.6rem); line-height: 1.02; max-width: 12.5ch; text-wrap: balance; }
+  .hero .lead { color: var(--text-strong); opacity: .92; }
+
+  .spot-wrap { padding-top: clamp(1.5rem, 4vw, 3rem); }
+
+  /* ───────── the shelf: a row of 9:16 episodes ───────── */
+  .shelf {
+    display: grid; grid-auto-flow: column; grid-auto-columns: minmax(152px, 46vw); gap: 14px;
+    overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline mandatory; scrollbar-width: none;
+    padding-inline: var(--gutter); margin-inline: calc(-1 * var(--gutter)); scroll-padding-inline: var(--gutter);
+    padding-bottom: .5rem;
+  }
+  .shelf::-webkit-scrollbar { display: none; }
+  .shelf > li { scroll-snap-align: start; }
+  @media (min-width: 700px) { .shelf { grid-auto-columns: minmax(180px, 28vw); } }
+  @media (min-width: 1100px) {
+    .shelf { grid-auto-columns: calc((100% - 4 * 18px) / 5); gap: 18px; padding-inline: 0; margin-inline: 0; }
+  }
+
+  /* ───────── AI ───────── */
+  .ai { display: grid; gap: 2rem; align-items: center; }
+  .ai-text { display: grid; gap: 1rem; justify-items: start; }
+  .ai-text :global(.section-head) { margin-bottom: .2rem; width: 100%; }
+  .aif { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; color: var(--text-strong); }
+  .aif img { height: 30px; width: auto; }
+  .ai-ep { font-family: var(--display); font-weight: 900; font-size: clamp(1.3rem, 1.5vw + 1rem, 1.8rem); line-height: 1.2; }
+  .ai-ep .latin { color: var(--orchid); font-weight: 600; font-size: .7em; letter-spacing: .08em; }
+  .ai-ep a:hover { color: #fff; }
+  .ai-text :global(.topics) { width: 100%; }
+  .ai-media { display: flex; justify-content: center; }
+  @media (min-width: 900px) { .ai { grid-template-columns: 1fr 320px; gap: 4rem; } }
+
+  /* ───────── podcast ───────── */
+  .pod {
+    display: grid; gap: 2rem; align-items: center; padding: clamp(1.3rem, 4vw, 3rem);
+    border-radius: calc(var(--radius) + 8px); border: 1px solid var(--line);
+    background:
+      radial-gradient(80% 90% at 0% 100%, rgba(97, 165, 250, .14), transparent 60%),
+      radial-gradient(70% 80% at 100% 0%, rgba(192, 130, 226, .16), transparent 60%),
+      rgba(27, 13, 49, .55);
+  }
+  .pod-text { display: grid; gap: 1rem; justify-items: start; }
+  .pod h2 { font-size: clamp(1.7rem, 3vw + .8rem, 2.7rem); max-width: 18ch; }
+  .pod-meta { display: flex; gap: .8rem; color: var(--muted); font-size: .95rem; }
+  .pod-meta .num { color: var(--orchid); font-weight: 600; }
+  .pod-desc { max-width: 52ch; }
+  .pod-media { min-width: 0; }
+  @media (min-width: 960px) { .pod { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 3rem; } }
+
+  /* ───────── approved numbers ───────── */
+  .numbers { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; }
+  .numbers li { display: grid; gap: .3rem; justify-items: start; padding-top: 1rem; border-top: 1px solid var(--line); }
+  .big { font-family: var(--display); font-weight: 900; font-size: clamp(2.6rem, 6vw, 4rem); line-height: 1; }
+  .lbl { color: var(--muted); }
+
+  /* ───────── follow ───────── */
+  .follow {
+    display: grid; gap: 1.4rem; justify-items: center; text-align: center;
+    padding: clamp(2rem, 6vw, 4rem) var(--gutter);
+    border-radius: calc(var(--radius) + 8px);
+    background: radial-gradient(60% 90% at 50% 0%, rgba(192, 130, 226, .2), transparent 70%), rgba(27, 13, 49, .45);
+    border: 1px solid var(--line-soft);
+  }
+  .follow .disc { width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 20px 50px -20px rgba(192, 130, 226, .7); }
+  .follow-text { display: grid; gap: .4rem; }
+  .follow p { color: var(--muted); }
+  .follow .btn-row { justify-content: center; }
+</style>

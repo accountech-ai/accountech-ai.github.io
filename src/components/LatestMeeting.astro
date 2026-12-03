@@ -1,0 +1,90 @@
+---
+/**
+ * The meeting the home page leads with: the last one held. A meeting that hasn't
+ * happened yet is never on the site, so there is no "next meeting" state.
+ */
+import Icon from './Icon.astro';
+import type { Video } from '../lib/media';
+import { ddmm, weekday, pad2, bidi, oneLine } from '../lib/site';
+interface Props {
+  n: number;
+  date: string;
+  time: string;
+  kicker: string;
+  title: string;
+  sub?: string;
+  theme?: string;
+  location: { name: string; offCampus: boolean };
+  href: string;
+  video?: Video | null;
+}
+const { n, date, time, kicker, title, sub, theme, location, href, video } = Astro.props;
+---
+<article class:list={['spot', 'reveal', { 'no-media': !video }]}>
+  <div class="flags">
+    <span class="chip">המפגש האחרון</span>
+    <span class="chip">{kicker}</span>
+    {location.offCampus && <span class="chip accent"><Icon name="pin" size={14} /> <span set:html={bidi(location.name)} /></span>}
+  </div>
+  <div class="head">
+    <p class="when">
+      <span class="ep latin">EP {pad2(n)}</span>
+      <span>{weekday(date)}, <bdi class="num">{ddmm(date)}</bdi></span>
+      <span class="num">{time}</span>
+    </p>
+    <h2 class="title"><a href={href}>{oneLine(title)}</a></h2>
+    {sub && <p class="sub" set:html={bidi(sub)} />}
+  </div>
+  {video && (
+    <a class="media" href={href} tabindex="-1" aria-hidden="true">
+      <img src={video.poster} alt="" width={video.w} height={video.h} loading="lazy" decoding="async" />
+      {video.preview && <video data-ambient data-src={video.preview} muted loop playsinline preload="none" width={video.w} height={video.h}></video>}
+    </a>
+  )}
+  <div class="foot">
+    {theme && <p class="theme" set:html={bidi(theme)} />}
+    <a class="btn go" href={href}>לפרק המלא <Icon name="arrow" /></a>
+  </div>
+</article>
+<style>
+  .spot {
+    position: relative; display: grid; column-gap: clamp(1rem, 4vw, 2.5rem); row-gap: .9rem;
+    grid-template-columns: minmax(0, 1fr) 104px;
+    grid-template-areas: 'flags flags' 'head media' 'foot foot';
+    align-items: start;
+    padding: clamp(1.1rem, 3vw, 2.2rem);
+    border-radius: calc(var(--radius) + 6px);
+    background:
+      radial-gradient(90% 120% at 100% 0%, rgba(192, 130, 226, .16), transparent 60%),
+      linear-gradient(180deg, rgba(43, 18, 71, .55), rgba(27, 13, 49, .6));
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+  .spot.no-media { grid-template-columns: 1fr; grid-template-areas: 'flags' 'head' 'foot'; }
+  .flags { grid-area: flags; display: flex; flex-wrap: wrap; gap: .45rem; }
+  .head { grid-area: head; display: grid; gap: .5rem; align-content: start; min-width: 0; }
+  .foot { grid-area: foot; display: grid; gap: 1rem; justify-items: start; }
+  .when { display: flex; flex-wrap: wrap; gap: .2rem .8rem; color: var(--muted); font-size: .92rem; }
+  .ep { color: var(--orchid); font-weight: 600; letter-spacing: .08em; direction: ltr; }
+  .title { font-family: var(--display); font-weight: 900; font-size: clamp(1.9rem, 4.6vw + .6rem, 3.4rem); line-height: 1.02; color: var(--text-strong); }
+  .title a:hover { color: #fff; }
+  .sub { font-size: clamp(.98rem, .5vw + .9rem, 1.15rem); color: var(--text); line-height: 1.5; }
+  .theme { color: var(--muted); max-width: 52ch; }
+  .media {
+    grid-area: media; position: relative; aspect-ratio: 9/16; border-radius: var(--radius-sm); overflow: hidden;
+    background: var(--ink-1); box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .9), 0 0 0 1px var(--line-soft);
+    transform: rotate(-2.5deg);
+  }
+  .media img, .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .media video { opacity: 0; transition: opacity .6s var(--ease); }
+  .media video:global(.on) { opacity: 1; }
+  @media (min-width: 640px) {
+    /* the text block sits centred beside the reel, not stuck to the card's top */
+    .spot {
+      grid-template-columns: minmax(0, 1fr) clamp(170px, 22vw, 240px);
+      grid-template-areas: '. media' 'flags media' 'head media' 'foot media' '. media';
+      grid-template-rows: 1fr auto auto auto 1fr; align-items: start;
+    }
+    .media { border-radius: var(--radius); align-self: center; }
+  }
+</style>

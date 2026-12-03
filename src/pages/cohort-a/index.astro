@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import EpisodeCard from '../../components/EpisodeCard.astro';
+import { getMeetings, coverReel, subOf, epHref } from '../../lib/content';
+
+const meetings = await getMeetings();
+const cards = await Promise.all(meetings.map(async (m) => ({ m, sub: await subOf(m), cover: coverReel(m) })));
+const held = meetings.filter((m) => m.data.published).length;
+---
+<Base title="מחזור א׳ · תשפ״ז" description="מחזור א׳ של Accountech AI, פרק אחרי פרק: המרצים, על מה דיברנו, הסרטונים והתמונות מכל מפגש.">
+  <PageHead
+    eyebrow="Season 01"
+    title="מחזור א׳"
+    accent="תשפ״ז"
+    lead="כל מפגש הוא פרק: מי הגיע, על מה דיברנו, הסרטונים והתמונות."
+  >
+    {held > 0 && <p class="count"><span class="num">{held}</span> פרקים עד עכשיו</p>}
+  </PageHead>
+
+  <section class="wrap season" aria-label="הפרקים">
+    <ol class="grid">
+      {cards.map(({ m, sub, cover }) => (
+        <li class="reveal">
+          <EpisodeCard
+            href={epHref(m.data.n)}
+            n={m.data.n}
+            date={m.data.date}
+            kicker={m.data.kicker}
+            title={m.data.title}
+            sub={sub}
+            video={cover?.video}
+            draft={!m.data.published}
+          />
+        </li>
+      ))}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .count { color: var(--muted); }
+  .count .num { color: var(--orchid); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 14px; }
+  @media (min-width: 700px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem 18px; } }
+  @media (min-width: 1100px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+</style>

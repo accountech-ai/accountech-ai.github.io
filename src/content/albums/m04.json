@@ -1,0 +1,43 @@
+{
+  "title": "מפגש 04 · מיכאל קלמן",
+  "date": "2026-11-22",
+  "published": true,
+  "order": 0,
+  "meeting": 4,
+  "place": "אוניברסיטת רייכמן",
+  "cover": "photos/m04/michael-hall.jpg",
+  "photos": [
+    {
+      "src": "photos/m04/michael-hall.jpg",
+      "alt": "מיכאל קלמן מרצה מול הכיתה"
+    },
+    {
+      "src": "photos/m04/michael-podium.jpg",
+      "alt": "מיכאל קלמן ליד הפודיום בתחילת ההרצאה"
+    },
+    {
+      "src": "photos/m04/michael-dashboard.jpg",
+      "alt": "מיכאל קלמן מסביר מול המסך"
+    },
+    {
+      "src": "photos/m04/setup-sushi.jpg",
+      "alt": "הרול-אפ של המועדון ושולחן הסושי לפני המפגש"
+    },
+    {
+      "src": "photos/m04/setup-wide.jpg",
+      "alt": "שולחן הכיבוד והרול-אפ של המועדון"
+    },
+    {
+      "src": "photos/m04/food-talk.jpg",
+      "alt": "שיחות ליד שולחן האוכל אחרי ההרצאה"
+    },
+    {
+      "src": "photos/m04/mingle-1.jpg",
+      "alt": "סטודנטים משוחחים במבואה אחרי ההרצאה"
+    },
+    {
+      "src": "photos/m04/mingle-2.jpg",
+      "alt": "שיחות במבואה אחרי ההרצאה"
+    }
+  ]
+}

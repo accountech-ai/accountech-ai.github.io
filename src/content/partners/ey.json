@@ -1,0 +1,17 @@
+{
+  "name": "EY Israel",
+  "order": 2,
+  "published": true,
+  "role": "אירחו את הרצאת החוץ הראשונה של המועדון",
+  "about": [
+    "תודה ענקית ל-EY Israel על האירוח והמפגש."
+  ],
+  "logos": [
+    {
+      "src": "ey-white.png",
+      "alt": "EY",
+      "h": 64
+    }
+  ],
+  "note": "Only the thanks line from the meeting-5 recap is public so far."
+}

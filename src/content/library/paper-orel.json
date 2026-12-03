@@ -1,0 +1,20 @@
+{
+  "type": "paper",
+  "kicker": "נייר עבודה · נובמבר 2026",
+  "title": "מתי שיקול דעת חשבונאי הופך לטריק?",
+  "date": "2026-11-10",
+  "published": true,
+  "order": 5,
+  "meeting": 2,
+  "market": true,
+  "description": [
+    "מה מלמדים Groupon, WorldCom, Home Depot, Krispy Kreme ו-Lucent על קריאת דו״חות כספיים, ולמה ההשוואה לענף היא הכלי החשוב ביותר של מי שקורא אותם?",
+    "הנייר מבוסס על הרצאתו של אוראל לוי, מנהל המחקר וההשקעות הראשי ב-ANEK Capital, במועדון Accountech AI."
+  ],
+  "credit": "כותב: דניאל גייבורונסקי, בשם המועדון",
+  "image": "library/paper-cover.png",
+  "imageAlt": "שער נייר העבודה: מתי שיקול דעת חשבונאי הופך לטריק?",
+  "url": "https://www.linkedin.com/company/accountech-ai-community/",
+  "urlLabel": "לנייר בלינקדאין של המועדון",
+  "note": "Link goes to the club's LinkedIn page; swap in the post URL when Ido sends it."
+}

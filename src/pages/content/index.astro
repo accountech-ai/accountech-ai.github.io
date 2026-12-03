@@ -1,0 +1,139 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import LibCard from '../../components/LibCard.astro';
+import ReelPlayer from '../../components/ReelPlayer.astro';
+import PhotoGrid from '../../components/PhotoGrid.astro';
+import Icon from '../../components/Icon.astro';
+import SpotifyEmbed from '../../components/SpotifyEmbed.astro';
+import { getLibrary, getAlbums, photosOf, reels } from '../../lib/content';
+import { bidi } from '../../lib/site';
+
+const lib = await getLibrary();
+const podcast = lib.find((l) => l.data.type === 'podcast');
+const fromPodcast = lib.filter((l) => l.data.type === 'reel' && l.data.partner?.id === podcast?.data.partner?.id && l.id.startsWith('clip'));
+const series = lib.filter((l) => l.data.type === 'series').sort((a, b) => a.data.date.localeCompare(b.data.date));
+const clips = lib.filter((l) => l.data.type === 'reel' && !fromPodcast.includes(l));
+const papers = lib.filter((l) => l.data.type === 'paper');
+const podReels = podcast ? reels(podcast.data.reels) : [];
+const studio = (await getAlbums()).find((a) => !a.data.meeting);
+const studioPhotos = studio ? photosOf(studio).slice(0, 6) : [];
+
+const FILTERS = [
+  { key: 'all', label: 'הכול' },
+  ...(podcast ? [{ key: 'podcast', label: 'פודקאסט' }] : []),
+  ...(series.length ? [{ key: 'series', label: 'חדשות AI ופיננסים' }] : []),
+  ...(clips.length ? [{ key: 'reel', label: 'סרטונים' }] : []),
+  ...(papers.length ? [{ key: 'paper', label: 'נייר עבודה' }] : []),
+];
+---
+<Base title="תוכן" description="הפודקאסט, הסדרה חדשות AI ופיננסים, הסרטונים ונייר העבודה של Accountech AI.">
+  <PageHead eyebrow="Content" title="תוכן" lead="הפודקאסט, הסדרות והסרטונים של המועדון, במקום אחד.">
+    <div class="filters" role="toolbar" aria-label="סינון לפי סוג" data-filters hidden>
+      {FILTERS.map((f, i) => (
+        <button type="button" class="chip" data-filter={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>
+      ))}
+    </div>
+  </PageHead>
+
+  {podcast && (
+    <section class="section wrap" id="podcast" data-kind="podcast">
+      <div class="pod">
+        <div class="pod-text">
+          <span class="eyebrow">Podcast · {podcast.data.show}</span>
+          <h2 set:html={bidi(podcast.data.title)} />
+          {podcast.data.duration && <p class="pod-meta"><Icon name="mic" size={18} /> <span class="num" dir="ltr">{podcast.data.duration}</span> · פרק מלא</p>}
+          {podcast.data.description.map((p) => <p set:html={bidi(p)} />)}
+        </div>
+        {podcast.data.spotify ? (
+          <div class="pod-media wide">
+            <SpotifyEmbed id={podcast.data.spotify} title={podcast.data.title} />
+          </div>
+        ) : podReels[0] && (
+          <div class="pod-media">
+            <ReelPlayer video={podReels[0].video} title={podReels[0].title} draft={podReels[0].draft} size="sm" />
+          </div>
+        )}
+      </div>
+      {fromPodcast.length > 0 && (
+        <div class="pod-clips">
+          <h3 class="eyebrow he">קליפים מהפרק</h3>
+          {fromPodcast.map((item) => <LibCard item={item} />)}
+        </div>
+      )}
+      {studioPhotos.length > 0 && (
+        <div class="pod-photos">
+          <h3 class="eyebrow he">מהאולפן</h3>
+          <PhotoGrid photos={studioPhotos} group="studio" variant="strip" />
+        </div>
+      )}
+    </section>
+  )}
+
+  {series.length > 0 && (
+    <section class="section wrap" id="series" data-kind="series">
+      <SectionHead eyebrow="Series" title="חדשות AI ופיננסים" lead="שלושה דברים מהשבועות האחרונים, בפרק אחד." />
+      <div class="stack-list">
+        {series.map((item) => <LibCard item={item} />)}
+      </div>
+    </section>
+  )}
+
+  {clips.length > 0 && (
+    <section class="section wrap" id="reels" data-kind="reel">
+      <SectionHead eyebrow="Reels" title="סרטונים" />
+      <div class="stack-list">
+        {clips.map((item) => <LibCard item={item} />)}
+      </div>
+    </section>
+  )}
+
+  {papers.length > 0 && (
+    <section class="section wrap" id="papers" data-kind="paper">
+      <SectionHead eyebrow="Papers" title="נייר עבודה" />
+      <div class="stack-list">
+        {papers.map((item) => <LibCard item={item} />)}
+      </div>
+    </section>
+  )}
+</Base>
+
+<script>
+  // filter chips: progressive, the page works (and shows everything) without them
+  const bar = document.querySelector<HTMLElement>('[data-filters]');
+  if (bar) {
+    bar.hidden = false;
+    const buttons = Array.from(bar.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-kind]'));
+    const apply = (key: string) => {
+      for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.filter === key));
+      for (const s of sections) s.hidden = key !== 'all' && s.dataset.kind !== key;
+    };
+    for (const b of buttons) b.addEventListener('click', () => apply(b.dataset.filter!));
+  }
+</script>
+
+<style>
+  .filters { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
+  .filters .chip { cursor: pointer; min-height: 40px; padding-inline: 1rem; font: inherit; font-size: .92rem; }
+  .filters .chip[aria-pressed='true'] { background: rgba(192, 130, 226, .22); border-color: rgba(192, 130, 226, .55); }
+
+  .pod {
+    display: grid; gap: 2rem; align-items: center; padding: clamp(1.3rem, 4vw, 3rem);
+    border-radius: calc(var(--radius) + 8px); border: 1px solid var(--line);
+    background:
+      radial-gradient(80% 90% at 0% 100%, rgba(97, 165, 250, .14), transparent 60%),
+      radial-gradient(70% 80% at 100% 0%, rgba(192, 130, 226, .16), transparent 60%),
+      rgba(27, 13, 49, .55);
+  }
+  .pod-text { display: grid; gap: 1rem; justify-items: start; }
+  .pod h2 { font-size: clamp(1.7rem, 3vw + .8rem, 2.7rem); max-width: 18ch; }
+  .pod-meta { display: flex; align-items: center; gap: .5rem; color: var(--muted); }
+  .pod-meta .num { color: var(--orchid); font-weight: 600; }
+  .pod-media { display: flex; justify-content: center; min-width: 0; }
+  @media (min-width: 900px) { .pod:not(:has(.wide)) { grid-template-columns: 1fr 300px; gap: 3.5rem; } }
+  @media (min-width: 960px) { .pod:has(.wide) { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 3rem; } }
+  .pod-clips, .pod-photos { display: grid; gap: 1rem; margin-top: clamp(1.8rem, 4vw, 2.6rem); }
+  .stack-list { display: grid; gap: 1.2rem; }
+</style>

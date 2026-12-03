@@ -1,0 +1,53 @@
+---
+/** A speaker: the cut-out portrait in a lit disc, the name, and the title word for word. */
+import { Image } from 'astro:assets';
+import { img } from '../lib/media';
+import { bidi, SHOW_DRAFTS } from '../lib/site';
+import Icon from './Icon.astro';
+interface Props {
+  name: string;
+  title: string;
+  photo?: string;
+  confirmed?: boolean;
+  linkedin?: string;
+  size?: 'md' | 'lg';
+}
+const { name, title, photo, confirmed = true, linkedin, size = 'md' } = Astro.props;
+---
+<div class:list={['speaker', size]}>
+  <div class="disc" aria-hidden={photo ? undefined : 'true'}>
+    {photo ? (
+      <Image src={img(photo)} alt={name} widths={[160, 240, 320]} sizes={size === 'lg' ? '128px' : '84px'} quality={80} loading="lazy" />
+    ) : (
+      <span class="initial">{name.slice(0, 1)}</span>
+    )}
+  </div>
+  <div class="who">
+    <span class="name">{name}</span>
+    <span class="role" set:html={bidi(title, { breaks: true })} />
+    {linkedin && (
+      <a class="li" href={linkedin} target="_blank" rel="noopener"><Icon name="linkedin" size={15} /> לינקדאין</a>
+    )}
+    {!confirmed && SHOW_DRAFTS && <span class="draft-badge">התואר מחכה לאישור</span>}
+  </div>
+</div>
+<style>
+  .speaker { display: flex; align-items: center; gap: 1rem; }
+  .disc {
+    --d: 84px;
+    position: relative; flex: none; width: var(--d); height: var(--d); border-radius: 50%; overflow: hidden;
+    background:
+      radial-gradient(70% 70% at 50% 38%, rgba(221, 176, 242, .55), rgba(110, 16, 80, .35) 62%, rgba(27, 13, 49, .9) 100%);
+    box-shadow: 0 0 0 1px var(--line), 0 18px 40px -18px rgba(192, 130, 226, .6);
+  }
+  .lg .disc { --d: 128px; }
+  .disc :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+  .initial { position: absolute; inset: 0; display: grid; place-items: center; font: 900 2rem/1 var(--display); color: var(--orchid); }
+  .who { display: grid; gap: .15rem; justify-items: start; }
+  .name { font-family: var(--display); font-weight: 900; font-size: 1.25rem; line-height: 1.15; color: var(--text-strong); }
+  .lg .name { font-size: clamp(1.4rem, 2vw + .8rem, 1.9rem); }
+  .role { color: var(--text); font-size: .95rem; line-height: 1.45; }
+  .li { display: inline-flex; align-items: center; gap: .35em; margin-top: .3rem; min-height: 32px; font-size: .85rem; color: var(--orchid); }
+  .li:hover { color: var(--text-strong); }
+  .draft-badge { margin-top: .3rem; }
+</style>

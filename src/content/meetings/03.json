@@ -1,0 +1,56 @@
+{
+  "n": 3,
+  "date": "2026-11-15",
+  "published": true,
+  "kicker": "סדנת AI",
+  "title": "ארגז הכלים של AI",
+  "theme": "ChatGPT, Claude, Gemini, Copilot. מה ההבדל, ומתי לפתוח כל אחד?",
+  "speakers": [
+    "tal",
+    "roei"
+  ],
+  "hosts": [
+    "aifinance"
+  ],
+  "location": {
+    "name": "אוניברסיטת רייכמן"
+  },
+  "topicsLabel": "מה היה בארגז",
+  "topics": [
+    "מי עומד מאחורי כל כלי, במה הוא חזק, ואיזה אייג׳נט יש לכל אחד",
+    "למה יש כמה מודלים בכל כלי, ומתי צריך את החזק",
+    "כלים שהופכים בקשה של שורה אחת לפרומפט שמשיג מטרה",
+    "עבודה עם Project מול צ׳אט רגיל",
+    "תיקון 13 ואבטחת מידע: מה מותר להעלות ל-AI",
+    "LLM, API ו-MCP, בלי בלבול"
+  ],
+  "reels": [
+    {
+      "id": "m03-promo",
+      "kind": "promo",
+      "title": "ארגז הכלים של AI",
+      "published": true
+    },
+    {
+      "id": "m03-recap",
+      "kind": "recap",
+      "title": "סיכום הסדנה עם טל",
+      "published": false,
+      "note": "TalV3 recap (out/tal/v3/tal-v3-v3.mp4): not encoded, not confirmed as posted."
+    }
+  ],
+  "album": "m03",
+  "links": {
+    "instagram": [
+      {
+        "href": "https://www.instagram.com/p/DfozA3gDA-4/",
+        "label": "פוסט ההכרזה"
+      },
+      {
+        "href": "https://www.instagram.com/reel/DfpYcJuPRZF/",
+        "label": "ריל לפני המפגש"
+      }
+    ],
+    "linkedin": []
+  }
+}

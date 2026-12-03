@@ -1,0 +1,68 @@
+---
+/** An item of the content library: a reel with its points, a podcast episode, a paper. */
+import { Image } from 'astro:assets';
+import ReelPlayer from './ReelPlayer.astro';
+import Icon from './Icon.astro';
+import { img } from '../lib/media';
+import { bidi, pad2 } from '../lib/site';
+import { reels, linkLabel, type LibItem } from '../lib/content';
+interface Props { item: LibItem; layout?: 'side' | 'stack' }
+const { item, layout = 'side' } = Astro.props;
+const d = item.data;
+const rs = reels(d.reels);
+const main = rs[0] ?? null;
+---
+<article class:list={['lib', layout, d.type]} id={item.id} data-type={d.type} data-market={d.market ? '' : undefined}>
+  {main && (
+    <div class="lib-media">
+      <ReelPlayer video={main.video} title={main.title} draft={main.draft} size="sm" />
+    </div>
+  )}
+  {!main && d.image && (
+    <a class="lib-cover" href={d.url} target="_blank" rel="noopener" tabindex="-1" aria-hidden="true">
+      <Image src={img(d.image)} alt="" widths={[240, 360, 480]} sizes="(min-width: 900px) 220px, 40vw" loading="lazy" />
+    </a>
+  )}
+  <div class="lib-text">
+    {d.kicker && <span class="eyebrow he">{d.kicker}</span>}
+    <h3 set:html={bidi(d.title)} />
+    {!d.published && <span class="draft-badge">טיוטה · לא באוויר</span>}
+    {d.description.map((p) => <p set:html={bidi(p)} />)}
+    {d.points.length > 0 && (
+      <ol class="points">
+        {d.points.map((p, i) => (
+          <li><span class="n latin" aria-hidden="true">{pad2(i + 1)}</span><span set:html={bidi(p)} /></li>
+        ))}
+      </ol>
+    )}
+    {d.credit && <p class="muted small">{d.credit}</p>}
+    {d.sources && <p class="sources tiny"><span>מקורות:</span> <span set:html={bidi(d.sources)} /></p>}
+    {d.url && (
+      <a class="btn" href={d.url} target="_blank" rel="noopener">
+        {/instagram\.com/.test(d.url) ? <Icon name="instagram" /> : <Icon name="external" />}
+        {d.urlLabel ?? linkLabel(d.url)}
+      </a>
+    )}
+    {d.market && <p class="disclaimer tiny">התוכן לצורכי לימוד בלבד ואינו מהווה ייעוץ השקעות.</p>}
+  </div>
+</article>
+<style>
+  .lib {
+    display: grid; gap: 1.4rem; align-items: start;
+    padding: clamp(1.1rem, 3vw, 1.8rem); border-radius: calc(var(--radius) + 4px);
+    background: var(--surface); border: 1px solid var(--line-soft);
+  }
+  .lib-media, .lib-cover { display: flex; justify-content: center; }
+  .lib-cover :global(img) { width: min(220px, 60vw); height: auto; border-radius: 10px; box-shadow: 0 24px 50px -24px #000, 0 0 0 1px var(--line-soft); }
+  .lib-text { display: grid; gap: .8rem; justify-items: start; min-width: 0; }
+  h3 { font-family: var(--display); font-weight: 900; font-size: clamp(1.35rem, 1.4vw + 1rem, 1.75rem); line-height: 1.2; }
+  .points { display: grid; gap: .55rem; width: 100%; }
+  .points li { display: grid; grid-template-columns: 2rem 1fr; gap: .6rem; align-items: baseline; padding-top: .55rem; border-top: 1px solid var(--line-soft); }
+  .points .n { color: var(--orchid); font-weight: 600; font-size: .8rem; letter-spacing: .06em; direction: ltr; }
+  .sources { color: var(--muted); }
+  .disclaimer { color: var(--muted); border-inline-start: 2px solid var(--line); padding-inline-start: .7rem; }
+  @media (min-width: 760px) {
+    .side { grid-template-columns: 240px minmax(0, 1fr); gap: 2.2rem; }
+    .side .lib-media :global(.reel) { max-width: 240px; }
+  }
+</style>

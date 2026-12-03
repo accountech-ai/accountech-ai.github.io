@@ -1,0 +1,115 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ReelPlayer from '../../components/ReelPlayer.astro';
+import Icon from '../../components/Icon.astro';
+import { bidi, url, oneLine, pad2 } from '../../lib/site';
+import { logo } from '../../lib/media';
+import { settings } from '../../lib/settings';
+import { getPartners, getMeetings, getLibrary, reels, epHref } from '../../lib/content';
+
+const partners = await getPartners();
+const meetings = await getMeetings();
+const lib = await getLibrary();
+const rows = partners.map((p) => ({
+  p,
+  rs: reels(p.data.reels),
+  eps: meetings.filter((m) => m.data.hosts.some((h) => h.id === p.id)),
+  items: lib.filter((l) => l.data.partner?.id === p.id),
+}));
+---
+<Base title="שותפים" description="השותפים של Accountech AI: InBalance, EY, AI Finance, בנק לאומי, הבית הפיננסי, ו-Arison Lead באוניברסיטת רייכמן.">
+  <PageHead eyebrow="Partners" title="השותפים שלנו" lead="החברות והאנשים שבונים איתנו את המועדון." />
+
+  <div class="wrap list">
+    {rows.map(({ p, rs, eps, items }, i) => (
+      <section class:list={['partner', 'reveal', { top: i === 0 }]} id={p.id} aria-labelledby={`${p.id}-name`} data-market={p.data.market ? '' : undefined}>
+        <div class="p-text">
+          <div class="logos">
+            {p.data.logos.map((l) => { const x = logo(l.src, l.h); return <img src={x.src} width={x.w} height={x.h} alt={l.alt} loading="lazy" style={`height:${l.h}px`} />; })}
+          </div>
+          {!p.data.published && <span class="draft-badge">טיוטה · לא באוויר</span>}
+          <h2 id={`${p.id}-name`} class="name" set:html={bidi(p.data.name)} />
+          <p class="role" set:html={bidi(p.data.role)} />
+          {p.data.about.map((t) => <p class="about" set:html={bidi(t)} />)}
+          {p.data.people.length > 0 && (
+            <ul class="people">
+              {p.data.people.map((x) => <li><strong>{x.name}</strong> <span class="muted" set:html={bidi(x.title)} /></li>)}
+            </ul>
+          )}
+          {(eps.length > 0 || items.length > 0) && (
+            <div class="together">
+              <span class="eyebrow he">מה עשינו יחד</span>
+              <ul>
+                {eps.map((m) => (
+                  <li><a href={epHref(m.data.n)}><span class="latin">EP {pad2(m.data.n)}</span> {oneLine(m.data.title)} <Icon name="arrow" size={16} /></a></li>
+                ))}
+                {items.map((l) => (
+                  <li><a href={url(`content/#${l.data.type === 'podcast' ? 'podcast' : l.id}`)}>{l.data.type === 'podcast' ? `${l.data.show ?? 'פודקאסט'} · ` : ''}{oneLine(l.data.title)} <Icon name="arrow" size={16} /></a></li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {p.data.url && <a class="btn" href={p.data.url} target="_blank" rel="noopener"><Icon name="external" /> לאתר</a>}
+          {p.data.market && <p class="disclaimer">התוכן לצורכי לימוד בלבד ואינו מהווה ייעוץ השקעות.</p>}
+        </div>
+        {rs[0] && (
+          <div class="p-media">
+            <ReelPlayer video={rs[0].video} title={rs[0].title} draft={rs[0].draft} size="sm" />
+            <p class="cap" set:html={bidi(rs[0].title)} />
+          </div>
+        )}
+      </section>
+    ))}
+  </div>
+
+  <section class="section wrap">
+    <div class="cta reveal">
+      <span class="eyebrow he">שיתופי פעולה</span>
+      <h2>רוצים לשתף פעולה עם המועדון?</h2>
+      <p class="muted">הרצאה, סדנה, אירוח במשרדים או תוכן משותף. כתבו לנו.</p>
+      <div class="btn-row">
+        {settings.email && <a class="btn primary" href={`mailto:${settings.email}`}><Icon name="mail" /> <bdi>{settings.email}</bdi></a>}
+        <a class:list={['btn', { primary: !settings.email }]} href={settings.links.linkedin} target="_blank" rel="noopener"><Icon name="linkedin" /> בלינקדאין</a>
+        <a class="btn" href={settings.links.instagram} target="_blank" rel="noopener"><Icon name="instagram" /> באינסטגרם</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .disclaimer { font-size: .85rem; color: var(--muted); border-inline-start: 2px solid var(--line); padding-inline-start: .8rem; }
+  .list { display: grid; gap: clamp(1.2rem, 3vw, 2rem); }
+  .partner {
+    display: grid; gap: 2rem; align-items: center;
+    padding: clamp(1.3rem, 4vw, 2.8rem); border-radius: calc(var(--radius) + 6px);
+    background: var(--surface); border: 1px solid var(--line-soft);
+    scroll-margin-top: calc(var(--header-h) + 1rem);
+  }
+  .partner.top {
+    border-color: var(--line);
+    background:
+      radial-gradient(80% 100% at 100% 0%, rgba(192, 130, 226, .16), transparent 60%),
+      linear-gradient(180deg, rgba(43, 18, 71, .55), rgba(27, 13, 49, .6));
+  }
+  .p-text { display: grid; gap: .9rem; justify-items: start; min-width: 0; }
+  .logos { display: flex; flex-wrap: wrap; gap: 1.4rem; align-items: center; min-height: 44px; }
+  .logos img { width: auto; }
+  .name { font-size: clamp(1.6rem, 2.5vw + .9rem, 2.4rem); }
+  .role { font-size: 1.1rem; color: var(--orchid); font-weight: 500; }
+  .about { max-width: 60ch; }
+  .people { display: grid; gap: .3rem; }
+  .together { display: grid; gap: .6rem; width: 100%; padding-top: .4rem; }
+  .together ul { display: grid; gap: .1rem; }
+  .together a { display: inline-flex; align-items: center; gap: .5rem; min-height: 40px; color: var(--text-strong); }
+  .together a:hover { color: var(--orchid); }
+  .together .latin { color: var(--orchid); font-weight: 600; font-size: .78rem; letter-spacing: .08em; direction: ltr; }
+  .p-media { display: grid; gap: .6rem; justify-items: center; }
+  .cap { color: var(--muted); font-size: .9rem; text-align: center; }
+  @media (min-width: 900px) { .partner { grid-template-columns: minmax(0, 1fr) 280px; gap: 3.5rem; } }
+
+  .cta {
+    display: grid; gap: 1rem; justify-items: start; padding: clamp(1.5rem, 5vw, 3rem);
+    border-radius: calc(var(--radius) + 6px); border: 1px dashed var(--line);
+  }
+</style>

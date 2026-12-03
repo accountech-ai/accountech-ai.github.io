@@ -1,0 +1,26 @@
+{
+  "type": "podcast",
+  "show": "Lead With Numbers",
+  "kicker": "פודקאסט",
+  "title": "לא מחכים להזדמנויות: הדור הבא של אנשי הכספים",
+  "date": "2026-11-29",
+  "published": true,
+  "order": 1,
+  "featured": true,
+  "description": [
+    "ליאור זהבי, מייסדת InBalance, אירחה אותנו לפודקאסט ראשון על המועדון."
+  ],
+  "partner": "inbalance",
+  "duration": "40:45",
+  "reels": [
+    {
+      "id": "podcast-teaser",
+      "kind": "promo",
+      "title": "היום התארחנו באולפן",
+      "published": true
+    }
+  ],
+  "spotify": "7KLYryS7uLjUULSu5v8iLy",
+  "url": "https://open.spotify.com/episode/7KLYryS7uLjUULSu5v8iLy",
+  "urlLabel": "לפתוח ב-Spotify"
+}

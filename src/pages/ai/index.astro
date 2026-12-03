@@ -1,0 +1,96 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import EpisodeCard from '../../components/EpisodeCard.astro';
+import TopicList from '../../components/TopicList.astro';
+import ReelPlayer from '../../components/ReelPlayer.astro';
+import LibCard from '../../components/LibCard.astro';
+import Icon from '../../components/Icon.astro';
+import about from '../../data/about.json';
+import { bidi, url, SHOW_DRAFTS } from '../../lib/site';
+import { logo } from '../../lib/media';
+import { getMeetings, getPartners, getLibrary, reels, coverReel, subOf, epHref } from '../../lib/content';
+
+const partners = await getPartners();
+const aif = partners.find((p) => p.id === 'aifinance');
+const aifReels = aif ? reels(aif.data.reels) : [];
+const aiMeetings = (await getMeetings()).filter((m) => m.data.hosts.some((h) => h.id === 'aifinance'));
+const cards = await Promise.all(aiMeetings.map(async (m) => ({ m, sub: await subOf(m), cover: coverReel(m) })));
+const series = (await getLibrary()).filter((l) => l.data.type === 'series').sort((a, b) => b.data.date.localeCompare(a.data.date));
+---
+<Base title="AI במועדון" description="איך עובדים עם AI ב-Accountech AI: סדנאות עם AI Finance, ארגז הכלים, והסדרה חדשות AI ופיננסים.">
+  <PageHead eyebrow="AI × Finance" title="AI במועדון" lead={about.aiLead}>
+    <p class="sub" set:html={bidi(about.aiWorkshops)} />
+  </PageHead>
+
+  {aif && (
+    <section class="section wrap partner" id="aifinance">
+      <div class="p-text">
+        <span class="eyebrow he">השותפים ל-AI</span>
+        <div class="logos">
+          {aif.data.logos.map((l) => { const x = logo(l.src, 44); return <img src={x.src} width={x.w} height={x.h} alt={l.alt} loading="lazy" />; })}
+        </div>
+        <p class="role" set:html={bidi(aif.data.role)} />
+        {aif.data.about.map((p) => <p set:html={bidi(p)} />)}
+        <a class="btn" href={url('partners/#aifinance')}>עוד על השותפים <Icon name="arrow" /></a>
+      </div>
+      {aifReels[0] && (
+        <div class="p-media">
+          <ReelPlayer video={aifReels[0].video} title={aifReels[0].title} draft={aifReels[0].draft} size="sm" />
+          <p class="cap" set:html={bidi(aifReels[0].title)} />
+        </div>
+      )}
+    </section>
+  )}
+
+  {cards.map(({ m, sub, cover }) => (
+    <section class="section wrap workshop">
+      <SectionHead eyebrow={`Workshop · EP ${String(m.data.n).padStart(2, '0')}`} title={m.data.title} lead={m.data.theme} more={{ href: epHref(m.data.n), label: 'לפרק המלא' }} />
+      <div class="w-grid">
+        <div class="w-card">
+          <EpisodeCard href={epHref(m.data.n)} n={m.data.n} date={m.data.date} kicker={m.data.kicker} title={m.data.title} sub={sub} video={cover?.video} draft={!m.data.published} />
+        </div>
+        <TopicList items={m.data.topics} label={m.data.topicsLabel} id={`topics-${m.data.n}`} />
+      </div>
+    </section>
+  ))}
+
+  {series.length > 0 && (
+    <section class="section wrap" id="series">
+      <SectionHead eyebrow="Series" title="חדשות AI ופיננסים" more={{ href: url('content/#series'), label: 'לכל התוכן' }} />
+      <div class="list">
+        {series.map((item) => <LibCard item={item} />)}
+      </div>
+    </section>
+  )}
+
+  {SHOW_DRAFTS && (
+    <section class="section wrap">
+      <div class="draft-note">
+        <span class="draft-badge">מוסתר עד שיהיה תוכן</span>
+        <h2>נבנה במועדון</h2>
+        <p class="muted">כאן יופיעו האפליקציות והכלים שסטודנטים במועדון בונים. המקטע לא מופיע באתר החי עד שתעלה העבודה הראשונה.</p>
+      </div>
+    </section>
+  )}
+</Base>
+
+<style>
+  .sub { color: var(--muted); max-width: 52ch; }
+  .partner { display: grid; gap: 2rem; align-items: center; }
+  .p-text { display: grid; gap: 1rem; justify-items: start; }
+  .logos { display: flex; gap: 1.2rem; align-items: center; }
+  .logos img { height: 44px; width: auto; }
+  .role { font-family: var(--display); font-weight: 900; font-size: clamp(1.4rem, 2vw + .9rem, 2rem); line-height: 1.2; color: var(--text-strong); max-width: 22ch; }
+  .p-text p:not(.role) { max-width: 56ch; }
+  .p-media { display: grid; gap: .6rem; justify-items: center; }
+  .cap { color: var(--muted); font-size: .9rem; }
+  @media (min-width: 900px) { .partner { grid-template-columns: 1fr 300px; gap: 4rem; } }
+
+  .w-grid { display: grid; gap: 2rem; align-items: start; }
+  .w-card { max-width: 280px; }
+  @media (min-width: 800px) { .w-grid { grid-template-columns: 260px minmax(0, 1fr); gap: 3rem; } }
+  .list { display: grid; gap: 1.2rem; }
+  .draft-note { display: grid; gap: .8rem; justify-items: start; padding: 1.6rem; border-radius: var(--radius); border: 1px dashed rgba(245, 194, 107, .5); }
+</style>

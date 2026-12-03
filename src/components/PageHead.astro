@@ -1,0 +1,18 @@
+---
+/** The head of an inner page: eyebrow, a big Rubik title, a lead, room for chips or crumbs. */
+import { bidi } from '../lib/site';
+interface Props { eyebrow?: string; title: string; accent?: string; lead?: string; he?: boolean }
+const { eyebrow, title, accent, lead, he = false } = Astro.props;
+---
+<header class="page-head wrap">
+  <slot name="crumbs" />
+  {eyebrow && <span class:list={['eyebrow', { he }]}>{eyebrow}</span>}
+  <h1><Fragment set:html={bidi(title, { breaks: true })} />{accent && <> <span class="grad" set:html={bidi(accent)} /></>}</h1>
+  {lead && <p class="lead" set:html={bidi(lead)} />}
+  <slot />
+</header>
+<style>
+  .page-head { display: grid; gap: 1rem; justify-items: start; padding-top: clamp(2.5rem, 7vw, 5rem); padding-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+  h1 { max-width: 16ch; }
+  .lead { color: var(--text); }
+</style>

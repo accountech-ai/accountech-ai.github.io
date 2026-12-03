@@ -1,0 +1,69 @@
+# Builds the site and publishes it to GitHub Pages.
+#
+# Before the first run, the repo's Pages source must be "GitHub Actions"
+# (Settings → Pages → Build and deployment). The old landing page is tagged
+# `legacy-landing`: to roll back, point main at that tag and switch the source back.
+#
+# The same source also builds the staging copy: in the repo accountech-ai/preview this
+# workflow builds under /preview/ and marks every page noindex.
+#
+# Nothing on the site depends on the date (a meeting goes in only after it took place),
+# so there is no nightly build: the site changes only when someone pushes.
+
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  SITE_BASE: ${{ github.repository == 'accountech-ai/preview' && '/preview/' || '/' }}
+  NOINDEX: ${{ github.repository == 'accountech-ai/preview' && '1' || '0' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # optimised photos are slow to make; keep them between runs
+      - uses: actions/cache@v6
+        with:
+          path: node_modules/.astro
+          key: astro-assets-${{ hashFiles('src/assets/**', 'package-lock.json') }}
+          restore-keys: astro-assets-
+
+      # astro build, then the guardrails: a banned phrase, a page without the partner band,
+      # an image without alt, a broken link or a meeting that hasn't happened yet stops the deploy here
+      - run: npm run build
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

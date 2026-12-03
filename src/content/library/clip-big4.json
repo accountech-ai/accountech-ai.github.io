@@ -1,0 +1,22 @@
+{
+  "type": "reel",
+  "kicker": "מתוך הפודקאסט",
+  "title": "האם Big 4 עדיין המסלול?",
+  "date": "2026-12-02",
+  "published": true,
+  "order": 2,
+  "partner": "inbalance",
+  "description": [
+    "ליאור שאלה, ושנינו ענינו קצת אחרת.",
+    "AI לא בהכרח יחליף אותנו. אבל מי שלא יודע לשלוט בו, העבודה שלו תהיה הרבה יותר קשה."
+  ],
+  "reels": [
+    {
+      "id": "clip-big4",
+      "kind": "clip",
+      "title": "האם Big 4 עדיין המסלול?",
+      "published": true
+    }
+  ],
+  "url": "https://www.instagram.com/reel/DgccKJVoJpv/"
+}

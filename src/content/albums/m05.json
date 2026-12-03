@@ -1,0 +1,51 @@
+{
+  "title": "מפגש 05 · רן מתוקי במשרדי EY",
+  "date": "2026-11-29",
+  "published": true,
+  "order": 0,
+  "meeting": 5,
+  "place": "משרדי EY",
+  "cover": "photos/m05/ran-hall.jpg",
+  "photos": [
+    {
+      "src": "photos/m05/ran-hall.jpg",
+      "alt": "רן מתוקי מרצה באולם במשרדי EY, הקהל מלא"
+    },
+    {
+      "src": "photos/m05/ran-unit-economics.jpg",
+      "alt": "רן מתוקי מסביר כלכלת יחידה"
+    },
+    {
+      "src": "photos/m05/ran-summary.jpg",
+      "alt": "רן מתוקי מסכם את ההרצאה מול שקף הסיכום"
+    },
+    {
+      "src": "photos/m05/workshop-room.jpg",
+      "alt": "הקבוצות בסדנה, מבט על האולם"
+    },
+    {
+      "src": "photos/m05/workshop-1.jpg",
+      "alt": "עבודה בקבוצות בסדנה"
+    },
+    {
+      "src": "photos/m05/workshop-2.jpg",
+      "alt": "סטודנטים בונים מודל עסקי בקבוצה"
+    },
+    {
+      "src": "photos/m05/workshop-3.jpg",
+      "alt": "קבוצה עובדת על המודל בסדנה"
+    },
+    {
+      "src": "photos/m05/workshop-4.jpg",
+      "alt": "הסדנה בקבוצות במשרדי EY"
+    },
+    {
+      "src": "photos/m05/ey-lounge.jpg",
+      "alt": "הלאונג׳ במשרדי EY לפני המפגש"
+    },
+    {
+      "src": "photos/m05/food.jpg",
+      "alt": "הכיבוד והרול-אפ של המועדון במשרדי EY"
+    }
+  ]
+}

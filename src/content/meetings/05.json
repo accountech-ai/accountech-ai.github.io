@@ -1,0 +1,62 @@
+{
+  "n": 5,
+  "date": "2026-11-29",
+  "published": true,
+  "kicker": "הרצאת חוץ",
+  "title": "רן מתוקי",
+  "theme": "הרצאת החוץ הראשונה של המועדון",
+  "speakers": [
+    "matoki"
+  ],
+  "hosts": [
+    "ey"
+  ],
+  "location": {
+    "name": "משרדי EY",
+    "offCampus": true
+  },
+  "topicsLabel": "על מה דיברנו",
+  "topics": [
+    "No Unit Economics, No Funding!|המספרים שמשקיעים באמת בודקים",
+    "Growth Is Not Scaling!|סדנה אינטראקטיבית",
+    "Business models, leading and lagging indicators, and what it takes to scale successfully"
+  ],
+  "summary": [
+    "לפני שהתחלנו: תגי שם, סושי, פאד תאי ושיחות בלאונג׳.",
+    "רן פירק עסק לשלוש נקודות מבט, Make · Sell · Monetize, עם הצוות במרכז. משם עברנו לכלכלת יחידה: כמה לקוח אחד מכניס לאורך זמן (LTV) מול כמה עולה להשיג אותו (CAC), ולאן הולך הכסף עד שנשאר רווח. דיברנו גם על מדדים מובילים מול מדדים מפגרים (Leading/Lagging), ובסוף בנינו מודל עסקי בקבוצות, בסדנה מעשית.",
+    "רן, תודה על הרצאה מרתקת.",
+    "ותודה ענקית ל-EY Israel על האירוח והמפגש."
+  ],
+  "reels": [
+    {
+      "id": "m05-recap",
+      "kind": "recap",
+      "title": "הרצאת החוץ הראשונה: רן מתוקי במשרדי EY",
+      "published": true
+    },
+    {
+      "id": "m05-promo",
+      "kind": "promo",
+      "title": "לקראת המפגש עם רן מתוקי",
+      "published": true
+    }
+  ],
+  "album": "m05",
+  "links": {
+    "instagram": [
+      {
+        "href": "https://www.instagram.com/p/DgM7AHAiJ5n/",
+        "label": "פוסט ההכרזה"
+      },
+      {
+        "href": "https://www.instagram.com/reel/DgUc-2Pory_/",
+        "label": "ריל לפני המפגש"
+      },
+      {
+        "href": "https://www.instagram.com/reel/DgcaUAFIZvy/",
+        "label": "ריל הסיכום"
+      }
+    ],
+    "linkedin": []
+  }
+}

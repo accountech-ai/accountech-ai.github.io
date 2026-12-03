@@ -1,0 +1,17 @@
+---
+/** The house band: Reichman | InBalance + LEAD WITH NUMBERS | Arison School / Arison Lead. On every page (the sponsorship requires it). */
+import { url } from '../lib/site';
+interface Props { class?: string }
+const { class: cls } = Astro.props;
+---
+<div class:list={['partner-band', cls]} data-partner-band>
+  <img
+    src={url('logos/partners-band-white.svg')}
+    alt="אוניברסיטת רייכמן · InBalance, Lead with numbers · Arison School of Business | Arison Lead"
+    width="3000" height="376" loading="lazy" decoding="async"
+  />
+</div>
+<style>
+  .partner-band { display: flex; justify-content: center; }
+  .partner-band img { width: min(100%, 620px); height: auto; opacity: .92; }
+</style>

@@ -1,0 +1,61 @@
+{
+  "n": 2,
+  "date": "2026-11-08",
+  "published": true,
+  "kicker": "הרצאת אורח",
+  "title": "אוראל לוי",
+  "theme": "השאלה שעמדה במרכז: מתי שיקול דעת חשבונאי הופך לטריק?",
+  "speakers": [
+    "orel"
+  ],
+  "location": {
+    "name": "אוניברסיטת רייכמן"
+  },
+  "topicsLabel": "מה לקחנו",
+  "topics": [
+    "קודם המודל, אחר כך המספרים: למה אני קורא, איך החברה מרוויחה, מה מדד הליבה של הענף, ומה ההקשר.",
+    "שיקול דעת לגיטימי מתיישב עם המזומן לאורך זמן. נטפליקס שילמה ב-2021 על תוכן 1.43 דולר על כל דולר שנרשם כהוצאה, ועד 2025 היחס ירד ל-1.08 והתזרים החופשי עלה לכ-9.5 מיליארד דולר.",
+    "טריק לא מעלים כסף, הוא מעביר אותו בין הדוחות: Groupon, WorldCom, Home Depot, Krispy Kreme ו-Lucent. המספר נראה טוב בדוח אחד, ונחשף בדוח אחר.",
+    "והכלי הכי חשוב: ההשוואה לענף. מספר בודד תמיד נראה סביר."
+  ],
+  "reels": [
+    {
+      "id": "m02-recap",
+      "kind": "recap",
+      "title": "המפגש השני: אוראל לוי",
+      "published": true
+    },
+    {
+      "id": "m02-essence",
+      "kind": "essence",
+      "title": "5 דברים שלמדנו מאוראל לוי",
+      "published": true
+    },
+    {
+      "id": "m02-promo",
+      "kind": "promo",
+      "title": "לקראת המפגש עם אוראל לוי",
+      "published": true
+    }
+  ],
+  "album": "m02",
+  "market": true,
+  "note": "Photos are the redacted copies: nothing from the slides, no names of people in the room.",
+  "links": {
+    "instagram": [
+      {
+        "href": "https://www.instagram.com/p/DfUwDkHMCef/",
+        "label": "פוסט ההכרזה"
+      },
+      {
+        "href": "https://www.instagram.com/reel/DfcnYfuvaqu/",
+        "label": "ריל לפני המפגש"
+      },
+      {
+        "href": "https://www.instagram.com/reel/DfmlGP1M851/",
+        "label": "5 דברים שלמדנו"
+      }
+    ],
+    "linkedin": []
+  }
+}

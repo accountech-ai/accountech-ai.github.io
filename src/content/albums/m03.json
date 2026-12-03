@@ -1,0 +1,35 @@
+{
+  "title": "מפגש 03 · ארגז הכלים של AI",
+  "date": "2026-11-15",
+  "published": true,
+  "order": 0,
+  "meeting": 3,
+  "place": "אוניברסיטת רייכמן",
+  "cover": "photos/m03/tal-lecture.jpg",
+  "photos": [
+    {
+      "src": "photos/m03/tal-lecture.jpg",
+      "alt": "טל ולנשטין מרצה בסדנת ארגז הכלים של AI"
+    },
+    {
+      "src": "photos/m03/tal-aifinance.jpg",
+      "alt": "טל ולנשטין מציגה את AI Finance בפתיחת הסדנה"
+    },
+    {
+      "src": "photos/m03/tal-pointing.jpg",
+      "alt": "טל ולנשטין מסבירה מול המסך"
+    },
+    {
+      "src": "photos/m03/tal-demo.jpg",
+      "alt": "טל ולנשטין ליד מסך עם הדגמה חיה"
+    },
+    {
+      "src": "photos/m03/room-laptops.jpg",
+      "alt": "סטודנטים עם מחשבים פתוחים בסדנה"
+    },
+    {
+      "src": "photos/m03/room.jpg",
+      "alt": "הכיתה המלאה בסדנת ה-AI"
+    }
+  ]
+}

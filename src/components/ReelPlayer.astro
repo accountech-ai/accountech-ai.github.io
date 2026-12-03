@@ -1,0 +1,49 @@
+---
+/** A vertical reel: the cover first, a tap plays it with sound. Nothing downloads before the tap. */
+import Icon from './Icon.astro';
+import type { Video } from '../lib/media';
+import { fmtDuration } from '../lib/site';
+interface Props { video: Video; title: string; draft?: boolean; size?: 'lg' | 'md' | 'sm' }
+const { video, title, draft = false, size = 'md' } = Astro.props;
+---
+<div class:list={['reel', size]} data-reel style={`--ar:${video.w}/${video.h}`}>
+  <video src={video.src} poster={video.poster} playsinline preload="none" width={video.w} height={video.h} aria-label={title}></video>
+  <button class="reel-play" type="button" data-reel-play aria-label={`צפייה עם סאונד: ${title}`}>
+    <span class="ring"><Icon name="play" size={26} /></span>
+    <span class="lbl"><Icon name="sound" size={16} /> צפייה עם סאונד <span class="dur num">{fmtDuration(video.duration)}</span></span>
+  </button>
+  {draft && <span class="draft-badge corner">טיוטה · לא באוויר</span>}
+</div>
+<style>
+  .reel {
+    position: relative; aspect-ratio: var(--ar, 9/16); width: 100%;
+    border-radius: var(--radius); overflow: hidden; background: var(--ink-1);
+    box-shadow: 0 30px 80px -30px rgba(0, 0, 0, .8), 0 0 0 1px var(--line-soft);
+    isolation: isolate;
+  }
+  .reel.lg { max-width: 420px; }
+  .reel.md { max-width: 360px; }
+  .reel.sm { max-width: 280px; }
+  video { width: 100%; height: 100%; object-fit: cover; background: #000; }
+  .reel-play {
+    position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: .9rem;
+    border: 0; padding: 0; cursor: pointer; color: #fff;
+    background: linear-gradient(180deg, rgba(14, 6, 28, 0) 45%, rgba(14, 6, 28, .55) 100%);
+    transition: opacity .25s var(--ease);
+  }
+  .ring {
+    display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%;
+    background: rgba(14, 6, 28, .55); border: 1.5px solid rgba(255, 255, 255, .7);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    transition: transform .25s var(--ease), background .25s;
+  }
+  .ring :global(svg) { margin-left: 4px; } /* media controls are never mirrored: ▶ points right in RTL too */
+  .reel-play:hover .ring { transform: scale(1.06); background: rgba(192, 130, 226, .35); }
+  .lbl {
+    position: absolute; bottom: 1rem; inset-inline: 1rem; display: flex; align-items: center; justify-content: center; gap: .4rem;
+    font-size: .9rem; font-weight: 500; text-shadow: 0 1px 8px rgba(0, 0, 0, .6);
+  }
+  .dur { opacity: .8; }
+  :global(.reel.playing) .reel-play { opacity: 0; pointer-events: none; }
+  .corner { position: absolute; top: .7rem; inset-inline-start: .7rem; }
+</style>

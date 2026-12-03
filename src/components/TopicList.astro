@@ -1,0 +1,44 @@
+---
+/**
+ * Numbered points, as they were published. "|" splits a line from its gloss
+ * ("No Unit Economics, No Funding!|המספרים שמשקיעים באמת בודקים").
+ * A list that is English from the first letter reads left to right, as on the flyer.
+ */
+import { bidi, isLatin, pad2 } from '../lib/site';
+interface Props { items: string[]; label?: string; id?: string }
+const { items, label, id } = Astro.props;
+const rows = items.map((t) => {
+  const [main, ...rest] = t.split('|');
+  return { main: main.trim(), gloss: rest.join(' ').trim() };
+});
+const ltr = rows.length > 0 && rows.every((r) => isLatin(r.main));
+---
+<section class="topics" aria-labelledby={id}>
+  {label && <h2 class="label eyebrow he" id={id}>{label}</h2>}
+  <ol dir={ltr ? 'ltr' : undefined} class:list={{ ltr }}>
+    {rows.map((r, i) => (
+      <li class="reveal">
+        <span class="n latin" aria-hidden="true">{pad2(i + 1)}</span>
+        <span class="t">
+          <span class="main" set:html={ltr ? r.main.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]!) : bidi(r.main)} />
+          {r.gloss && <span class="gloss" dir="rtl" set:html={bidi(r.gloss)} />}
+        </span>
+      </li>
+    ))}
+  </ol>
+</section>
+<style>
+  .topics { display: grid; gap: 1rem; }
+  ol { display: grid; gap: 0; counter-reset: none; }
+  li {
+    display: grid; grid-template-columns: 2.6rem 1fr; gap: .9rem; align-items: baseline;
+    padding-block: 1rem; border-top: 1px solid var(--line-soft);
+  }
+  li:last-child { border-bottom: 1px solid var(--line-soft); }
+  .n { font-weight: 600; font-size: .85rem; letter-spacing: .08em; color: var(--orchid); direction: ltr; }
+  .t { display: grid; gap: .2rem; }
+  .main { color: var(--text-strong); font-size: clamp(1.02rem, .5vw + .95rem, 1.18rem); line-height: 1.6; font-weight: 400; }
+  .ltr .main { font-family: var(--latin); font-weight: 500; line-height: 1.45; }
+  .gloss { color: var(--muted); font-size: .95rem; text-align: start; }
+  .ltr .gloss { text-align: left; }
+</style>

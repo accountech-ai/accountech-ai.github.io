@@ -1,0 +1,18 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# logs and local env
+npm-debug.log*
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# media working files (sources stay in accountech-video/, only web encodes are committed)
+media-src/

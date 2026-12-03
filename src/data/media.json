@@ -1,0 +1,162 @@
+{
+  "aifinance-intro": {
+    "w": 720,
+    "h": 1280,
+    "duration": 43.5,
+    "bytes": 3725189,
+    "preview": true,
+    "previewBytes": 92564,
+    "source": "aif-reel-v4.mp4"
+  },
+  "clip-big4": {
+    "w": 720,
+    "h": 1280,
+    "duration": 32.7,
+    "bytes": 1895016,
+    "preview": true,
+    "previewBytes": 104623,
+    "source": "v3-big4-v3.mp4"
+  },
+  "inbalance-collab": {
+    "w": 720,
+    "h": 1280,
+    "duration": 18.6,
+    "bytes": 942155,
+    "preview": true,
+    "previewBytes": 53804,
+    "source": "inbalance-reel-v2.mp4"
+  },
+  "m01-promo": {
+    "w": 720,
+    "h": 1280,
+    "duration": 29.9,
+    "bytes": 1661855,
+    "preview": true,
+    "previewBytes": 97610,
+    "source": "omer-reel-v7.mp4"
+  },
+  "m01-recap": {
+    "w": 720,
+    "h": 1280,
+    "duration": 64.4,
+    "bytes": 4849926,
+    "preview": true,
+    "previewBytes": 132409,
+    "source": "meeting01-reel-v9.mp4"
+  },
+  "m02-essence": {
+    "w": 720,
+    "h": 1280,
+    "duration": 52.7,
+    "bytes": 3443119,
+    "preview": true,
+    "previewBytes": 124310,
+    "source": "meeting02-essence-v4.mp4"
+  },
+  "m02-promo": {
+    "w": 720,
+    "h": 1280,
+    "duration": 44.2,
+    "bytes": 3396843,
+    "preview": true,
+    "previewBytes": 65552,
+    "source": "orel-reel-v6.mp4"
+  },
+  "m02-recap": {
+    "w": 720,
+    "h": 1280,
+    "duration": 58.7,
+    "bytes": 3739138,
+    "preview": true,
+    "previewBytes": 124310,
+    "source": "meeting02-reel-v4.mp4"
+  },
+  "m03-promo": {
+    "w": 720,
+    "h": 1280,
+    "duration": 47.3,
+    "bytes": 2532516,
+    "preview": true,
+    "previewBytes": 48122,
+    "source": "toolbox-reel-v5.mp4"
+  },
+  "m04-promo": {
+    "w": 720,
+    "h": 1280,
+    "duration": 45.4,
+    "bytes": 2437340,
+    "preview": true,
+    "previewBytes": 55733,
+    "source": "kalman-reel-v5.mp4"
+  },
+  "m04-recap": {
+    "w": 720,
+    "h": 1280,
+    "duration": 14.4,
+    "bytes": 2081221,
+    "preview": true,
+    "previewBytes": 140523,
+    "source": "kalman-recap-v2.mp4"
+  },
+  "m05-promo": {
+    "w": 720,
+    "h": 1280,
+    "duration": 49.7,
+    "bytes": 2639018,
+    "preview": true,
+    "previewBytes": 50902,
+    "source": "matoki-reel-v2.mp4"
+  },
+  "m05-recap": {
+    "w": 720,
+    "h": 1280,
+    "duration": 40.3,
+    "bytes": 4357497,
+    "preview": true,
+    "previewBytes": 263505,
+    "source": "matoki-recap-v2.mp4"
+  },
+  "news-ep01": {
+    "w": 720,
+    "h": 1280,
+    "duration": 59,
+    "bytes": 5110858,
+    "preview": true,
+    "previewBytes": 73598,
+    "source": "ep01-v2.mp4"
+  },
+  "news-ep02": {
+    "w": 720,
+    "h": 1280,
+    "duration": 64,
+    "bytes": 4775017,
+    "preview": true,
+    "previewBytes": 50625,
+    "source": "ep02-v1.mp4"
+  },
+  "podcast-teaser": {
+    "w": 720,
+    "h": 1280,
+    "duration": 17,
+    "bytes": 2255848,
+    "preview": true,
+    "previewBytes": 314950,
+    "source": "podcast-teaser.mp4"
+  },
+  "sitehero-16x9": {
+    "w": 1280,
+    "h": 720,
+    "duration": 14,
+    "bytes": 1187416,
+    "preview": false,
+    "source": "accountech-video/out/sitehero/sitehero-16x9.mp4 (approved 03.12)"
+  },
+  "sitehero-9x16": {
+    "w": 720,
+    "h": 1280,
+    "duration": 14,
+    "bytes": 1196718,
+    "preview": false,
+    "source": "accountech-video/out/sitehero/sitehero-9x16.mp4 (approved 03.12)"
+  }
+}

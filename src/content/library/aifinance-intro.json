@@ -1,0 +1,21 @@
+{
+  "type": "reel",
+  "kicker": "השותפים שלנו",
+  "title": "הכירו את AI Finance",
+  "date": "2026-11-10",
+  "published": true,
+  "order": 6,
+  "partner": "aifinance",
+  "description": [
+    "מי מלמד את מחלקות הכספים של ארגונים גדולים לעבוד עם AI?"
+  ],
+  "reels": [
+    {
+      "id": "aifinance-intro",
+      "kind": "intro",
+      "title": "הכירו את AI Finance",
+      "published": true
+    }
+  ],
+  "url": "https://www.instagram.com/reel/De9qLwkMBVQ/"
+}

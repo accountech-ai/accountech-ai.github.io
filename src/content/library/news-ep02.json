@@ -1,0 +1,28 @@
+{
+  "type": "series",
+  "kicker": "חדשות AI ופיננסים · פרק 2",
+  "title": "הסיכון של AI בפיננסים כבר לא תיאורטי. הוא כסף אמיתי",
+  "date": "2026-11-19",
+  "published": true,
+  "order": 3,
+  "points": [
+    "6.3 מיליארד דולר שהתחילו בראיון עבודה",
+    "ביטוח למקרה שסוכן ה-AI שלכם טועה",
+    "גם השוק מתמחר את הסיכון"
+  ],
+  "description": [
+    "הטיפ: לפני שנותנים ל-AI לגעת בכסף, תשאלו שאלה אחת: מי משלם כשהוא טועה?"
+  ],
+  "sources": "Binance (דרך The Register / Axios) · Cowbell (PR Newswire) · 24/7 Wall St / Yahoo Finance",
+  "market": true,
+  "url": "https://www.instagram.com/reel/Df48GwQvds4/",
+  "reels": [
+    {
+      "id": "news-ep02",
+      "kind": "clip",
+      "title": "חדשות AI ופיננסים · פרק 2",
+      "published": true
+    }
+  ],
+  "note": "date is for ordering only (rendered 11.11, posted later)."
+}

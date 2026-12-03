@@ -1,0 +1,27 @@
+{
+  "name": "accountech-ai-site",
+  "private": true,
+  "type": "module",
+  "description": "The Accountech AI club site: accountech-ai.github.io",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/guardrails.mjs",
+    "build:drafts": "SHOW_DRAFTS=1 astro build && node scripts/guardrails.mjs",
+    "preview": "astro preview",
+    "guardrails": "node scripts/guardrails.mjs",
+    "add-video": "node scripts/add-video.mjs",
+    "og": "node scripts/og.mjs",
+    "legacy": "python3 legacy/build.py"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/heebo": "^5.3.0",
+    "@fontsource/poppins": "^5.3.0",
+    "@fontsource/rubik": "^5.3.0",
+    "astro": "^7.4.14",
+    "sharp": "^0.35.6"
+  }
+}

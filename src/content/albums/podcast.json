@@ -1,0 +1,33 @@
+{
+  "title": "באולפן · הפודקאסט Lead With Numbers",
+  "date": "2026-11-24",
+  "published": true,
+  "order": 1,
+  "cover": "photos/podcast/trio.jpg",
+  "photos": [
+    {
+      "src": "photos/podcast/trio.jpg",
+      "alt": "עידו וברק עם ליאור זהבי, מייסדת InBalance, באולפן"
+    },
+    {
+      "src": "photos/podcast/recording.jpg",
+      "alt": "שלושתם באולפן במהלך ההקלטה"
+    },
+    {
+      "src": "photos/podcast/lior-interview.jpg",
+      "alt": "ליאור זהבי מראיינת באולפן"
+    },
+    {
+      "src": "photos/podcast/studio-wide.jpg",
+      "alt": "ההקלטה באולפן, מבט רחב"
+    },
+    {
+      "src": "photos/podcast/control-room.jpg",
+      "alt": "חדר הבקרה של האולפן, ארבע מצלמות על המסך"
+    },
+    {
+      "src": "photos/podcast/before.jpg",
+      "alt": "באולפן, רגע לפני ההקלטה"
+    }
+  ]
+}

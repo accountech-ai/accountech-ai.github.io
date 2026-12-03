@@ -1,0 +1,56 @@
+{
+  "n": 1,
+  "date": "2026-11-01",
+  "published": true,
+  "kicker": "הרצאת אורח",
+  "title": "עומר קורן",
+  "speakers": [
+    "omer"
+  ],
+  "location": {
+    "name": "אוניברסיטת רייכמן"
+  },
+  "topicsLabel": "מה לקחנו מהמפגש",
+  "topics": [
+    "הדרך של עומר: שטראוס ← נייקי ← מיקרוסופט. מעבר בין תעשיות תמיד אפשרי, אבל הוא גם מורכב.",
+    "ארגונים עוברים תהליך עם AI, ועדיין יצטרכו אנשים. אנשים שיידעו להשתמש בו.",
+    "הצעד הבא הוא הערך שאנחנו נותנים עם AI: ייעול תהליכים. נושא חם ומבוקש מאוד בתעשייה.",
+    "כ-AI native, זה בדיוק מה שאנחנו מביאים איתנו, ולכן חשוב לכתוב את זה בקורות החיים."
+  ],
+  "summary": [
+    "והמסקנה של עומר: מי שלא ידע להשתמש ב-AI, לא יהיה רלוונטי בתחרות."
+  ],
+  "reels": [
+    {
+      "id": "m01-recap",
+      "kind": "recap",
+      "title": "המפגש הראשון: עומר קורן",
+      "published": true
+    },
+    {
+      "id": "m01-promo",
+      "kind": "promo",
+      "title": "לקראת המפגש עם עומר קורן",
+      "published": true,
+      "note": "Omer v7, approved by Ido 31.10. Confirm it went out."
+    }
+  ],
+  "album": "m01",
+  "links": {
+    "instagram": [
+      {
+        "href": "https://www.instagram.com/p/DfHoTbODAVN/",
+        "label": "פוסט ההכרזה"
+      },
+      {
+        "href": "https://www.instagram.com/reel/DfK7nNJsDhr/",
+        "label": "ריל לפני המפגש"
+      },
+      {
+        "href": "https://www.instagram.com/reel/DfPJqQjv-jJ/",
+        "label": "ריל הסיכום"
+      }
+    ],
+    "linkedin": []
+  }
+}

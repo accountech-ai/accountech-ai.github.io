@@ -1,0 +1,22 @@
+{
+  "links": {
+    "instagram": "https://www.instagram.com/accountech.ai/",
+    "linkedin": "https://www.linkedin.com/company/accountech-ai-community/",
+    "spotify": "https://open.spotify.com/episode/7KLYryS7uLjUULSu5v8iLy",
+    "community": null
+  },
+  "email": "AccountechAI@runi.ac.il",
+  "adminEnabled": false,
+  "hero": {
+    "wide": {
+      "photo": "hero/sitehero-16x9.jpg",
+      "video": "sitehero-16x9"
+    },
+    "tall": {
+      "photo": "hero/sitehero-9x16.jpg",
+      "video": "sitehero-9x16"
+    }
+  },
+  "ticker": [],
+  "numbers": []
+}

@@ -1,0 +1,68 @@
+---
+/** An episode as a 9:16 card, like a reel in the grid. Its cover moves when you reach it. */
+import type { Video } from '../lib/media';
+import { ddmm, pad2, oneLine } from '../lib/site';
+interface Props {
+  href: string;
+  n: number;
+  date: string;
+  kicker: string;
+  title: string;
+  sub?: string;
+  video?: Video | null;
+  draft?: boolean;
+  /** smaller type for dense grids */
+  compact?: boolean;
+}
+const { href, n, date, kicker, title, sub, video, draft = false, compact = false } = Astro.props;
+---
+<a class:list={['ep-card', { compact }]} href={href} data-preview-host>
+  <div class="media">
+    {video ? (
+      <>
+        <img src={video.poster} alt="" width={video.w} height={video.h} loading="lazy" decoding="async" />
+        {video.preview && (
+          <video data-preview data-src={video.preview} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" width={video.w} height={video.h}></video>
+        )}
+      </>
+    ) : (
+      <div class="soon" aria-hidden="true"><span>בקרוב</span></div>
+    )}
+    <span class="no"><span class="latin">EP</span> <span class="num">{pad2(n)}</span></span>
+    {draft && <span class="draft-badge badge">טיוטה</span>}
+  </div>
+  <div class="meta">
+    <span class="kicker">{kicker} · <bdi class="num">{ddmm(date)}</bdi></span>
+    <h3>{oneLine(title)}</h3>
+    {sub && <p class="sub">{oneLine(sub)}</p>}
+  </div>
+</a>
+<style>
+  .ep-card { display: grid; gap: .8rem; align-content: start; color: inherit; -webkit-tap-highlight-color: transparent; }
+  .media {
+    position: relative; aspect-ratio: 9/16; border-radius: var(--radius); overflow: hidden;
+    background: var(--ink-1); box-shadow: 0 0 0 1px var(--line-soft);
+    transition: transform .45s var(--ease), box-shadow .45s var(--ease);
+  }
+  .media img, .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .media video { opacity: 0; transition: opacity .5s var(--ease); }
+  .media video:global(.on) { opacity: 1; }
+  .ep-card:hover .media, .ep-card:focus-visible .media { transform: translateY(-4px); box-shadow: 0 24px 60px -24px rgba(192, 130, 226, .45), 0 0 0 1px var(--line); }
+  .no {
+    position: absolute; top: .65rem; inset-inline-end: .65rem; direction: ltr;
+    padding: .18em .6em; border-radius: 999px; font: 600 .72rem/1.5 var(--latin); letter-spacing: .08em;
+    color: #fff; background: rgba(14, 6, 28, .62); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .badge { position: absolute; top: .65rem; inset-inline-start: .65rem; }
+  .soon {
+    position: absolute; inset: 0; display: grid; place-items: center;
+    background: radial-gradient(80% 60% at 50% 35%, rgba(192, 130, 226, .25), transparent 70%), var(--ink-1);
+  }
+  .soon span { font-family: var(--display); font-weight: 900; font-size: 1.8rem; color: var(--orchid); }
+  .meta { display: grid; gap: .2rem; padding-inline: .15rem; }
+  .kicker { font-size: .8rem; color: var(--muted); font-weight: 500; }
+  h3 { font-size: 1.12rem; line-height: 1.3; }
+  .sub { font-size: .85rem; color: var(--muted); line-height: 1.45; }
+  .compact h3 { font-size: 1rem; }
+  .compact .sub { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+</style>

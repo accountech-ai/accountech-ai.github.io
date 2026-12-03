@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import PhotoGrid from '../../components/PhotoGrid.astro';
+import Icon from '../../components/Icon.astro';
+import { settings } from '../../lib/settings';
+import { bidi, longDate, pad2 } from '../../lib/site';
+import { getAlbums, photosOf, epHref } from '../../lib/content';
+
+const albums = (await getAlbums()).reverse().map((a) => ({ a, photos: photosOf(a) })).filter((x) => x.photos.length > 0);
+---
+<Base title="גלריה" description="תמונות מהמפגשים של מחזור א׳ ב-Accountech AI ומהאולפן של הפודקאסט.">
+  <PageHead eyebrow="Gallery" title="גלריה" lead="רגעים מהמפגשים של מחזור א׳ ומהאולפן.">
+    <nav class="jump" aria-label="אלבומים">
+      {albums.map(({ a }) => <a class="chip" href={`#${a.id}`}>{a.data.meeting ? `מפגש ${pad2(a.data.meeting)}` : 'האולפן'}</a>)}
+    </nav>
+  </PageHead>
+
+  <div class="wrap albums">
+    {albums.map(({ a, photos }) => (
+      <section class="album" id={a.id} aria-labelledby={`${a.id}-t`}>
+        <header class="a-head">
+          <h2 id={`${a.id}-t`} set:html={bidi(a.data.title)} />
+          <p class="meta">
+            <span>{longDate(a.data.date)}</span>
+            {a.data.place && <><span aria-hidden="true">·</span> <span set:html={bidi(a.data.place)} /></>}
+            <span aria-hidden="true">·</span> <span><span class="num">{photos.length}</span> תמונות</span>
+            {a.data.meeting && <a class="to-ep" href={epHref(a.data.meeting)}>לפרק <Icon name="arrow" size={16} /></a>}
+          </p>
+        </header>
+        <PhotoGrid photos={photos} group={a.id} />
+      </section>
+    ))}
+  </div>
+
+  <p class="wrap takedown">
+    מופיעים בתמונה ורוצים שנוריד אותה? <a href={settings.links.instagram} target="_blank" rel="noopener">כתבו לנו באינסטגרם</a> ונטפל בזה.
+  </p>
+</Base>
+
+<style>
+  .jump { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .3rem; }
+  .jump .chip { min-height: 38px; }
+  .jump .chip:hover { border-color: var(--line); }
+  .albums { display: grid; gap: var(--section); }
+  .album { display: grid; gap: 1.2rem; scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .a-head { display: grid; gap: .35rem; }
+  .a-head h2 { font-size: clamp(1.5rem, 2.2vw + .9rem, 2.2rem); }
+  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .55rem; color: var(--muted); font-size: .95rem; }
+  .to-ep { display: inline-flex; align-items: center; gap: .3rem; color: var(--orchid); min-height: 36px; }
+  .to-ep:hover { color: var(--text-strong); }
+  .takedown { margin-top: var(--section); color: var(--muted); font-size: .92rem; }
+  .takedown a { color: var(--orchid); text-decoration: underline; text-underline-offset: 3px; }
+</style>

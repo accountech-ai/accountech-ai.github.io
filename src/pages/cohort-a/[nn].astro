@@ -1,0 +1,254 @@
+---
+/** One episode: a meeting of the season, with its reel, its points, its photos and its links. */
+import Base from '../../layouts/Base.astro';
+import ReelPlayer from '../../components/ReelPlayer.astro';
+import SpeakerChip from '../../components/SpeakerChip.astro';
+import TopicList from '../../components/TopicList.astro';
+import PhotoGrid from '../../components/PhotoGrid.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Icon from '../../components/Icon.astro';
+import { Image } from 'astro:assets';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { url, bidi, oneLine, pad2, longDate, weekday } from '../../lib/site';
+import { img, logo } from '../../lib/media';
+import {
+  getMeetings, epSlug, epHref, speakersOf, hostsOf, reels, albumOf, photosOf,
+  getLibrary, subOf, type Meeting,
+} from '../../lib/content';
+
+export async function getStaticPaths() {
+  const ms = await getMeetings();
+  return ms.map((m, i) => ({
+    params: { nn: epSlug(m.data.n) },
+    props: { m, prev: ms[i - 1] ?? null, next: ms[i + 1] ?? null },
+  }));
+}
+interface Props { m: Meeting; prev: Meeting | null; next: Meeting | null }
+const { m, prev, next } = Astro.props;
+const d = m.data;
+
+const people = await speakersOf(m);
+const hosts = await hostsOf(m);
+const all = reels(d.reels);
+const main = all[0] ?? null;
+const more = all.slice(1);
+const album = await albumOf(m);
+const photos = album ? photosOf(album) : [];
+const papers = (await getLibrary()).filter((l) => l.data.meeting === d.n && l.data.type === 'paper');
+const sub = await subOf(m);
+const ep = pad2(d.n);
+
+const description = [`פרק ${ep} במחזור א׳ של Accountech AI`, oneLine(d.title), sub, `${longDate(d.date)}, ${d.location.name}`]
+  .filter(Boolean)
+  .join(' · ');
+// the episode's own share card, drawn by `npm run og` (falls back to the site card until then)
+// (the path is from the project root: the build bundles this page elsewhere, so not import.meta.url)
+const shareCard = existsSync(join(process.cwd(), `public/og/ep-${ep}.jpg`)) ? url(`og/ep-${ep}.jpg`) : undefined;
+---
+<Base title={`פרק ${ep} · ${oneLine(d.title)}`} description={description} image={shareCard}>
+  <article class="ep" data-market={d.market ? "" : undefined}>
+    <header class="ep-head wrap">
+      <nav class="crumbs" aria-label="מיקום">
+        <a href={url('cohort-a/')}>מחזור א׳</a>
+        <Icon name="chev-l" size={14} />
+        <span aria-current="page">פרק {ep}</span>
+      </nav>
+      <div class="flags">
+        <span class="chip ep-no"><span class="latin">EP {ep}</span></span>
+        <span class="chip">{d.kicker}</span>
+        {d.location.offCampus && <span class="chip accent"><Icon name="pin" size={14} /> <span set:html={bidi(d.location.name)} /></span>}
+        {!d.published && <span class="draft-badge">טיוטה · לא באוויר</span>}
+      </div>
+      <h1 set:html={bidi(d.title, { breaks: true })} />
+      {d.theme && <p class="lead theme" set:html={bidi(d.theme)} />}
+      <p class="when">
+        <Icon name="calendar" size={18} />
+        <span>{weekday(d.date)}, {longDate(d.date)}</span>
+        <span><span class="sep" aria-hidden="true">· </span><span class="num">{d.time}</span></span>
+        <span><span class="sep" aria-hidden="true">· </span><span set:html={bidi(d.location.name)} /></span>
+      </p>
+    </header>
+
+    <div class="wrap ep-grid">
+      {main && (
+        <aside class="ep-media">
+          <ReelPlayer video={main.video} title={main.title} draft={main.draft} size="lg" />
+          <p class="cap" set:html={bidi(main.title)} />
+        </aside>
+      )}
+
+      <div class="ep-main">
+        {people.length > 0 && (
+          <section class="people" aria-label={people.length > 1 ? 'מרצים' : 'מרצה'}>
+            {people.map((p) => (
+              <SpeakerChip
+                name={p.data.name}
+                title={p.data.title}
+                photo={p.data.photo}
+                confirmed={p.data.titleConfirmed}
+                linkedin={p.data.links.linkedin}
+                size="lg"
+              />
+            ))}
+            {people.flatMap((p) => p.data.bio).map((b) => <p class="bio" set:html={bidi(b)} />)}
+          </section>
+        )}
+
+        {d.topics.length > 0 && <TopicList items={d.topics} label={d.topicsLabel} id="topics" />}
+
+        {d.summary.length > 0 && (
+          <div class="summary prose">
+            {d.summary.map((p) => <p set:html={bidi(p)} />)}
+          </div>
+        )}
+
+        {papers.map((pp) => (
+          <a class="paper" href={pp.data.url} target="_blank" rel="noopener">
+            {pp.data.image && <Image src={img(pp.data.image)} alt={pp.data.imageAlt ?? ''} widths={[160, 240]} sizes="96px" loading="lazy" />}
+            <span class="paper-text">
+              <span class="eyebrow he">{pp.data.kicker}</span>
+              <strong set:html={bidi(pp.data.title)} />
+              {pp.data.credit && <span class="muted small">{pp.data.credit}</span>}
+              <span class="go">{pp.data.urlLabel ?? 'לקריאה'} <Icon name="external" size={16} /></span>
+            </span>
+          </a>
+        ))}
+
+        {(d.links.instagram.length > 0 || d.links.linkedin.length > 0) && (
+          <section class="links" aria-label="הפרק ברשתות">
+            <h2 class="eyebrow he">הפרק ברשתות</h2>
+            <ul>
+              {d.links.instagram.map((l) => (
+                <li><a class="btn" href={l.href} target="_blank" rel="noopener"><Icon name="instagram" /> {l.label} <span class="net">באינסטגרם</span></a></li>
+              ))}
+              {d.links.linkedin.map((l) => (
+                <li><a class="btn" href={l.href} target="_blank" rel="noopener"><Icon name="linkedin" /> {l.label} <span class="net">בלינקדאין</span></a></li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {hosts.map((h) => {
+          const l = h.data.logos[0] ? logo(h.data.logos[0].src, 40) : null;
+          return (
+            <a class="host" href={url(`partners/#${h.id}`)}>
+              {l && <img src={l.src} width={l.w} height={l.h} alt={h.data.logos[0].alt} loading="lazy" />}
+              <span>
+                <span class="eyebrow he">השותף בפרק</span>
+                <strong set:html={bidi(h.data.name)} />
+                <span class="muted small" set:html={bidi(h.data.role)} />
+              </span>
+            </a>
+          );
+        })}
+
+        {d.market && <p class="disclaimer">התוכן לצורכי לימוד בלבד ואינו מהווה ייעוץ השקעות.</p>}
+      </div>
+    </div>
+
+    {more.length > 0 && (
+      <section class="section wrap">
+        <SectionHead eyebrow="More" title="עוד מהפרק" />
+        <ul class="more-reels">
+          {more.map((r) => (
+            <li>
+              <ReelPlayer video={r.video} title={r.title} draft={r.draft} size="sm" />
+              <p class="cap" set:html={bidi(r.title)} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {photos.length > 0 && album && (
+      <section class="section wrap">
+        <SectionHead eyebrow="Photos" title="תמונות מהערב" more={{ href: url(`gallery/#${album.id}`), label: 'לגלריה' }} />
+        <PhotoGrid photos={photos} group={`ep-${ep}`} />
+      </section>
+    )}
+
+    <nav class="ep-nav wrap" aria-label="פרקים נוספים">
+      {prev ? (
+        <a class="prev" href={epHref(prev.data.n)}>
+          <Icon name="back" size={18} />
+          <span><span class="tiny muted">הפרק הקודם</span><strong>EP {pad2(prev.data.n)} · {oneLine(prev.data.title)}</strong></span>
+        </a>
+      ) : <span></span>}
+      {next ? (
+        <a class="next" href={epHref(next.data.n)}>
+          <span><span class="tiny muted">הפרק הבא</span><strong>EP {pad2(next.data.n)} · {oneLine(next.data.title)}</strong></span>
+          <Icon name="arrow" size={18} />
+        </a>
+      ) : <span></span>}
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .ep-head { display: grid; gap: 1rem; justify-items: start; padding-top: clamp(1.6rem, 5vw, 3.5rem); padding-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+  .crumbs { display: flex; align-items: center; gap: .4rem; font-size: .9rem; color: var(--muted); }
+  .crumbs a { min-height: 32px; display: inline-flex; align-items: center; color: var(--orchid); }
+  .crumbs a:hover { color: var(--text-strong); }
+  .flags { display: flex; flex-wrap: wrap; gap: .45rem; }
+  .ep-no .latin { font-weight: 600; letter-spacing: .08em; direction: ltr; }
+  h1 { font-size: clamp(2.6rem, 7vw + .4rem, 5rem); }
+  .theme { max-width: 34ch; color: var(--text-strong); opacity: .9; }
+  .when { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .55rem; color: var(--muted); }
+  .when :global(svg) { color: var(--orchid); }
+  .sep { opacity: .5; }
+
+  .ep-grid { display: grid; gap: clamp(2rem, 5vw, 3rem); }
+  .ep-media { display: grid; gap: .7rem; justify-items: center; }
+  .cap { color: var(--muted); font-size: .9rem; text-align: center; }
+  .ep-main { display: grid; gap: clamp(1.8rem, 4vw, 2.6rem); align-content: start; min-width: 0; }
+  @media (min-width: 900px) {
+    .ep-grid { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); grid-template-areas: 'main media'; align-items: start; }
+    .ep-main { grid-area: main; }
+    .ep-media { grid-area: media; position: sticky; top: calc(var(--header-h) + 1.5rem); }
+  }
+
+  .people { display: grid; gap: 1.2rem; }
+  .bio { color: var(--text); max-width: 56ch; padding-inline-start: .2rem; }
+
+  .summary p { font-size: clamp(1.02rem, .4vw + .96rem, 1.14rem); }
+
+  .paper {
+    display: flex; gap: 1.1rem; align-items: center; padding: 1rem; border-radius: var(--radius);
+    background: var(--surface); border: 1px solid var(--line-soft); transition: border-color .2s;
+  }
+  .paper:hover { border-color: var(--line); }
+  .paper :global(img) { width: 88px; height: auto; border-radius: 8px; box-shadow: 0 12px 30px -14px #000; flex: none; }
+  .paper-text { display: grid; gap: .3rem; justify-items: start; }
+  .paper strong { font-size: 1.1rem; line-height: 1.35; }
+  .paper .go { display: inline-flex; align-items: center; gap: .35em; color: var(--orchid); font-weight: 500; font-size: .92rem; }
+
+  .links { display: grid; gap: .8rem; }
+  .links ul { display: flex; flex-wrap: wrap; gap: .6rem; }
+  .links .net { color: var(--muted); font-weight: 400; }
+
+  .host {
+    display: flex; gap: 1.2rem; align-items: center; padding: 1.1rem 1.2rem; border-radius: var(--radius);
+    background: linear-gradient(180deg, rgba(43, 18, 71, .45), rgba(27, 13, 49, .55)); border: 1px solid var(--line-soft);
+  }
+  .host:hover { border-color: var(--line); }
+  .host img { height: 40px; width: auto; flex: none; }
+  .host > span { display: grid; gap: .15rem; }
+
+  .disclaimer { font-size: .85rem; color: var(--muted); border-inline-start: 2px solid var(--line); padding-inline-start: .8rem; }
+
+  .more-reels { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1.6rem 1.2rem; }
+  .more-reels li { display: grid; gap: .6rem; justify-items: center; }
+
+  .ep-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding-top: var(--section); }
+  .ep-nav a {
+    display: flex; align-items: center; gap: .8rem; padding: 1rem 1.1rem; border-radius: var(--radius);
+    border: 1px solid var(--line-soft); background: rgba(27, 13, 49, .4); min-height: 64px;
+  }
+  .ep-nav a:hover { border-color: var(--line); }
+  .ep-nav a > span { display: grid; gap: .1rem; min-width: 0; }
+  .ep-nav strong { font-size: .98rem; line-height: 1.35; overflow: hidden; text-overflow: ellipsis; }
+  .ep-nav .next { justify-content: flex-end; text-align: end; }
+  .ep-nav :global(svg) { flex: none; color: var(--orchid); }
+  @media (max-width: 599px) { .ep-nav { grid-template-columns: 1fr; } }
+</style>

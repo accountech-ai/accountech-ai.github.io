@@ -1,0 +1,18 @@
+{
+  "name": "הבית הפיננסי",
+  "order": 6,
+  "published": true,
+  "role": "שיתוף פעולה",
+  "about": [
+    "שיתוף הפעולה נולד מתוך חזון משותף לחבר בין האקדמיה לתעשייה, בין ידע תיאורטי לניסיון מעשי, ובין עולם הפיננסים המסורתי להזדמנויות שמביאה איתה מהפכת ה-AI."
+  ],
+  "logos": [
+    {
+      "src": "habait.png",
+      "alt": "הבית הפיננסי",
+      "h": 40
+    }
+  ],
+  "url": "https://houseofinance.co.il/",
+  "note": "Named as the company only, never with meeting topics."
+}
