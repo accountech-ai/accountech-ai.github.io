@@ -111,7 +111,7 @@ const page = (body) => `<!doctype html><html lang="he" dir="rtl"><head><meta cha
 
 const about = json('src/data/about.json');
 const siteCard = () => {
-  const [l1, l2] = about.statement;
+  const [l1, l2] = about.statement.split(/(?<=\.)\s+/);
   return page(`
     <div class="art"><img class="logo" src="${file('public/logos/club-disc-640.png')}" alt=""></div>
     <div class="text">

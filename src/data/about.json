@@ -1,5 +1,5 @@
 {
-  "_source": "The approved landing page (landing/index.html), word for word, except statement: the home headline since 13.12, one line per entry. Edit here; the About page and the share card (npm run og) read it.",
+  "_source": "The approved landing page (landing/index.html), word for word. Edit here; the About page reads it.",
   "lead": "Accountech AI קם במטרה להוביל את מהפכת ה-AI בעולם הפיננסי — מועדון הסטודנטים הרשמי תחת Arison Lead באוניברסיטת רייכמן.",
   "whoTitle": "המועדון הרשמי תחת Arison Lead באוניברסיטת רייכמן",
   "who": [
@@ -7,7 +7,7 @@
     "אנחנו כאן כדי לייצר יתרון תחרותי. אנו מגשרים על הפער שבין התיאוריה הקלאסית לכלי ה-AI החדשניים ביותר, ומלמדים את הסטודנטים להרים את הראש מהאקסל ולקבל החלטות אסטרטגיות שמשנות חברות.",
     "אנו מאמינים שהמנהל הפיננסי החדש כבר אינו רק ״שומר הסף״ של המספרים, אלא שותף אסטרטגי המניע צמיחה בעזרת הבנה עסקית ויכולות טכנולוגיות."
   ],
-  "statement": ["העולם הפיננסי הגיע", "לנקודת אל-חזור"],
+  "statement": "אנחנו לא מדברים על AI. אנחנו עובדים איתו.",
   "statementSub": "המועדון הראשון שנותן את המיקוד, הידע והליווי — כדי להפוך את הטכנולוגיה לתוצרים.",
   "goalsTitle": "ארבעת היעדים המרכזיים",
   "goals": [
