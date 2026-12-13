@@ -1,0 +1,822 @@
+<title>מפגש ב-Bridgewise · Accountech AI</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800;900&family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+/* Bridgewise meeting mini-site (27.12): RSVP + Bridgewise + contest teaser + getting there.
+   No ride board (Ido, 13.12: no rides for this meeting).
+   Cloned from rsvp/index.html (the EY page).
+   Same ground and tokens as checkin/index.html - keep them in step. */
+:root{
+  direction:rtl;
+  --ink-0:#0E061C; --wine:#4C1246;
+  --lilac:#C082E2; --sky:#61A5FA; --paper:#FFFFFF;
+  --mist:#D2C6E6; --dim:#9F90BC; --rose:#FFB4C8; --mint:#7FE3C1; --ey:#FFE600; --gold:#FFD66B;
+  --line:rgba(192,130,226,.24); --line-soft:rgba(255,255,255,.09);
+  --glass:rgba(255,255,255,.055);
+  --sans:"Heebo","Segoe UI",system-ui,sans-serif;
+  --latin:"Poppins","Heebo",system-ui,sans-serif;
+  --col:760px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:70px}
+body{
+  margin:0; min-height:100svh; background:var(--ink-0); color:var(--mist);
+  font-family:var(--sans); font-weight:300; font-size:16.5px; line-height:1.6;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+h1,h2,h3,p{margin:0}
+bdi,.en{direction:ltr; unicode-bidi:isolate}
+.en{font-family:var(--latin)}
+
+.ground{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none;
+  background:
+    radial-gradient(120% 75% at 78% 0%,   #3A1550 0%, transparent 62%),
+    radial-gradient(110% 70% at 10% 18%,  #241040 0%, transparent 58%),
+    radial-gradient(130% 80% at 88% 74%,  var(--wine) 0%, transparent 60%),
+    linear-gradient(170deg,#1B0D31 0%,#150929 46%,#1E0B2E 100%);
+}
+.bloom{position:absolute; border-radius:50%; filter:blur(60px); opacity:.5;
+  animation:drift 34s ease-in-out infinite alternate}
+.bloom.b1{width:78vw; height:78vw; max-width:640px; max-height:640px; top:-16vw; right:-22vw;
+  background:radial-gradient(circle,rgba(150,74,190,.55),transparent 66%)}
+.bloom.b2{width:88vw; height:88vw; max-width:700px; max-height:700px; bottom:-22vw; left:-24vw;
+  background:radial-gradient(circle,rgba(97,165,250,.18),transparent 66%); animation-duration:48s; animation-delay:-12s}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)} to{transform:translate3d(-4%,5%,0) scale(1.1)}}
+
+main{position:relative; z-index:1; width:100%; max-width:var(--col); margin:0 auto; padding:0 16px 40px}
+
+/* ─────────────────  sticky section nav  ───────────────── */
+.nav{position:sticky; top:0; z-index:50; margin:0 -16px; padding:10px 16px;
+  background:rgba(14,6,28,.72); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line-soft); transform:translateY(-110%); transition:transform .35s cubic-bezier(.2,.9,.3,1)}
+.nav.on{transform:none}
+.nav ul{list-style:none; margin:0; padding:0; display:flex; gap:6px; overflow-x:auto; scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a{display:block; white-space:nowrap; padding:7px 13px; border-radius:99px; font-size:14px; font-weight:500;
+  color:var(--dim); text-decoration:none; border:1px solid transparent; transition:all .2s}
+.nav a.cur{color:var(--paper); border-color:var(--line); background:rgba(192,130,226,.14)}
+.nav a:focus-visible{outline:2px solid var(--lilac); outline-offset:2px}
+
+/* ─────────────────  hero  ───────────────── */
+.hero{padding:clamp(34px,9vw,64px) 0 10px}
+.lock{display:flex; align-items:center; gap:16px; margin-bottom:26px}
+.lock .disc{width:64px; height:64px; filter:drop-shadow(0 0 14px rgba(192,130,226,.45))}
+.lock .x{font-size:22px; color:var(--dim)}
+.lock .bwl{height:30px; width:auto}
+.eyebrow{font-family:var(--latin); font-size:13px; font-weight:600; letter-spacing:.04em;
+  color:var(--lilac); margin-bottom:10px}
+.hero h1{font-size:clamp(40px,11vw,72px); font-weight:900; color:var(--paper);
+  line-height:1.02; letter-spacing:-.03em; margin-bottom:14px}
+.grad{background:linear-gradient(95deg,var(--lilac),var(--sky)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.lede{font-size:18px; color:var(--mist); max-width:34em; text-wrap:pretty}
+
+.count{display:flex; gap:10px; margin:26px 0 18px; direction:rtl}
+.count div{flex:1; max-width:110px; text-align:center; padding:12px 6px 10px; border-radius:16px;
+  background:var(--glass); border:1px solid var(--line)}
+.count b{display:block; font-family:var(--latin); font-size:clamp(26px,8vw,38px); font-weight:700; color:var(--paper);
+  line-height:1.05; font-variant-numeric:tabular-nums}
+.count span{font-size:12.5px; color:var(--dim)}
+.count.live div{border-color:var(--mint)}
+
+.event{display:flex; flex-direction:column; gap:2px; padding:14px 18px; margin-bottom:18px;
+  border-inline-start:2px solid var(--lilac); background:linear-gradient(90deg,transparent,rgba(192,130,226,.07))}
+.event b{color:var(--paper); font-weight:700; font-size:16.5px}
+.event span{font-size:14.5px; color:var(--dim)}
+
+/* contest teaser strip in the hero */
+.tease{position:relative; display:flex; align-items:center; gap:16px; width:100%; text-decoration:none;
+  padding:14px 18px; border-radius:18px; overflow:hidden;
+  background:linear-gradient(110deg,rgba(255,214,107,.12),rgba(192,130,226,.16) 55%,rgba(97,165,250,.14));
+  border:1px solid rgba(255,214,107,.35)}
+.tease:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
+.tease b{display:block; color:var(--paper); font-size:18px; font-weight:800; line-height:1.3}
+.tease small{font-size:13.5px; color:var(--mist)}
+.tease .arr{margin-inline-start:auto; color:var(--gold); font-size:20px}
+/* a padlock drawn in CSS */
+.padlock{position:relative; flex:none; width:44px; height:50px}
+.padlock i{position:absolute; display:block}
+.padlock .sh{left:9px; right:9px; top:2px; height:26px; border:5px solid var(--gold); border-bottom:0; border-radius:14px 14px 0 0;
+  transform-origin:85% 100%; transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.padlock .bd{left:2px; right:2px; bottom:2px; height:26px; border-radius:7px; background:linear-gradient(160deg,#C082E2,#7A4BC9)}
+.padlock .kh{left:19px; bottom:9px; width:6px; height:11px; border-radius:3px; background:#170A26}
+.tease .padlock{animation:wiggle 3.6s ease-in-out infinite}
+@keyframes wiggle{0%,82%,100%{transform:rotate(0)} 86%{transform:rotate(-9deg)} 90%{transform:rotate(8deg)} 94%{transform:rotate(-5deg)}}
+
+/* ─────────────────  sections  ───────────────── */
+.sec{padding:64px 0 8px}
+.kick{display:flex; align-items:center; gap:10px; font-family:var(--latin); font-size:12.5px; font-weight:600;
+  letter-spacing:.14em; color:var(--lilac); margin-bottom:10px}
+.kick::after{content:""; flex:1; height:1px; background:linear-gradient(270deg,var(--line),transparent)}
+.sec h2{font-size:clamp(28px,7.4vw,42px); font-weight:900; color:var(--paper); line-height:1.1; letter-spacing:-.02em; margin-bottom:10px; text-wrap:balance}
+.sec .intro{font-size:17px; margin-bottom:24px; max-width:36em; text-wrap:pretty}
+.card{padding:18px; background:var(--glass); border:1px solid var(--line); border-radius:18px}
+.muted{color:var(--dim); font-size:13.5px}
+
+/* ─────────────────  RSVP form (unchanged flow)  ───────────────── */
+.rsvp{max-width:520px}
+form{display:flex; flex-direction:column; gap:14px}
+.stack{display:flex; flex-direction:column; gap:14px}
+.row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.field label{display:block; font-size:13.5px; font-weight:500; color:var(--dim); margin-bottom:6px}
+.hint{font-size:12.5px; color:var(--dim); opacity:.8; margin-top:6px}
+input[type=text],input[type=tel],input[type=time],select{width:100%; font:inherit; font-size:17px; font-weight:400; color:var(--paper);
+  background:rgba(255,255,255,.06); border:1px solid var(--line-soft); border-radius:12px;
+  padding:13px 14px; outline:none; transition:border-color .2s, background .2s; color-scheme:dark}
+select{appearance:none; -webkit-appearance:none; background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);
+  background-position:16px 52%,22px 52%; background-size:6px 6px; background-repeat:no-repeat; padding-left:36px}
+select option{background:#1B0D31}
+input[type=tel],input[type=time]{direction:ltr; text-align:right; font-family:var(--latin); letter-spacing:.02em}
+input::placeholder{color:rgba(210,198,230,.42)}
+input:focus,select:focus{border-color:var(--lilac); background-color:rgba(255,255,255,.09)}
+.legend{font-size:clamp(19px,5.4vw,22px); font-weight:800; color:var(--paper); line-height:1.3; margin:0}
+.choices{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+.choice{position:relative}
+.choice input{position:absolute; opacity:0; inset:0; margin:0; cursor:pointer}
+.choice span{display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  min-height:76px; padding:12px 10px; text-align:center; border-radius:14px;
+  border:1px solid var(--line-soft); background:rgba(255,255,255,.04);
+  font-size:16.5px; font-weight:700; color:var(--mist);
+  transition:border-color .2s, background .2s, color .2s, transform .16s cubic-bezier(.2,.9,.3,1)}
+.choice small{font-size:12.5px; font-weight:400; color:var(--dim)}
+.choice input:checked + span{border-color:var(--lilac); color:var(--paper);
+  background:linear-gradient(160deg,rgba(192,130,226,.22),rgba(97,165,250,.12)); box-shadow:inset 0 0 0 1px var(--lilac)}
+.choice input:active + span{transform:scale(.97)}
+.choice input:focus-visible + span{outline:2px solid var(--lilac); outline-offset:3px}
+.btn{display:flex; align-items:center; justify-content:center; gap:9px; width:100%;
+  font-family:var(--sans); font-size:17px; font-weight:800; color:#170A26; text-decoration:none;
+  padding:15px 22px; border-radius:14px; border:0; cursor:pointer;
+  background:linear-gradient(100deg,var(--lilac),var(--sky)); box-shadow:0 10px 30px -10px rgba(192,130,226,.75);
+  transition:transform .16s cubic-bezier(.2,.9,.3,1), opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.6; cursor:default}
+.btn:focus-visible,.link:focus-visible,.ghost:focus-visible{outline:2px solid var(--lilac); outline-offset:3px}
+.ghost{display:inline-flex; align-items:center; justify-content:center; gap:8px; font:inherit; font-size:14.5px; font-weight:600;
+  color:var(--paper); text-decoration:none; padding:10px 14px; border-radius:12px; cursor:pointer;
+  background:rgba(255,255,255,.06); border:1px solid var(--line); transition:background .2s}
+.ghost:hover{background:rgba(255,255,255,.11)}
+.link{font:inherit; font-size:14px; color:var(--lilac); background:none; border:0;
+  padding:6px 0; cursor:pointer; text-decoration:underline; text-underline-offset:3px}
+.err{font-size:14.5px; color:var(--rose); min-height:1em}
+.err a{color:var(--paper)}
+.done{display:flex; flex-direction:column; align-items:center; text-align:center; padding:28px 18px}
+.done .disc{width:96px; height:96px; margin-bottom:18px; animation:pop .7s cubic-bezier(.2,1.4,.4,1) backwards;
+  filter:drop-shadow(0 0 14px rgba(192,130,226,.45))}
+.done h3{font-size:clamp(24px,6.6vw,30px); font-weight:900; color:var(--paper); line-height:1.15; margin-bottom:8px}
+.done .gline{margin:14px 0 4px; padding:8px 14px; border-radius:99px; font-size:14.5px; font-weight:600; color:var(--paper);
+  background:rgba(255,214,107,.1); border:1px solid rgba(255,214,107,.3)}
+@keyframes pop{from{transform:scale(.6); opacity:0}}
+
+
+/* ─────────────────  Bridgewise + the agenda  ───────────────── */
+.about p{font-size:17px; max-width:36em; text-wrap:pretty; margin-bottom:12px}
+.about p b{color:var(--paper); font-weight:700}
+.agenda{list-style:none; margin:22px 0 0; padding:0; display:grid; gap:10px; counter-reset:a}
+.agenda li{position:relative; padding:16px 18px; padding-inline-start:64px; border-radius:16px; background:var(--glass); border:1px solid var(--line); counter-increment:a}
+.agenda li::before{content:"0" counter(a); position:absolute; inset-inline-start:18px; top:16px; font-family:var(--latin); font-size:20px; font-weight:700;
+  background:linear-gradient(140deg,var(--lilac),var(--sky)); -webkit-background-clip:text; background-clip:text; color:transparent}
+.agenda b{display:block; color:var(--paper); font-size:17px; font-weight:800; margin-bottom:2px}
+.agenda span{font-size:15px}
+.agenda li.hot{border-color:rgba(255,214,107,.45)}
+.spk{display:flex; align-items:center; gap:16px; margin-top:26px; padding:18px; border-radius:18px;
+  background:linear-gradient(90deg,rgba(192,130,226,.12),transparent); border:1px solid var(--line)}
+.spk .mono{flex:none; display:grid; place-items:center; width:64px; height:64px; border-radius:50%;
+  font-size:22px; font-weight:700; letter-spacing:.02em; color:var(--paper); background:linear-gradient(150deg,#7A4BC9,#2A1146); box-shadow:inset 0 0 0 2px var(--lilac)}
+.spk small{display:block; font-size:12.5px; color:var(--lilac); font-weight:600; letter-spacing:.04em}
+.spk b{display:block; font-size:22px; font-weight:900; color:var(--paper); line-height:1.2}
+.spk span{font-size:14.5px; color:var(--mist)}
+
+/* ─────────────────  contest: the locked card  ───────────────── */
+.vault{all:unset; box-sizing:border-box; cursor:pointer; position:relative; display:block; width:100%; padding:20px 18px 18px; border-radius:20px; overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,214,107,.08),rgba(192,130,226,.12) 60%,rgba(97,165,250,.08)); border:1px solid rgba(255,214,107,.35)}
+.vault:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
+.vault .top{display:flex; align-items:center; gap:14px; margin-bottom:16px}
+.vault .top b{display:block; font-size:19px; font-weight:800; color:var(--paper); line-height:1.25}
+.vault .top small{font-size:13.5px; color:var(--mist)}
+.vrows{display:grid; gap:10px}
+.vrow{display:grid; grid-template-columns:90px 1fr; gap:12px; align-items:center; padding:12px 14px; border-radius:12px; background:rgba(14,6,28,.45); border:1px solid var(--line-soft)}
+.vrow span{font-size:14px; font-weight:600; color:var(--dim)}
+.vrow i{display:block; height:12px; border-radius:6px; background:linear-gradient(90deg,rgba(255,255,255,.08) 0%,rgba(255,255,255,.2) 50%,rgba(255,255,255,.08) 100%);
+  background-size:200% 100%; animation:shim 2.4s linear infinite}
+@keyframes shim{from{background-position:200% 0} to{background-position:0 0}}
+.vault .msg{margin-top:14px; font-size:15px; font-weight:600; color:var(--gold); min-height:1.5em; text-align:center}
+.vault.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
+.vault.shake .sh{transform:translateY(-5px) rotate(14deg)}
+@keyframes shake{10%,90%{transform:translateX(-1px)} 20%,80%{transform:translateX(3px)} 30%,50%,70%{transform:translateX(-5px)} 40%,60%{transform:translateX(5px)}}
+.spark{position:absolute; width:7px; height:7px; border-radius:2px; pointer-events:none;
+  animation:burst .9s cubic-bezier(.1,.8,.3,1) forwards}
+@keyframes burst{from{transform:translate(0,0) rotate(0); opacity:1} to{transform:translate(var(--dx),var(--dy)) rotate(260deg); opacity:0}}
+
+/* ─────────────────  (EY speaker styles kept for the stats/chips)  ───────────────── */
+.ran{display:grid; gap:18px; align-items:end}
+@media (min-width:700px){.ran{grid-template-columns:260px 1fr}}
+.ran .ph{position:relative; border-radius:22px; overflow:hidden; aspect-ratio:1/1; max-width:300px;
+  background:radial-gradient(80% 70% at 50% 30%,rgba(192,130,226,.35),transparent 70%),linear-gradient(170deg,#2A1146,#170A2B)}
+.ran .ph img{position:absolute; inset:auto 0 0 0; width:100%; height:auto}
+.ran h3{font-size:clamp(30px,8vw,40px); font-weight:900; color:var(--paper); line-height:1.05}
+.ran .role{font-size:16px; color:var(--lilac); font-weight:500; margin:4px 0 12px}
+.ran .bio{font-size:16.5px; text-wrap:pretty}
+.stats{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:22px 0 14px}
+.stats div{text-align:center; padding:14px 6px; border-radius:16px; background:var(--glass); border:1px solid var(--line)}
+.stats b{display:block; font-family:var(--latin); font-size:clamp(22px,6.4vw,32px); font-weight:700; color:var(--paper); direction:ltr; font-variant-numeric:tabular-nums}
+.stats span{font-size:12.5px; color:var(--dim); line-height:1.3; display:block}
+.chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px}
+.chips span{font-size:13.5px; padding:6px 12px; border-radius:99px; border:1px solid var(--line-soft); background:rgba(255,255,255,.04)}
+.pod{margin-top:26px}
+.pod h4{margin:0 0 4px; font-size:19px; font-weight:800; color:var(--paper); line-height:1.3}
+.pod .frame{position:relative; border-radius:16px; overflow:hidden; aspect-ratio:16/9; background:#000; margin-top:12px}
+.pod iframe{position:absolute; inset:0; width:100%; height:100%; border:0}
+.moments{display:grid; gap:10px; margin-top:12px}
+
+/* ─────────────────  map  ───────────────── */
+.tabs{display:flex; gap:6px; margin-bottom:12px; overflow-x:auto; scrollbar-width:none}
+.tabs button{flex:none; font:inherit; font-size:15px; font-weight:600; color:var(--dim); padding:9px 16px; border-radius:99px; cursor:pointer;
+  background:rgba(255,255,255,.04); border:1px solid var(--line-soft); transition:all .2s}
+.tabs button[aria-selected=true]{color:var(--paper); border-color:var(--lilac); background:rgba(192,130,226,.16)}
+.tabs button:focus-visible{outline:2px solid var(--lilac); outline-offset:2px}
+#map{height:min(62vh,440px); border-radius:18px; overflow:hidden; border:1px solid var(--line); background:#120822}
+.maplibregl-map{font-family:var(--sans)}
+.maplibregl-popup-content{background:#1B0D31; color:var(--mist); border:1px solid var(--line); border-radius:12px; padding:10px 14px;
+  font-size:14px; line-height:1.5; direction:rtl; text-align:right; box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.maplibregl-popup-content b{color:var(--paper)} .maplibregl-popup-content a{color:var(--lilac)}
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip{border-top-color:#1B0D31}
+.maplibregl-popup-anchor-top .maplibregl-popup-tip{border-bottom-color:#1B0D31}
+.maplibregl-ctrl-group{background:#1B0D31!important; border:1px solid var(--line)}
+.maplibregl-ctrl-group button+button{border-top-color:var(--line)!important}
+.maplibregl-ctrl-group button .maplibregl-ctrl-icon{filter:invert(1)}
+.maplibregl-ctrl-attrib{direction:ltr; font-size:10px}
+.maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(14,6,28,.75)!important; color:var(--dim)}
+.maplibregl-ctrl-attrib a{color:var(--mist)!important}
+.maplibregl-ctrl-attrib-button{filter:invert(1)}
+.maplibregl-cooperative-gesture-screen{font-family:var(--sans); font-size:17px; font-weight:600; direction:rtl}
+.maplibregl-marker{cursor:pointer}
+.pin{display:grid; place-items:center; width:36px; height:36px; border-radius:50% 50% 50% 6px; transform:rotate(-45deg);
+  font-family:var(--latin); font-weight:700; font-size:14px; box-shadow:0 6px 16px rgba(0,0,0,.45); border:2px solid rgba(255,255,255,.85)}
+.pin span{transform:rotate(45deg)}
+.pin.r{background:linear-gradient(160deg,var(--lilac),#7A4BC9); color:#fff}
+.pin.e{background:var(--paper); color:#0E061C}
+.pin.p{width:28px; height:28px; border-radius:8px; transform:none; background:#2B6BE0; color:#fff; font-size:13px}
+.pin.p span{transform:none}
+.pin.t{width:28px; height:28px; border-radius:50%; transform:none; background:#1B0D31; color:var(--paper); font-size:14px; border-color:var(--sky)}
+.pin.t span{transform:none}
+.how{margin-top:14px}
+.how h3{font-size:19px; font-weight:800; color:var(--paper); margin-bottom:8px}
+.steps{list-style:none; margin:0 0 14px; padding:0; display:flex; flex-direction:column; gap:10px; counter-reset:s}
+.steps li{position:relative; padding-inline-start:38px; font-size:15.5px; counter-increment:s}
+.steps li::before{content:counter(s); position:absolute; inset-inline-start:0; top:0; width:26px; height:26px; border-radius:50%;
+  display:grid; place-items:center; font-family:var(--latin); font-size:13px; font-weight:700; color:#170A26; background:linear-gradient(140deg,var(--lilac),var(--sky))}
+.steps b{color:var(--paper)}
+.go{display:flex; flex-wrap:wrap; gap:8px}
+.pk{display:grid; gap:10px; margin-bottom:12px}
+.pk button{all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:14px;
+  background:rgba(255,255,255,.04); border:1px solid var(--line-soft); transition:border-color .2s}
+.pk button:hover,.pk button:focus-visible{border-color:var(--lilac)}
+.pk .pin{flex:none}
+.pk b{display:block; color:var(--paper); font-weight:700; font-size:15.5px}
+.pk small{font-size:13px; color:var(--dim)}
+.pk .d{margin-inline-start:auto; font-family:var(--latin); font-size:13px; color:var(--mist); white-space:nowrap}
+
+/* ─────────────────  footer  ───────────────── */
+.foot{margin-top:72px; padding-top:26px; border-top:1px solid var(--line-soft); display:flex; flex-direction:column; align-items:center; gap:16px}
+.foot .band{width:min(100%,420px); height:auto; opacity:.9}
+.foot p{font-family:var(--latin); font-size:11px; letter-spacing:.18em; color:var(--dim); opacity:.7; direction:ltr}
+.foot .disc-note{font-family:var(--sans); font-size:12px; letter-spacing:0; direction:rtl}
+
+.rise{animation:rise .8s cubic-bezier(.16,.84,.34,1) backwards}
+@keyframes rise{from{opacity:0; transform:translateY(14px)}}
+.reveal{opacity:0; transform:translateY(18px); transition:opacity .7s cubic-bezier(.16,.84,.34,1), transform .7s cubic-bezier(.16,.84,.34,1)}
+.reveal.in{opacity:1; transform:none}
+[hidden]{display:none!important}
+.sr{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+@media (max-width:420px){.nav a{padding:7px 10px; font-size:13.5px} .nav ul{gap:2px} .row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important} .reveal{opacity:1; transform:none} html{scroll-behavior:auto}}
+</style>
+
+<div class="ground" aria-hidden="true"><div class="bloom b1"></div><div class="bloom b2"></div></div>
+
+<main>
+  <nav class="nav" id="nav" aria-label="ניווט באתר">
+    <ul>
+      <li><a href="#rsvp">מגיעים?</a></li>
+      <li><a href="#bw">מי זה <bdi>Bridgewise</bdi></a></li>
+      <li><a href="#contest">התחרות</a></li>
+      <li><a href="#map-sec">איך מגיעים</a></li>
+    </ul>
+  </nav>
+
+  <!-- ═════════════  HERO  ═════════════ -->
+  <header class="hero" id="top">
+    <div class="lock rise"><img class="disc" id="disc" src="../assets/club-disc-320.png" alt="Accountech AI"><span class="x" aria-hidden="true">×</span><img class="bwl" src="../assets/bridgewise-white.svg" alt="Bridgewise"></div>
+    <p class="eyebrow rise" id="eyebrow"></p>
+    <h1 class="rise">נתראה <span class="grad" id="h1place"></span></h1>
+    <p class="lede rise">כל מה שצריך לערב הזה במקום אחד: אישור הגעה, מי זה <bdi>Bridgewise</bdi>, מה בתוכנית, איך מגיעים ואיפה חונים.</p>
+
+    <div class="count rise" id="count" role="timer" aria-live="off">
+      <div><b id="cd">–</b><span>ימים</span></div>
+      <div><b id="ch">–</b><span>שעות</span></div>
+      <div><b id="cm">–</b><span>דקות</span></div>
+      <div><b id="cs">–</b><span>שניות</span></div>
+    </div>
+
+    <div class="event rise" id="event"><b id="evSpeaker"></b><span id="evWhen"></span></div>
+
+    <a class="tease rise" href="#contest">
+      <span class="padlock" aria-hidden="true"><i class="sh"></i><i class="bd"></i><i class="kh"></i></span>
+      <span><b>ובסוף הערב: תחרות יזמות חדשה</b><small>הפרטים והפרס נחשפים רק במפגש</small></span>
+      <span class="arr" aria-hidden="true">←</span>
+    </a>
+  </header>
+
+  <!-- ═════════════  RSVP  ═════════════ -->
+  <section class="sec" id="rsvp">
+    <p class="kick"><span class="en">01</span> אישור הגעה</p>
+    <h2>מגיעים?</h2>
+    <p class="intro" id="sub"></p>
+
+    <div class="rsvp">
+      <div id="ask">
+        <form id="f" novalidate>
+          <div class="card stack">
+            <div class="row">
+              <div class="field"><label for="first">שם פרטי</label>
+                <input id="first" type="text" autocomplete="given-name" required></div>
+              <div class="field"><label for="last">שם משפחה</label>
+                <input id="last" type="text" autocomplete="family-name" required></div>
+            </div>
+            <div class="field"><label for="phone">טלפון נייד</label>
+              <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="050-0000000" maxlength="16" required>
+              <p class="hint" id="phoneHint"></p></div>
+          </div>
+          <div class="card stack" role="radiogroup" aria-labelledby="goingQ">
+            <p class="legend" id="goingQ">מגיעים?</p>
+            <div class="choices">
+              <label class="choice"><input type="radio" name="going" value="מגיע/ה"><span>כן<small>שמרו לי מקום</small></span></label>
+              <label class="choice"><input type="radio" name="going" value="לא מגיע/ה"><span>לא<small>הפעם לא אגיע</small></span></label>
+            </div>
+          </div>
+          <p class="err" id="err" role="alert"></p>
+          <button class="btn" id="go" type="submit">שליחה</button>
+        </form>
+      </div>
+
+      <div class="card done" id="done" hidden>
+        <img class="disc" id="doneDisc" alt="">
+        <h3 id="doneTitle"></h3>
+        <p id="doneSub"></p>
+        <p class="gline" id="doneGift" hidden>🔒 בסוף הערב: חשיפת התחרות</p>
+        <button type="button" class="link" id="change">שינוי תשובה</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════════  BRIDGEWISE  ═════════════ -->
+  <section class="sec" id="bw">
+    <p class="kick"><span class="en">02</span> מי זה <bdi>Bridgewise</bdi></p>
+    <h2>ה-<bdi>AI</bdi> שכבר נמצא <span class="grad">באפליקציות המסחר של הבנקים</span></h2>
+    <div class="about reveal">
+      <p>חברת הפינטק הישראלית שהטכנולוגיה שלה כבר נמצאת <b>באפליקציות המסחר של הבנקים המובילים בישראל</b>, ומשרתת משקיעים וגופים פיננסיים ברחבי העולם, מבורסת שווייץ ועד יפן.</p>
+      <p><bdi>Bridgewise</bdi> פיתחה <b>מנועי <bdi>AI</bdi> מפוקחים, בלי ״הזיות״</b>, שמנתחים עשרות אלפי ניירות ערך ומתרגמים דוחות כספיים מורכבים לתובנות השקעה ברורות בשפה טבעית.</p>
+    </div>
+    <div class="stats reveal" id="stats">
+      <div><b data-to="25" data-fmt="M+">0</b><span>משקיעים וגופים פיננסיים</span></div>
+      <div><b data-to="140" data-fmt="+">0</b><span>מוסדות פיננסיים</span></div>
+      <div><b data-to="60" data-fmt="K+">0</b><span>נכסים בכיסוי</span></div>
+    </div>
+    <div class="chips reveal"><span>🇮🇱 בנקים מובילים בישראל</span><span>🇨🇭 מבורסת שווייץ ועד יפן 🇯🇵</span><span>בלי הזיות</span><span>דוחות כספיים ← תובנות בשפה טבעית</span></div>
+
+    <h3 class="reveal" style="margin-top:34px; font-size:21px; font-weight:800; color:var(--paper)">מה בתוכנית?</h3>
+    <ol class="agenda reveal">
+      <li><b>מאחורי הקלעים של <bdi>Bridgewise</bdi></b><span>היכרות עם החברה, הטכנולוגיה שלה, ואיך בונים מוצר <bdi>AI</bdi> שעומד ברגולציה המחמירה של שוק ההון העולמי.</span></li>
+      <li><b>הרצאת מייסדים</b><span>שיחה על יזמות בעולמות ה-<bdi>AI</bdi>, אתגרים עסקיים והמגמות שמעצבות מחדש את עולם ההשקעות.</span></li>
+      <li class="hot"><b>השקת תחרות היזמות המשותפת</b><span>חשיפה ראשונה לתחרות חדשה על גבי הפלטפורמה של <bdi>Bridgewise</bdi>.</span></li>
+    </ol>
+
+    <div class="spk reveal">
+      <span class="mono en" aria-hidden="true">DE</span>
+      <div><small>מרצה</small><b>דור אליגולה</b><span>מייסד שותף ב-<bdi>Bridgewise</bdi><br><span class="en" style="white-space:nowrap">Chief Business Officer</span></span></div>
+    </div>
+    <p style="margin-top:14px"><a class="ghost reveal" href="https://bridgewise.com/" target="_blank" rel="noopener">האתר של <span class="en">Bridgewise</span> ↗</a></p>
+  </section>
+
+  <!-- ═════════════  CONTEST  ═════════════ -->
+  <section class="sec" id="contest">
+    <p class="kick"><span class="en">03</span> התחרות</p>
+    <h2>משהו חדש <span class="grad">נחשף בערב הזה</span></h2>
+    <p class="intro">תחרות יזמות משותפת על גבי הפלטפורמה של <bdi>Bridgewise</bdi>: הזדמנות לבנות פתרונות בעולם ההשקעות וה-<bdi>AI</bdi>. פרטים מלאים על התחרות והפרס ייחשפו באירוע עצמו.</p>
+    <button type="button" class="vault reveal" id="vault" aria-describedby="vMsg">
+      <span class="top">
+        <span class="padlock" aria-hidden="true"><i class="sh"></i><i class="bd"></i><i class="kh"></i></span>
+        <span><b>נעול עד <bdi>27.12</bdi></b><small>הקישו על המנעול</small></span>
+      </span>
+      <span class="vrows" aria-hidden="true">
+        <span class="vrow"><span>מה בונים</span><i></i></span>
+        <span class="vrow"><span>איך משתתפים</span><i style="width:72%"></i></span>
+        <span class="vrow"><span>הפרס</span><i style="width:48%"></i></span>
+      </span>
+      <span class="msg" id="vMsg" aria-live="polite"></span>
+    </button>
+  </section>
+
+  <!-- ═════════════  MAP  ═════════════ -->
+  <section class="sec" id="map-sec">
+    <p class="kick"><span class="en">04</span> איך מגיעים</p>
+    <h2 id="mapH">מרייכמן <span class="grad">לרמת גן</span></h2>
+    <p class="intro">המפגש במשרדי <bdi>Bridgewise</bdi> במגדל <bdi>ONE</bdi>, דרך אבא הלל 21 ברמת גן, כ-<bdi id="introMin"></bdi> דקות הליכה מתחנת רכבת סבידור מרכז.</p>
+
+    <div class="tabs" role="tablist" aria-label="דרך הגעה">
+      <button role="tab" id="t-car" aria-selected="true" aria-controls="p-car">🚗 ברכב</button>
+      <button role="tab" id="t-train" aria-selected="false" aria-controls="p-train">🚆 ברכבת</button>
+      <button role="tab" id="t-park" aria-selected="false" aria-controls="p-park">🅿️ חניה</button>
+    </div>
+    <div id="map" role="region" aria-label="מפה"></div>
+
+    <div class="how" id="p-car" role="tabpanel" aria-labelledby="t-car">
+      <h3 id="carH">נסיעה של כ-<bdi id="carKm"></bdi> ק״מ</h3>
+      <ol class="steps">
+        <li>יוצאים מרייכמן דרומה, לכיוון <b>נתיבי איילון</b>.</li>
+        <li>ממשיכים לפי <span class="en">Waze</span> אל <b>דרך אבא הלל</b> ברמת גן.</li>
+        <li>מגדל <bdi>ONE</bdi>, <b>דרך אבא הלל 21</b>. מתחילים ב-19:00.</li>
+      </ol>
+      <p class="muted" id="carNote" style="margin-bottom:12px"></p>
+      <div class="go">
+        <a class="ghost" id="waze" target="_blank" rel="noopener"><span class="en">Waze</span> ↗</a>
+        <a class="ghost" id="gmCar" target="_blank" rel="noopener"><span class="en">Google Maps</span> ↗</a>
+      </div>
+    </div>
+
+    <div class="how" id="p-train" role="tabpanel" aria-labelledby="t-train" hidden>
+      <h3>רכבת עד השלום, ומשם ברגל</h3>
+      <ol class="steps">
+        <li>מגיעים ל<b>תחנת רכבת הרצליה</b>. מרייכמן זה <bdi id="hrzKm"></bdi> ק״מ, כ-<bdi id="hrzMin"></bdi> דקות ברגל, אז עדיף אוטובוס. <span class="en">Moovit</span> ימצא את הקו.</li>
+        <li>רכבת לכיוון תל אביב, יורדים ב<b>תל אביב סבידור מרכז</b>.</li>
+        <li>מהתחנה למגדל <bdi>ONE</bdi>: <bdi id="tlvKm"></bdi> ק״מ, כ-<bdi id="tlvMin"></bdi> דקות הליכה.</li>
+      </ol>
+      <p class="muted" style="margin-bottom:12px">הקו בין התחנות במפה סכמטי. זמני נסיעה ולוחות זמנים עדכניים יש באפליקציות.</p>
+      <div class="go">
+        <a class="ghost" id="moovit" target="_blank" rel="noopener"><span class="en">Moovit</span> ↗</a>
+        <a class="ghost" id="gmTransit" target="_blank" rel="noopener"><span class="en">Google Maps</span> ↗</a>
+        <a class="ghost" href="https://www.rail.co.il/" target="_blank" rel="noopener">רכבת ישראל ↗</a>
+      </div>
+    </div>
+
+    <div class="how" id="p-park" role="tabpanel" aria-labelledby="t-park" hidden>
+      <h3>חניונים ליד מגדל <bdi>ONE</bdi></h3>
+      <div class="pk" id="pk"></div>
+      <p class="muted">מיקומים מ-<span class="en">OpenStreetMap</span>. לא מצאנו מחירים מאומתים, אז תבדקו בשלט בכניסה לחניון או באפליקציה. המרחק הוא בקו אווירי.</p>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <img class="band" src="../assets/partners-band-white.svg" alt="רייכמן · InBalance · Arison Lead" data-partner-band>
+    <p>ACCOUNTECH AI × BRIDGEWISE</p>
+    <p class="disc-note">המידע בדף אינו מהווה ייעוץ השקעות.</p>
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+/* ── the evening ─────────────────────────────────────────────────────────
+   One event per page load. To reuse the page, change EVENT and FORM (a new
+   Google Form per event keeps each guest list in its own Sheet). */
+const EVENT = {
+  n:       "bw-2712",        // localStorage key for the done-state
+  date:    "2026-12-27",
+  start:   "2026-12-27T19:00:00+02:00",   // Israel winter time
+  speaker: "דור אליגולה · מייסד שותף, Bridgewise",
+  place:   "Bridgewise",     // shown as "ב-Bridgewise"
+  time:    "בשעה 19:00",
+  address: "מגדל ONE, דרך אבא הלל 21, רמת גן",
+};
+
+/* ── Google Form behind the RSVP ─────────────────────────────────────────
+   Posts straight to the form's /formResponse, so answers land in its linked Sheet. */
+const FORM = {
+  id:    "1FAIpQLSd-jzJUa8AEC15kDrh5BRZUiJ5Vxyrlme1tBlw6ulDGz103_A",   // "אישור הגעה – Bridgewise · 27.12" (edit 1XLrIRi8NEpgrm3UDC1xTB2fmvcR6ntweIYLkyvFSdOM, Sheet 1ykmixHZLr6khx174xzJTuurqWlqWJh0uJ5T0EkvR5vI)
+  first: "entry.1969058051",
+  last:  "entry.1736429621",
+  phone: "entry.549804240",
+  going: "entry.66582956",     // options must match the radio values exactly
+};
+
+/* routes from route.py (OSRM over OpenStreetMap), inlined by build.py */
+const ROUTES = /*ROUTES*/null;
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, "0");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const iso = s => `<bdi>${esc(s)}</bdi>`;
+const KEY = "acc-rsvp:";
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(KEY + k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} },
+};
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* 050-1234567, 0501234567, +972 50 123 4567, 972501234567 → 050-1234567 */
+function normPhone(raw) {
+  let p = String(raw || "").replace(/\D/g, "");
+  if (p.startsWith("972")) p = "0" + p.slice(3);
+  return /^05\d{8}$/.test(p) ? `${p.slice(0, 3)}-${p.slice(3)}` : null;
+}
+
+/* ═════════════ hero ═════════════ */
+const [, mo, d] = EVENT.date.split("-");
+const weekday = new Date(EVENT.date + "T12:00").toLocaleDateString("he-IL", { weekday: "long" });
+$("eyebrow").innerHTML = `${weekday} · <bdi>${d}.${mo}</bdi> · הרצאת חוץ`;
+$("h1place").innerHTML = `ב-${iso(EVENT.place)}?`;
+$("evSpeaker").textContent = EVENT.speaker;
+$("evWhen").innerHTML = [`${weekday}, ${d}.${mo}`, EVENT.time, EVENT.address].map(esc).join("<br>");
+
+const T0 = new Date(EVENT.start).getTime();
+function tick() {
+  let s = Math.max(0, Math.floor((T0 - Date.now()) / 1000));
+  if (s === 0) {
+    $("count").classList.add("live");
+    $("count").innerHTML = `<div style="max-width:none"><b>${Date.now() - T0 < 4 * 3600e3 ? "עכשיו!" : "היה מדהים 💜"}</b><span>${Date.now() - T0 < 4 * 3600e3 ? "נתראה ברמת גן" : "תודה שהגעתם"}</span></div>`;
+    return;
+  }
+  $("cd").textContent = Math.floor(s / 86400); s %= 86400;
+  $("ch").textContent = pad(Math.floor(s / 3600)); s %= 3600;
+  $("cm").textContent = pad(Math.floor(s / 60));
+  $("cs").textContent = pad(s % 60);
+  setTimeout(tick, 1000 - (Date.now() % 1000));
+}
+tick();
+
+/* ═════════════ RSVP (same flow, same Sheet) ═════════════ */
+$("sub").innerHTML = `המפגש הבא במשרדי ${iso(EVENT.place)} ברמת גן. אשרו הגעה כדי שנדע כמה אתם, חצי דקה ואתם ברשימה.`;
+$("phoneHint").innerHTML = `רק בשביל רשימת המגיעים.`;
+$("doneDisc").src = $("disc").src;   // one inlined copy of the disc, not two
+
+function showDone(v, again) {
+  $("ask").hidden = true; $("done").hidden = false;
+  const yes = v.going.startsWith("מגיע");   // also the old "מגיע/ה בוודאות"
+  $("doneTitle").innerHTML = yes
+    ? `מעולה, ${esc(v.first)}. <span class="grad">נתראה ב-${iso(EVENT.place)}.</span>`
+    : `תודה שעדכנת, ${esc(v.first)}. <span class="grad">נתראה בפעם הבאה.</span>`;
+  $("doneSub").textContent = (again ? (yes ? "כבר אישרת הגעה. " : "כבר עדכנת שלא תגיע/י. ") : "")
+    + (yes ? "ניפגש שם 💜" : "משהו השתנה? אפשר לחזור לכאן ולשנות 💜");
+  $("doneGift").hidden = !yes;
+  $("change").textContent = yes ? "לא אוכל להגיע? שינוי תשובה" : "בכל זאת מגיע/ה? שינוי תשובה";
+}
+
+const me = store.get("me");
+if (me) { $("first").value = me.first || ""; $("last").value = me.last || ""; $("phone").value = me.phone || ""; }
+const prev = store.get("done:" + EVENT.n);
+if (prev) showDone(prev, true);
+/* changing an answer just sends again: the Sheet keeps every row, and its "סיכום" tab takes the latest per phone */
+$("change").onclick = () => {
+  $("done").hidden = true; $("ask").hidden = false; $("go").disabled = false; $("go").textContent = "עדכון תשובה";
+  const cur = store.get("done:" + EVENT.n);
+  const wasYes = !!(cur && cur.going && cur.going.startsWith("מגיע"));
+  document.querySelector(`input[name=going][value="${wasYes ? "לא מגיע/ה" : "מגיע/ה"}"]`).checked = true;
+};
+
+function fields(v) { return [[FORM.first, v.first], [FORM.last, v.last], [FORM.phone, v.phone], [FORM.going, v.going]]; }
+function prefillUrl(v) {
+  const p = new URLSearchParams({ usp: "pp_url" });
+  for (const [k, val] of fields(v)) p.set(k, val);
+  return `https://docs.google.com/forms/d/e/${FORM.id}/viewform?${p}`;
+}
+
+$("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const clean = s => s.trim().replace(/\s+/g, " ");
+  const going = document.querySelector("input[name=going]:checked");
+  const v = { first: clean($("first").value), last: clean($("last").value), phone: normPhone($("phone").value), going: going && going.value };
+  const err = $("err"); err.textContent = "";
+  if (!v.first) { err.textContent = "חסר שם פרטי."; $("first").focus(); return; }
+  if (!v.last)  { err.textContent = "חסר שם משפחה."; $("last").focus(); return; }
+  if (!v.phone) { err.textContent = "מספר נייד בפורמט 05X-XXXXXXX, בבקשה."; $("phone").focus(); return; }
+  if (!v.going) { err.textContent = "מגיעים? כן או לא."; return; }
+
+  const go = $("go"); go.disabled = true; go.textContent = "שולחים…";
+  const body = new URLSearchParams();
+  for (const [k, val] of fields(v)) body.set(k, val);
+  try {
+    // no-cors: Google answers with an opaque response, so a resolved fetch is the success signal
+    await fetch(`https://docs.google.com/forms/d/e/${FORM.id}/formResponse`, { method: "POST", mode: "no-cors", body });
+    store.set("me", { first: v.first, last: v.last, phone: v.phone });
+    store.set("done:" + EVENT.n, v);
+    $("phone").value = v.phone;
+    showDone(v, false);
+  } catch (x) {
+    go.disabled = false; go.textContent = "שליחה";
+    err.innerHTML = `השליחה לא עברה. <a href='${prefillUrl(v)}' target='_blank' rel='noopener'>שלחו מכאן ←</a>`;
+  }
+});
+
+
+/* ═════════════ Bridgewise: counters ═════════════ */
+function count(el) {
+  const to = +el.dataset.to, f = el.dataset.fmt, t0 = performance.now(), dur = 1300;
+  const fmt = v => f === "M+" ? v + "M+" : f === "K+" ? v + ",000+" : v + "+";
+  if (reduce) { el.textContent = fmt(to); return; }
+  const step = now => { const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(to * e)); if (p < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
+/* ═════════════ contest: locked until the night - no details, that's the point ═════════════ */
+const VAULT_LINES = ["סבלנות 😉 הכול נחשף ב-27.12", "עדיין נעול. רק מי שמגיע יודע ראשון", "נסיון יפה. נתראה ב-27.12 🔒"];
+let vTries = 0;
+$("vault").addEventListener("click", () => {
+  const v = $("vault");
+  $("vMsg").textContent = VAULT_LINES[vTries++ % VAULT_LINES.length];
+  if (reduce) return;
+  v.classList.remove("shake"); void v.offsetWidth; v.classList.add("shake");
+  clearTimeout(v._t); v._t = setTimeout(() => v.classList.remove("shake"), 650);   // the shackle snaps shut again
+  const lock = v.querySelector(".padlock").getBoundingClientRect(), vr = v.getBoundingClientRect();
+  const cols = ["#FFD66B", "#C082E2", "#61A5FA", "#FFFFFF", "#7FE3C1"];
+  for (let i = 0; i < 18; i++) {
+    const sp = document.createElement("i");
+    sp.className = "spark";
+    const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 70;
+    sp.style.cssText = `left:${lock.left - vr.left + 20}px;top:${lock.top - vr.top + 22}px;background:${cols[i % cols.length]};--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r - 20}px;animation-delay:${Math.random() * .1}s`;
+    v.appendChild(sp);
+    setTimeout(() => sp.remove(), 1100);
+  }
+});
+
+/* reveal on scroll + counters */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add("in");
+  if (e.target.id === "stats") e.target.querySelectorAll("b[data-to]").forEach(count);
+  io.unobserve(e.target);
+}), { threshold: .18 });
+document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+
+/* sticky nav: appears after the hero, highlights the section in view */
+const navLinks = [...document.querySelectorAll(".nav a")];
+const secs = { rsvp: $("rsvp"), bw: $("bw"), contest: $("contest"), map: $("map-sec") };
+function onScroll() {
+  $("nav").classList.toggle("on", scrollY > $("top").offsetHeight * .6);
+  let cur = null;
+  for (const [k, el] of Object.entries(secs)) if (el.getBoundingClientRect().top < innerHeight * .4) cur = k;
+  navLinks.forEach(a => a.classList.toggle("cur", a.getAttribute("href") === "#" + (cur === "map" ? "map-sec" : cur)));
+  const a = document.querySelector(".nav a.cur"), ul = document.querySelector(".nav ul");
+  if (a && a !== onScroll.last && ul.scrollWidth > ul.clientWidth) {   // keep the current chip in view (RTL: scrollLeft runs 0 → negative)
+    onScroll.last = a;
+    ul.scrollTo({ left: a.offsetLeft - ul.offsetLeft + a.offsetWidth / 2 - ul.clientWidth / 2 - (ul.scrollWidth - ul.clientWidth), behavior: reduce ? "auto" : "smooth" });
+  }
+}
+addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+/* ═════════════ map ═════════════ */
+const PTS = {
+  reichman: [32.17625, 34.83709], bw: [32.08629, 34.80454],
+  savidor: [32.08424, 34.79831], herzliya: [32.16324, 34.81834],
+};
+/* parking near Migdal ONE - OpenStreetMap (amenity=parking), 13.12.2026. OSM has no names for most of them */
+const PARKING = [
+  { name: "חניון פתוח צמוד למגדל", sub: "בתשלום, לפי OSM", at: [32.08633, 34.80379] },
+  { name: "חניון קומות", sub: "דרומית למגדל", at: [32.08408, 34.80380] },
+  { name: "חניון קומות", sub: "דרום-מערבית למגדל", at: [32.08415, 34.80218] },
+  { name: "חניון לולאה", sub: "אחוזת החוף · ליד תחנת סבידור", at: [32.08159, 34.79947] },
+];
+const meters = (a, b) => {
+  const R = 6371e3, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r;
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+const ll = p => p.join(",");
+$("waze").href = `https://waze.com/ul?ll=${ll(PTS.bw)}&navigate=yes`;
+$("gmCar").href = `https://www.google.com/maps/dir/?api=1&origin=${ll(PTS.reichman)}&destination=${ll(PTS.bw)}&travelmode=driving`;
+$("gmTransit").href = `https://www.google.com/maps/dir/?api=1&origin=${ll(PTS.reichman)}&destination=${ll(PTS.bw)}&travelmode=transit`;
+$("moovit").href = `https://moovitapp.com/?from=${encodeURIComponent("אוניברסיטת רייכמן")}&fll=${PTS.reichman.join("_")}&to=${encodeURIComponent("דרך אבא הלל 21, רמת גן")}&tll=${PTS.bw.join("_")}&lang=he`;
+if (ROUTES) {
+  $("carKm").textContent = ROUTES.car.km;
+  $("carNote").textContent = `בלי פקקים זה כ-${ROUTES.car.min} דקות. ביום ראשון בערב איילון עמוס, אז שווה לבדוק ב-Waze לפני שיוצאים.`;
+  $("hrzKm").textContent = ROUTES.walk_hrz.km; $("hrzMin").textContent = ROUTES.walk_hrz.min;
+  $("tlvKm").textContent = ROUTES.walk_tlv.km; $("tlvMin").textContent = ROUTES.walk_tlv.min; $("introMin").textContent = ROUTES.walk_tlv.min;
+} else {
+  $("carH").textContent = "ברכב";
+}
+$("pk").innerHTML = PARKING.map((p, i) => `
+  <button type="button" data-i="${i}"><span class="pin p"><span>P</span></span>
+    <span><b>${esc(p.name)}</b><small>${esc(p.sub)}</small></span>
+    <span class="d">~${Math.round(meters(p.at, PTS.bw) / 10) * 10} מ׳</span></button>`).join("");
+
+/* MapLibre on OpenFreeMap's dark style: free, no key, and - unlike OSM's own
+   tile servers - no Referer check, so it also works inside the WhatsApp /
+   Instagram in-app browsers and from a file:// copy. */
+let map, mapOk = false, curTab = "car";
+const lnglat = p => [p[1], p[0]];
+const LINES = {
+  car: ROUTES ? [{ id: "car", line: ROUTES.car.line, color: "#C082E2", w: 4 }]
+              : [{ id: "car", line: [PTS.reichman, PTS.bw], color: "#C082E2", w: 3, dash: [2, 2] }],
+  train: [
+    ...(ROUTES ? [{ id: "walkH", line: ROUTES.walk_hrz.line, color: "#7FE3C1", w: 3, dash: [.6, 1.8] }] : []),
+    { id: "rail", line: [PTS.herzliya, PTS.savidor], color: "#61A5FA", w: 4, dash: [2.2, 1.4] },
+    ...(ROUTES ? [{ id: "walkT", line: ROUTES.walk_tlv.line, color: "#7FE3C1", w: 3, dash: [.6, 1.8] }] : []),
+  ],
+  park: [],
+};
+const marks = { base: [], car: [], train: [], park: [] };
+function pin(cls, txt, at, html, group) {
+  const el = document.createElement("div");   // MapLibre owns this element's transform, so the rotated pin goes inside
+  el.innerHTML = `<div class="pin ${cls}"><span>${txt}</span></div>`;
+  const round = cls === "p" || cls === "t";
+  const m = new maplibregl.Marker({ element: el, anchor: round ? "center" : "bottom", offset: round ? [0, 0] : [0, -4] })
+    .setLngLat(lnglat(at)).setPopup(new maplibregl.Popup({ offset: round ? 16 : 30, closeButton: false }).setHTML(html));
+  marks[group].push(m);
+  return m;
+}
+function mapFail() {
+  $("map").innerHTML = `<p class="empty" style="margin:16px">המפה לא נטענה במכשיר הזה. <a class="link" href="https://www.google.com/maps/search/?api=1&query=${ll(PTS.bw)}" target="_blank" rel="noopener">פתחו את המיקום ב-Google Maps</a></p>`;
+}
+function boundsFor(k) {
+  const pts = k === "park" ? [PTS.bw, ...PARKING.map(p => p.at)] : [PTS.reichman, PTS.bw];
+  const b = new maplibregl.LngLatBounds(lnglat(pts[0]), lnglat(pts[0]));
+  pts.forEach(p => b.extend(lnglat(p)));
+  return b;
+}
+function initMap() {
+  if (!window.maplibregl) return mapFail();
+  try {
+    // Hebrew labels need the RTL shaping plugin
+    if (maplibregl.getRTLTextPluginStatus() === "unavailable")
+      maplibregl.setRTLTextPlugin("https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js", true);
+    map = new maplibregl.Map({
+      container: "map", style: "https://tiles.openfreemap.org/styles/dark",
+      bounds: boundsFor("car"), fitBoundsOptions: { padding: 48 },
+      attributionControl: { compact: true }, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false,
+      locale: {
+        "CooperativeGesturesHandler.WindowsHelpText": "Ctrl + גלגלת כדי להתקרב",
+        "CooperativeGesturesHandler.MacHelpText": "⌘ + גלגלת כדי להתקרב",
+        "CooperativeGesturesHandler.MobileHelpText": "הזיזו את המפה עם שתי אצבעות",
+      },
+    });
+  } catch (e) { return mapFail(); }
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+  map.touchZoomRotate.disableRotation();
+
+  pin("r", "R", PTS.reichman, "<b>אוניברסיטת רייכמן</b><br>הרצליה", "base");
+  pin("e", "B", PTS.bw, `<b>Bridgewise · מגדל ONE</b><br>${esc(EVENT.address)}<br>${esc(EVENT.time)}`, "base");
+  pin("t", "🚆", PTS.herzliya, "<b>תחנת רכבת הרצליה</b>", "train");
+  pin("t", "🚆", PTS.savidor, "<b>תחנת תל אביב סבידור מרכז</b>", "train");
+  PARKING.forEach((p, i) => {
+    p.m = pin("p", "P", p.at, `<b>${esc(p.name)}</b><br>${esc(p.sub)}<br><a href="https://waze.com/ul?ll=${ll(p.at)}&navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze ↗</a>`, "park");
+  });
+  marks.base.forEach(m => m.addTo(map));
+
+  map.on("load", () => {
+    // street and place names in Hebrew where OSM has them, in the club's purple palette
+    const paint = (id, prop, v) => { try { if (map.getLayer(id)) map.setPaintProperty(id, prop, v); } catch (e) {} };
+    for (const l of map.getStyle().layers) {
+      if (l.type === "symbol" && map.getLayoutProperty(l.id, "text-field") != null) {
+        map.setLayoutProperty(l.id, "text-field", ["coalesce", ["get", "name:he"], ["get", "name"]]);
+        paint(l.id, "text-color", l.id.startsWith("place_city") || l.id === "place_town" ? "#F1E8FF" : "#CDBBEA");
+        paint(l.id, "text-halo-color", "#140A24");
+      }
+    }
+    paint("background", "background-color", "#170B2B");
+    paint("water", "fill-color", "#0B0618");
+    paint("landuse_park", "fill-color", "rgba(127,227,193,.07)");
+    paint("landcover_wood", "fill-color", "rgba(127,227,193,.05)");
+    paint("building", "fill-color", "#22133A");
+    paint("highway_minor", "line-color", "#33224F");
+    paint("highway_path", "line-color", "#2A1C42");
+    paint("highway_major_casing", "line-color", "#120822");
+    paint("highway_major_inner", "line-color", "#4E3778");
+    paint("highway_major_subtle", "line-color", "#4E3778");
+    paint("highway_motorway_casing", "line-color", "#120822");
+    paint("highway_motorway_inner", "line-color", "#6A4B9E");
+    paint("highway_motorway_subtle", "line-color", "#6A4B9E");
+    ["railway", "railway_transit", "railway_minor"].forEach(id => paint(id, "line-color", "#3F5E92"));
+    for (const [k, list] of Object.entries(LINES)) for (const L of list) {
+      map.addSource(L.id, { type: "geojson", data: { type: "Feature", geometry: { type: "LineString", coordinates: L.line.map(lnglat) } } });
+      map.addLayer({ id: L.id + "-glow", type: "line", source: L.id, layout: { "line-cap": "round", "line-join": "round", visibility: "none" },
+        paint: { "line-color": L.color, "line-width": L.w + 9, "line-opacity": .2, "line-blur": 4 } });
+      map.addLayer({ id: L.id, type: "line", source: L.id, layout: { "line-cap": L.dash ? "butt" : "round", "line-join": "round", visibility: "none" },
+        paint: { "line-color": L.color, "line-width": L.w, ...(L.dash ? { "line-dasharray": L.dash } : {}) } });
+    }
+    mapOk = true;
+    show(curTab, true);
+  });
+  map.on("error", e => { if (!mapOk && e && e.error && /style|Failed to fetch/i.test(String(e.error.message))) mapFail(); });
+}
+function show(k, instant) {
+  curTab = k;
+  ["car", "train", "park"].forEach(x => {
+    $("t-" + x).setAttribute("aria-selected", x === k);
+    $("p-" + x).hidden = x !== k;
+  });
+  if (!mapOk) return;
+  for (const [x, list] of Object.entries(LINES)) for (const L of list)
+    for (const id of [L.id + "-glow", L.id]) map.setLayoutProperty(id, "visibility", x === k ? "visible" : "none");
+  for (const x of ["car", "train", "park"]) marks[x].forEach(m => x === k ? m.addTo(map) : m.remove());
+  map.fitBounds(boundsFor(k), { padding: k === "park" ? 70 : 48, duration: instant || reduce ? 0 : 900 });
+}
+["car", "train", "park"].forEach(k => $("t-" + k).addEventListener("click", () => show(k)));
+$("pk").addEventListener("click", e => {
+  const b = e.target.closest("button[data-i]"); if (!b || !mapOk) return;
+  const p = PARKING[+b.dataset.i];
+  marks.park.forEach(m => m.getPopup().isOpen() && m.togglePopup());
+  map.flyTo({ center: lnglat(p.at), zoom: 16.5, duration: reduce ? 0 : 900 });
+  if (p.m) map.once("moveend", () => p.m.togglePopup());
+  $("map").scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+});
+initMap();
+
+</script>
