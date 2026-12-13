@@ -147,16 +147,16 @@
     "w": 1280,
     "h": 720,
     "duration": 14,
-    "bytes": 1187416,
+    "bytes": 918110,
     "preview": false,
-    "source": "accountech-video/out/sitehero/sitehero-16x9.mp4 (approved 03.12)"
+    "source": "accountech-video/out/sitehero/v2/sitehero-16x9.mp4 (v2 lectures, approved 13.12)"
   },
   "sitehero-9x16": {
     "w": 720,
     "h": 1280,
     "duration": 14,
-    "bytes": 1196718,
+    "bytes": 972470,
     "preview": false,
-    "source": "accountech-video/out/sitehero/sitehero-9x16.mp4 (approved 03.12)"
+    "source": "accountech-video/out/sitehero/v2/sitehero-9x16.mp4 (v2 lectures, approved 13.12)"
   }
 }
