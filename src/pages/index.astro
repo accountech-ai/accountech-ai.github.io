@@ -281,7 +281,15 @@ const held = meetings.length;
   .club-text { display: grid; gap: 1rem; justify-items: start; }
   .club-text h2 { max-width: 16ch; }
   .club-lead { font-size: clamp(1.08rem, .5vw + 1rem, 1.25rem); line-height: 1.7; font-weight: 450; color: var(--text-strong); max-width: 54ch; }
-  .club-sub { max-width: 54ch; }
+  /* the vision: set apart from the intro, a size up, with the club's line beside it */
+  .club-sub {
+    position: relative; max-width: 50ch; margin-top: .3rem; padding-inline-start: 1.15rem;
+    font-size: clamp(1.16rem, .7vw + 1.02rem, 1.4rem); line-height: 1.6; font-weight: 600; color: var(--text-strong);
+  }
+  .club-sub::before {
+    content: ''; position: absolute; inset-inline-start: 0; inset-block: .35em; width: 3px; border-radius: 3px;
+    background: linear-gradient(180deg, var(--lilac), var(--sky));
+  }
   .club .more { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; font-weight: 600; color: var(--orchid); }
   .club .more:hover { color: var(--text-strong); }
   .club-goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
