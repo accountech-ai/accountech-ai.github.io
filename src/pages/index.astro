@@ -79,7 +79,7 @@ const held = meetings.length;
     </div>
     <div class="wrap hero-inner">
       <span class="eyebrow">Accountech AI</span>
-      <h1 class="hero-title">אנחנו לא מדברים על <bdi>AI</bdi>.<br /><span class="grad">אנחנו עובדים איתו.</span></h1>
+      <h1 class="hero-title">העולם הפיננסי הגיע<br /> <span class="grad">לנקודת <span class="nw">אל-חזור</span></span></h1>
       <p class="lead">
         המועדון הרשמי תחת <bdi>Arison Lead</bdi>, בבית הספר למנהל עסקים באוניברסיטת רייכמן.
       </p>
@@ -350,7 +350,8 @@ const held = meetings.length;
       linear-gradient(180deg, rgba(14, 6, 28, .62) 0%, rgba(14, 6, 28, .3) 32%, rgba(14, 6, 28, .78) 74%);
   }
   .hero-inner { display: grid; gap: 1.15rem; justify-items: start; padding-block: 6rem clamp(2.5rem, 6vw, 4.5rem); }
-  .hero-title { font-size: clamp(2.55rem, 8.2vw + .3rem, 5.6rem); line-height: 1.02; max-width: 12.5ch; text-wrap: balance; }
+  /* the 2.2rem floor keeps "העולם הפיננסי הגיע" on one line down to a 360px phone */
+  .hero-title { font-size: clamp(2.2rem, 8.2vw + .3rem, 5.6rem); line-height: 1.02; max-width: 12.5ch; text-wrap: balance; }
   .hero .lead { color: var(--text-strong); opacity: .92; }
 
   .spot-wrap { padding-top: clamp(1.5rem, 4vw, 3rem); }
