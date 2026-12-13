@@ -34,8 +34,8 @@ const photoB = img('photos/m01/crowd.jpg');
   <section class="statement" aria-label="המשפט שלנו">
     <div class="wrap">
       <p class="big">
-        {about.statement.split(/(?<=\.)\s+/).map((line, i) => (
-          <span class:list={['line', { grad: i > 0 }]} set:html={bidi(line)} />
+        {about.statement.map((line, i) => (
+          <span class:list={['line', { grad: i > 0 }]} set:html={bidi(line).replace(/[֐-׿]+-[֐-׿]+/g, '<span class="nw">$&</span>')} />
         ))}
       </p>
       <p class="sub" set:html={bidi(about.statementSub)} />

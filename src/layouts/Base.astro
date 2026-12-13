@@ -18,13 +18,15 @@ interface Props {
 }
 
 const DEFAULT_DESC =
-  'Accountech AI, המועדון הרשמי תחת Arison Lead, בבית הספר למנהל עסקים באוניברסיטת רייכמן. אנחנו לא מדברים על AI. אנחנו עובדים איתו.';
+  'Accountech AI, המועדון הרשמי תחת Arison Lead, בבית הספר למנהל עסקים באוניברסיטת רייכמן. העולם הפיננסי הגיע לנקודת אל-חזור.';
+// bump when public/og.jpg is redrawn, so apps that cached the old card fetch the new one
+const SHARE_V = 2;
 
 const { title, description = DEFAULT_DESC, image, noindex = false, page } = Astro.props;
 const fullTitle = title ? `${title} · Accountech AI` : 'Accountech AI · מועדון הסטודנטים לפיננסים ו-AI, אוניברסיטת רייכמן';
 const site = Astro.site!;
 const canonical = new URL(Astro.url.pathname, site).href;
-const ogImage = new URL(image ?? url('og.jpg'), site).href;
+const ogImage = new URL(image ?? `${url('og.jpg')}?v=${SHARE_V}`, site).href;
 const robots = noindex || NOINDEX ? 'noindex, nofollow' : 'index, follow';
 
 const org = {
