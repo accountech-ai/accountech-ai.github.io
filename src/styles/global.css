@@ -248,20 +248,42 @@ html.menu-open, html.menu-open body { overflow: hidden; }
 /* ───────── lightbox (built by the site script) ───────── */
 .lightbox {
   width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
-  border: 0; background: rgba(7, 4, 18, .96); color: var(--text);
-  display: none; place-items: center;
+  border: 0; background: rgba(7, 4, 18, .96); color: var(--text); overflow: hidden;
+  display: none;
 }
-.lightbox[open] { display: grid; }
-.lightbox::backdrop { background: rgba(7, 4, 18, .9); }
-.lightbox figure { display: grid; gap: .8rem; justify-items: center; padding: 3.5rem 1rem 1.5rem; max-width: 100%; }
-.lightbox img { max-width: min(100vw - 2rem, 1400px); max-height: calc(100dvh - 9rem); width: auto; height: auto; border-radius: 10px; object-fit: contain; }
-.lightbox figcaption { display: flex; gap: 1rem; justify-content: space-between; width: 100%; max-width: 900px; font-size: .92rem; color: var(--muted); }
+.lightbox[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.lightbox:modal { overscroll-behavior: contain; }
+.lightbox::backdrop { background: rgba(7, 4, 18, .9); overflow: hidden; overscroll-behavior: contain; }
+/* the stage turns pages sideways; vertical pans and pinch stay with the browser */
+.lb-stage { position: relative; overflow: hidden; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+.lb-stage.dragging { cursor: grabbing; }
+.lb-track, .lb-slot { position: absolute; inset: 0; }
+.lb-track { will-change: transform; }
+.lb-slot { display: grid; place-items: center; padding: 4rem 1rem .25rem; container-type: size; }
+/* sized from the photo's own ratio, so the sharp version replaces the thumbnail without a jump */
+.lb-slot img {
+  aspect-ratio: var(--ar, 3 / 2); width: min(100cqw, 1400px, 100cqh * var(--ar, 1.5)); height: auto;
+  border-radius: 10px; -webkit-user-drag: none;
+}
+.lb-cap {
+  display: flex; gap: 1rem; align-items: center; justify-content: space-between;
+  width: 100%; max-width: 900px; margin-inline: auto; min-height: 4.25rem;
+  padding: .5rem 1rem max(.9rem, env(safe-area-inset-bottom)); font-size: .92rem; color: var(--muted);
+}
+.lb-count { flex: none; font-variant-numeric: tabular-nums; }
 .lb-btn {
-  position: absolute; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  position: absolute; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
   border: 1px solid var(--line-soft); background: rgba(27, 13, 49, .8); color: var(--text-strong); cursor: pointer;
+  touch-action: manipulation;
 }
-.lb-btn:hover { border-color: var(--line); }
+@media (hover: hover) and (pointer: fine) { .lb-btn:hover { border-color: var(--line); } }
 .lb-close { top: max(.9rem, env(safe-area-inset-top)); inset-inline-start: .9rem; }
-.lb-prev { top: 50%; translate: 0 -50%; inset-inline-start: .9rem; }
-.lb-next { top: 50%; translate: 0 -50%; inset-inline-end: .9rem; }
-@media (hover: none) { .lb-prev, .lb-next { display: none; } }
+.lb-prev, .lb-next { top: calc(50% - 2rem); translate: 0 -50%; }
+.lb-prev { inset-inline-start: .9rem; }
+.lb-next { inset-inline-end: .9rem; }
+@media (hover: hover) and (pointer: fine) and (min-width: 701px) { .lb-slot { padding-inline: 4.75rem; } }
+/* phones: the arrows sit under the photo, in reach of the thumb, either side of the caption */
+@media (max-width: 700px), (hover: none) {
+  .lb-prev, .lb-next { top: auto; translate: none; bottom: max(.55rem, env(safe-area-inset-bottom)); }
+  .lb-cap { padding-inline: 4.5rem; }
+}
