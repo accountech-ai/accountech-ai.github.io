@@ -46,7 +46,7 @@ const series = (await getLibrary()).filter((l) => l.data.type === 'series').sort
 
   {cards.map(({ m, sub, cover }) => (
     <section class="section wrap workshop">
-      <SectionHead eyebrow={`Workshop · EP ${String(m.data.n).padStart(2, '0')}`} title={m.data.title} lead={m.data.theme} more={{ href: epHref(m.data.n), label: 'לפרק המלא' }} />
+      <SectionHead eyebrow={`Workshop · EP ${String(m.data.n).padStart(2, '0')}`} title={m.data.title} lead={m.data.theme} more={{ href: epHref(m.data.n), label: 'למפגש המלא' }} />
       <div class="w-grid">
         <div class="w-card">
           <EpisodeCard href={epHref(m.data.n)} n={m.data.n} date={m.data.date} kicker={m.data.kicker} title={m.data.title} sub={sub} video={cover?.video} draft={!m.data.published} />

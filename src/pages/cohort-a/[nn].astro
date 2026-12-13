@@ -39,20 +39,20 @@ const papers = (await getLibrary()).filter((l) => l.data.meeting === d.n && l.da
 const sub = await subOf(m);
 const ep = pad2(d.n);
 
-const description = [`פרק ${ep} במחזור א׳ של Accountech AI`, oneLine(d.title), sub, `${longDate(d.date)}, ${d.location.name}`]
+const description = [`מפגש ${ep} של Accountech AI`, oneLine(d.title), sub, `${longDate(d.date)}, ${d.location.name}`]
   .filter(Boolean)
   .join(' · ');
 // the episode's own share card, drawn by `npm run og` (falls back to the site card until then)
 // (the path is from the project root: the build bundles this page elsewhere, so not import.meta.url)
 const shareCard = existsSync(join(process.cwd(), `public/og/ep-${ep}.jpg`)) ? url(`og/ep-${ep}.jpg`) : undefined;
 ---
-<Base title={`פרק ${ep} · ${oneLine(d.title)}`} description={description} image={shareCard}>
+<Base title={`מפגש ${ep} · ${oneLine(d.title)}`} description={description} image={shareCard}>
   <article class="ep" data-market={d.market ? "" : undefined}>
     <header class="ep-head wrap">
       <nav class="crumbs" aria-label="מיקום">
-        <a href={url('cohort-a/')}>מחזור א׳</a>
+        <a href={url('cohort-a/')}>פעילות המועדון</a>
         <Icon name="chev-l" size={14} />
-        <span aria-current="page">פרק {ep}</span>
+        <span aria-current="page">מפגש {ep}</span>
       </nav>
       <div class="flags">
         <span class="chip ep-no"><span class="latin">EP {ep}</span></span>
@@ -116,8 +116,8 @@ const shareCard = existsSync(join(process.cwd(), `public/og/ep-${ep}.jpg`)) ? ur
         ))}
 
         {(d.links.instagram.length > 0 || d.links.linkedin.length > 0) && (
-          <section class="links" aria-label="הפרק ברשתות">
-            <h2 class="eyebrow he">הפרק ברשתות</h2>
+          <section class="links" aria-label="המפגש ברשתות">
+            <h2 class="eyebrow he">המפגש ברשתות</h2>
             <ul>
               {d.links.instagram.map((l) => (
                 <li><a class="btn" href={l.href} target="_blank" rel="noopener"><Icon name="instagram" /> {l.label} <span class="net">באינסטגרם</span></a></li>
@@ -135,7 +135,7 @@ const shareCard = existsSync(join(process.cwd(), `public/og/ep-${ep}.jpg`)) ? ur
             <a class="host" href={url(`partners/#${h.id}`)}>
               {l && <img src={l.src} width={l.w} height={l.h} alt={h.data.logos[0].alt} loading="lazy" />}
               <span>
-                <span class="eyebrow he">השותף בפרק</span>
+                <span class="eyebrow he">השותף במפגש</span>
                 <strong set:html={bidi(h.data.name)} />
                 <span class="muted small" set:html={bidi(h.data.role)} />
               </span>
@@ -149,7 +149,7 @@ const shareCard = existsSync(join(process.cwd(), `public/og/ep-${ep}.jpg`)) ? ur
 
     {more.length > 0 && (
       <section class="section wrap">
-        <SectionHead eyebrow="More" title="עוד מהפרק" />
+        <SectionHead eyebrow="More" title="עוד מהמפגש" />
         <ul class="more-reels">
           {more.map((r) => (
             <li>
@@ -168,16 +168,16 @@ const shareCard = existsSync(join(process.cwd(), `public/og/ep-${ep}.jpg`)) ? ur
       </section>
     )}
 
-    <nav class="ep-nav wrap" aria-label="פרקים נוספים">
+    <nav class="ep-nav wrap" aria-label="מפגשים נוספים">
       {prev ? (
         <a class="prev" href={epHref(prev.data.n)}>
           <Icon name="back" size={18} />
-          <span><span class="tiny muted">הפרק הקודם</span><strong>EP {pad2(prev.data.n)} · {oneLine(prev.data.title)}</strong></span>
+          <span><span class="tiny muted">המפגש הקודם</span><strong>EP {pad2(prev.data.n)} · {oneLine(prev.data.title)}</strong></span>
         </a>
       ) : <span></span>}
       {next ? (
         <a class="next" href={epHref(next.data.n)}>
-          <span><span class="tiny muted">הפרק הבא</span><strong>EP {pad2(next.data.n)} · {oneLine(next.data.title)}</strong></span>
+          <span><span class="tiny muted">המפגש הבא</span><strong>EP {pad2(next.data.n)} · {oneLine(next.data.title)}</strong></span>
           <Icon name="arrow" size={18} />
         </a>
       ) : <span></span>}

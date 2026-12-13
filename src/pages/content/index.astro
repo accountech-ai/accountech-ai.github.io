@@ -22,20 +22,47 @@ const studioPhotos = studio ? photosOf(studio).slice(0, 6) : [];
 
 const FILTERS = [
   { key: 'all', label: 'הכול' },
-  ...(podcast ? [{ key: 'podcast', label: 'פודקאסט' }] : []),
+  ...(papers.length ? [{ key: 'paper', label: 'ניירות עבודה' }] : []),
   ...(series.length ? [{ key: 'series', label: 'חדשות AI ופיננסים' }] : []),
   ...(clips.length ? [{ key: 'reel', label: 'סרטונים' }] : []),
-  ...(papers.length ? [{ key: 'paper', label: 'נייר עבודה' }] : []),
+  ...(podcast ? [{ key: 'podcast', label: 'פודקאסט' }] : []),
 ];
 ---
-<Base title="תוכן" description="הפודקאסט, הסדרה חדשות AI ופיננסים, הסרטונים ונייר העבודה של Accountech AI.">
-  <PageHead eyebrow="Content" title="תוכן" lead="הפודקאסט, הסדרות והסרטונים של המועדון, במקום אחד.">
+<Base title="ידע מקצועי" description="ניירות העבודה, הסדרה חדשות AI ופיננסים, הסרטונים המקצועיים והפודקאסט של Accountech AI.">
+  <PageHead eyebrow="Knowledge" title="ידע מקצועי" lead="ניירות העבודה, הסדרות והסרטונים המקצועיים של המועדון, במקום אחד.">
     <div class="filters" role="toolbar" aria-label="סינון לפי סוג" data-filters hidden>
       {FILTERS.map((f, i) => (
         <button type="button" class="chip" data-filter={f.key} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>
       ))}
     </div>
   </PageHead>
+
+  {papers.length > 0 && (
+    <section class="section wrap" id="papers" data-kind="paper">
+      <SectionHead eyebrow="Working papers" title="ניירות עבודה" lead="מה שלמדנו בהרצאות, מעובד לנייר מקצועי שאפשר לקרוא ולשמור." />
+      <div class="stack-list">
+        {papers.map((item) => <LibCard item={item} />)}
+      </div>
+    </section>
+  )}
+
+  {series.length > 0 && (
+    <section class="section wrap" id="series" data-kind="series">
+      <SectionHead eyebrow="Series" title="חדשות AI ופיננסים" lead="שלושה דברים מהשבועות האחרונים, בפרק אחד." />
+      <div class="stack-list">
+        {series.map((item) => <LibCard item={item} />)}
+      </div>
+    </section>
+  )}
+
+  {clips.length > 0 && (
+    <section class="section wrap" id="reels" data-kind="reel">
+      <SectionHead eyebrow="Reels" title="סרטונים" />
+      <div class="stack-list">
+        {clips.map((item) => <LibCard item={item} />)}
+      </div>
+    </section>
+  )}
 
   {podcast && (
     <section class="section wrap" id="podcast" data-kind="podcast">
@@ -68,33 +95,6 @@ const FILTERS = [
           <PhotoGrid photos={studioPhotos} group="studio" variant="strip" />
         </div>
       )}
-    </section>
-  )}
-
-  {series.length > 0 && (
-    <section class="section wrap" id="series" data-kind="series">
-      <SectionHead eyebrow="Series" title="חדשות AI ופיננסים" lead="שלושה דברים מהשבועות האחרונים, בפרק אחד." />
-      <div class="stack-list">
-        {series.map((item) => <LibCard item={item} />)}
-      </div>
-    </section>
-  )}
-
-  {clips.length > 0 && (
-    <section class="section wrap" id="reels" data-kind="reel">
-      <SectionHead eyebrow="Reels" title="סרטונים" />
-      <div class="stack-list">
-        {clips.map((item) => <LibCard item={item} />)}
-      </div>
-    </section>
-  )}
-
-  {papers.length > 0 && (
-    <section class="section wrap" id="papers" data-kind="paper">
-      <SectionHead eyebrow="Papers" title="נייר עבודה" />
-      <div class="stack-list">
-        {papers.map((item) => <LibCard item={item} />)}
-      </div>
     </section>
   )}
 </Base>

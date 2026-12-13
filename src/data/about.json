@@ -25,22 +25,26 @@
   "team": [
     {
       "name": "דניאל גייבורונסקי",
-      "role": "יו״ר המועדון",
+      "role": "מנהל המועדון",
+      "linkedin": "https://www.linkedin.com/in/danielgayvoronskiy/",
       "photo": "team/daniel.jpg"
     },
     {
       "name": "ברק בריכטה",
-      "role": "סיו״ר",
+      "role": "מנהל תוכן ושותפויות",
+      "linkedin": "https://www.linkedin.com/in/barak-brichta/",
       "photo": "team/barak.jpg"
     },
     {
       "name": "עדו בן הרצל",
       "role": "מנהל שיווק וקהילה",
+      "linkedin": "https://www.linkedin.com/in/ido-ben-herzel/",
       "photo": "team/ido.jpg"
     },
     {
       "name": "יונתן המבורגר",
       "role": "מנהל אופרציה",
+      "linkedin": "https://www.linkedin.com/in/yonatan-hamburger-15b2a4296/",
       "photo": "team/yonatan.jpg"
     }
   ]

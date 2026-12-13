@@ -8,17 +8,16 @@ const meetings = await getMeetings();
 const cards = await Promise.all(meetings.map(async (m) => ({ m, sub: await subOf(m), cover: coverReel(m) })));
 const held = meetings.filter((m) => m.data.published).length;
 ---
-<Base title="מחזור א׳ · תשפ״ז" description="מחזור א׳ של Accountech AI, פרק אחרי פרק: המרצים, על מה דיברנו, הסרטונים והתמונות מכל מפגש.">
+<Base title="פעילות המועדון" description="פעילות Accountech AI, מפגש אחרי מפגש: המרצים מהתעשייה, על מה דיברנו, הסרטונים והתמונות.">
   <PageHead
-    eyebrow="Season 01"
-    title="מחזור א׳"
-    accent="תשפ״ז"
-    lead="כל מפגש הוא פרק: מי הגיע, על מה דיברנו, הסרטונים והתמונות."
+    eyebrow="Club activity"
+    title="פעילות המועדון"
+    lead="מרצים מהתעשייה, סדנאות ומפגשי חוץ: מי הגיע, על מה דיברנו, הסרטונים והתמונות."
   >
-    {held > 0 && <p class="count"><span class="num">{held}</span> פרקים עד עכשיו</p>}
+    {held > 0 && <p class="count"><span class="num">{held}</span> מפגשים עד עכשיו</p>}
   </PageHead>
 
-  <section class="wrap season" aria-label="הפרקים">
+  <section class="wrap season" aria-label="המפגשים">
     <ol class="grid">
       {cards.map(({ m, sub, cover }) => (
         <li class="reveal">

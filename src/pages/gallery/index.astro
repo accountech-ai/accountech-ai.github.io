@@ -9,8 +9,8 @@ import { getAlbums, photosOf, epHref } from '../../lib/content';
 
 const albums = (await getAlbums()).reverse().map((a) => ({ a, photos: photosOf(a) })).filter((x) => x.photos.length > 0);
 ---
-<Base title="גלריה" description="תמונות מהמפגשים של מחזור א׳ ב-Accountech AI ומהאולפן של הפודקאסט.">
-  <PageHead eyebrow="Gallery" title="גלריה" lead="רגעים מהמפגשים של מחזור א׳ ומהאולפן.">
+<Base title="גלריה" description="תמונות מהמפגשים של Accountech AI ומהאולפן של הפודקאסט.">
+  <PageHead eyebrow="Gallery" title="גלריה" lead="רגעים מהמפגשים ומהאולפן.">
     <nav class="jump" aria-label="אלבומים">
       {albums.map(({ a }) => <a class="chip" href={`#${a.id}`}>{a.data.meeting ? `מפגש ${pad2(a.data.meeting)}` : 'האולפן'}</a>)}
     </nav>
@@ -25,7 +25,7 @@ const albums = (await getAlbums()).reverse().map((a) => ({ a, photos: photosOf(a
             <span>{longDate(a.data.date)}</span>
             {a.data.place && <><span aria-hidden="true">·</span> <span set:html={bidi(a.data.place)} /></>}
             <span aria-hidden="true">·</span> <span><span class="num">{photos.length}</span> תמונות</span>
-            {a.data.meeting && <a class="to-ep" href={epHref(a.data.meeting)}>לפרק <Icon name="arrow" size={16} /></a>}
+            {a.data.meeting && <a class="to-ep" href={epHref(a.data.meeting)}>למפגש <Icon name="arrow" size={16} /></a>}
           </p>
         </header>
         <PhotoGrid photos={photos} group={a.id} />

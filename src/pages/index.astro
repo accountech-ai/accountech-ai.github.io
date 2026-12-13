@@ -1,7 +1,6 @@
 ---
 import { getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Ticker from '../components/Ticker.astro';
 import LatestMeeting from '../components/LatestMeeting.astro';
 import EpisodeCard from '../components/EpisodeCard.astro';
 import SectionHead from '../components/SectionHead.astro';
@@ -10,22 +9,36 @@ import SpotifyEmbed from '../components/SpotifyEmbed.astro';
 import PhotoGrid from '../components/PhotoGrid.astro';
 import TopicList from '../components/TopicList.astro';
 import Icon from '../components/Icon.astro';
+import { Image } from 'astro:assets';
+import about from '../data/about.json';
 import { settings } from '../lib/settings';
-import { url, bidi, SHOW_DRAFTS, oneLine } from '../lib/site';
+import { url, bidi, SHOW_DRAFTS, oneLine, pad2 } from '../lib/site';
 import { img, video, logo } from '../lib/media';
 import {
-  getMeetings, getLatest, coverReel, subOf, epHref, tickerItems,
+  getMeetings, getLatest, coverReel, subOf, epHref,
   getLibrary, getAlbums, photosOf, getPartners,
 } from '../lib/content';
 
 const meetings = await getMeetings();
 const latest = await getLatest();
-const ticker = await tickerItems(settings.ticker);
 const cards = await Promise.all(meetings.map(async (m) => ({ m, sub: await subOf(m), cover: coverReel(m) })));
 const spot = latest ? cards.find((c) => c.m.id === latest.id) : null;
 
 const lib = await getLibrary();
 const podcast = lib.find((l) => l.data.type === 'podcast');
+// the professional shelf: the paper first, then the series, then the reels that teach (not promos)
+const KIND = { paper: 0, series: 1, reel: 2 } as Record<string, number>;
+const knowledge = lib
+  .filter((l) => l.data.type in KIND && !(l.data.reels ?? []).some((r) => r.kind === 'intro' || r.kind === 'promo'))
+  .sort((a, b) => KIND[a.data.type] - KIND[b.data.type] || a.data.date.localeCompare(b.data.date))
+  .slice(0, 5);
+const paper = knowledge.find((k) => k.data.type === 'paper');
+const shortItems = knowledge.filter((k) => k !== paper).slice(0, 4);
+const posterOf = (k: (typeof knowledge)[number]) => {
+  const r = (k.data.reels ?? []).find((x) => x.published || SHOW_DRAFTS);
+  return r ? video(r.id) : null;
+};
+const knowsMarket = knowledge.some((k) => k.data.market);
 
 const aif = (await getPartners()).find((p) => p.id === 'aifinance');
 const ai = meetings.find((m) => m.data.hosts.some((h) => h.id === 'aifinance'));
@@ -51,8 +64,6 @@ const heroTall = settings.hero.tall ? await heroCut(settings.hero.tall, [480, 72
 const held = meetings.length;
 ---
 <Base page="home">
-  <Ticker items={ticker} />
-
   <section class="hero">
     <div class:list={['hero-media', { graded: !!heroWide.loop }]} aria-hidden="true">
       <picture>
@@ -73,11 +84,63 @@ const held = meetings.length;
         המועדון הרשמי תחת <bdi>Arison Lead</bdi>, בבית הספר למנהל עסקים באוניברסיטת רייכמן.
       </p>
       <div class="btn-row">
-        <a class="btn primary" href={url('cohort-a/')}>לפרקים של מחזור א׳ <Icon name="arrow" /></a>
+        <a class="btn primary" href={url('cohort-a/')}>פעילות המועדון <Icon name="arrow" /></a>
         <a class="btn" href={settings.links.instagram} target="_blank" rel="noopener"><Icon name="instagram" /> עקבו באינסטגרם</a>
       </div>
     </div>
   </section>
+
+  <section class="section wrap club" aria-labelledby="club-title">
+    <div class="club-text reveal">
+      <span class="eyebrow">Who we are</span>
+      <h2 id="club-title">מה זה <bdi>Accountech AI</bdi>?</h2>
+      <p class="club-lead" set:html={bidi(about.who[0])} />
+      <p class="club-sub" set:html={bidi(about.who[1])} />
+      <a class="more" href={url('about/')}>עוד על המועדון <Icon name="arrow" size={18} /></a>
+    </div>
+    <ol class="club-goals" aria-label={about.goalsTitle}>
+      {about.goals.map((g, i) => (
+        <li class="reveal"><span class="n latin">{pad2(i + 1)}</span><span class="g" set:html={bidi(g)} /></li>
+      ))}
+    </ol>
+  </section>
+
+  {knowledge.length > 0 && (
+    <section class="section wrap know" aria-labelledby="know-title">
+      <SectionHead eyebrow="Knowledge" title="ידע מקצועי" lead="ניירות עבודה, סדרות וסרטונים: מה שלמדנו בהרצאות ומה שקורה עכשיו ב-AI ובפיננסים." more={{ href: url('content/'), label: 'לכל הידע המקצועי' }} id="know-title" />
+      <div class:list={['know-grid', { 'has-paper': !!paper }]}>
+        {paper && (
+          <a class="k-paper reveal" href={url(`content/#${paper.id}`)}>
+            {paper.data.image && <Image src={img(paper.data.image)} alt="" widths={[240, 360, 480]} sizes="(min-width: 900px) 200px, 40vw" loading="lazy" class="k-cover" />}
+            <span class="k-body">
+              <span class="eyebrow he">{paper.data.kicker}</span>
+              <span class="k-title" set:html={bidi(paper.data.title)} />
+              <span class="k-desc" set:html={bidi(paper.data.description[0] ?? '')} />
+              <span class="k-go">לנייר העבודה <Icon name="arrow" size={16} /></span>
+            </span>
+          </a>
+        )}
+        <ul class="k-list">
+          {shortItems.map((k) => {
+            const v = posterOf(k);
+            return (
+              <li class="reveal">
+                <a class="k-item" href={url(`content/#${k.id}`)}>
+                  {v && <img class="k-thumb" src={v.poster} alt="" width={v.w} height={v.h} loading="lazy" decoding="async" />}
+                  <span class="k-text">
+                    {k.data.kicker && <span class="k-kick">{k.data.kicker}</span>}
+                    <span class="k-name" set:html={bidi(k.data.title)} />
+                    {k.data.points.length > 0 && <span class="k-pts">{k.data.points.length} נקודות · לצפייה</span>}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      {knowsMarket && <p class="k-disc">התוכן לצורכי לימוד בלבד ואינו מהווה ייעוץ השקעות.</p>}
+    </section>
+  )}
 
   {spot && (
     <section class="section spot-wrap wrap" aria-label="המפגש האחרון">
@@ -99,13 +162,12 @@ const held = meetings.length;
   <section class="section">
     <div class="wrap">
       <SectionHead
-        eyebrow="Season 01"
-        title="מחזור א׳"
-        accent="תשפ״ז"
-        lead={`כל מפגש הוא פרק: מי הגיע, על מה דיברנו, הסרטונים והתמונות. ${held > 0 ? `עד עכשיו ${held} פרקים.` : ''}`}
-        more={{ href: url('cohort-a/'), label: 'לכל הפרקים' }}
+        eyebrow="Club activity"
+        title="פעילות המועדון"
+        lead={`מרצים מהתעשייה, סדנאות ומפגשי חוץ: מי הגיע, על מה דיברנו, הסרטונים והתמונות. ${held > 0 ? `עד עכשיו ${held} מפגשים.` : ''}`}
+        more={{ href: url('cohort-a/'), label: 'לכל המפגשים' }}
       />
-      <ul class="shelf" aria-label="הפרקים של מחזור א׳">
+      <ul class="shelf" aria-label="המפגשים של המועדון">
         {cards.map(({ m, sub, cover }) => (
           <li>
             <EpisodeCard
@@ -139,33 +201,11 @@ const held = meetings.length;
           </h3>
           {ai.data.theme && <p class="muted" set:html={bidi(ai.data.theme)} />}
           <TopicList items={ai.data.topics.slice(0, 4)} />
-          <a class="btn" href={epHref(ai.data.n)}>לפרק המלא <Icon name="arrow" /></a>
+          <a class="btn" href={epHref(ai.data.n)}>למפגש המלא <Icon name="arrow" /></a>
         </div>
         {aiReel && (
           <div class="ai-media">
             <ReelPlayer video={aiReel.video} title={aiReel.title} draft={aiReel.draft} size="sm" />
-          </div>
-        )}
-      </div>
-    </section>
-  )}
-
-  {podcast && (
-    <section class="section wrap" id="podcast">
-      <div class="pod">
-        <div class="pod-text">
-          <span class="eyebrow">Podcast · {podcast.data.show}</span>
-          <h2 set:html={bidi(podcast.data.title)} />
-          <p class="pod-meta">
-            {podcast.data.duration && <span class="num" dir="ltr">{podcast.data.duration}</span>}
-            <span>פרק מלא</span>
-          </p>
-          {podcast.data.description.map((p) => <p class="pod-desc" set:html={bidi(p)} />)}
-          <a class="btn" href={url('content/#podcast')}>קליפים מהפרק <Icon name="arrow" /></a>
-        </div>
-        {podcast.data.spotify && (
-          <div class="pod-media">
-            <SpotifyEmbed id={podcast.data.spotify} title={podcast.data.title} />
           </div>
         )}
       </div>
@@ -195,12 +235,34 @@ const held = meetings.length;
     </section>
   )}
 
+  {podcast && (
+    <section class="section wrap" id="podcast">
+      <div class="pod">
+        <div class="pod-text">
+          <span class="eyebrow">Podcast · {podcast.data.show}</span>
+          <h2 set:html={bidi(podcast.data.title)} />
+          <p class="pod-meta">
+            {podcast.data.duration && <span class="num" dir="ltr">{podcast.data.duration}</span>}
+            <span>פרק מלא</span>
+          </p>
+          {podcast.data.description.map((p) => <p class="pod-desc" set:html={bidi(p)} />)}
+          <a class="btn" href={url('content/#podcast')}>קליפים מהפרק <Icon name="arrow" /></a>
+        </div>
+        {podcast.data.spotify && (
+          <div class="pod-media">
+            <SpotifyEmbed id={podcast.data.spotify} title={podcast.data.title} />
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
   <section class="section wrap">
     <div class="follow reveal">
       <img class="disc" src={url('logos/club-disc-320.png')} alt="" width="120" height="120" loading="lazy" />
       <div class="follow-text">
         <h2>עקבו אחרינו</h2>
-        <p>הפרקים, הסרטונים והעדכונים של המועדון.</p>
+        <p>המפגשים, הסרטונים והעדכונים של המועדון.</p>
       </div>
       <div class="btn-row">
         <a class="btn primary" href={settings.links.instagram} target="_blank" rel="noopener"><Icon name="instagram" /> <bdi>@accountech.ai</bdi></a>
@@ -213,6 +275,50 @@ const held = meetings.length;
 </Base>
 
 <style>
+  /* ───────── what the club is ───────── */
+  .club { display: grid; gap: 2rem; align-items: center; padding-top: clamp(2.5rem, 6vw, 4.5rem); }
+  .club-text { display: grid; gap: 1rem; justify-items: start; }
+  .club-text h2 { max-width: 16ch; }
+  .club-lead { font-size: clamp(1.08rem, .5vw + 1rem, 1.25rem); line-height: 1.7; font-weight: 450; color: var(--text-strong); max-width: 54ch; }
+  .club-sub { max-width: 54ch; }
+  .club .more { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; font-weight: 600; color: var(--orchid); }
+  .club .more:hover { color: var(--text-strong); }
+  .club-goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .club-goals li { display: grid; gap: 1rem; align-content: space-between; min-height: 132px; padding: 1.1rem 1.15rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-soft); }
+  .club-goals .n { color: var(--orchid); font-weight: 600; letter-spacing: .08em; font-size: .8rem; direction: ltr; justify-self: start; }
+  .club-goals .g { font-family: var(--display); font-weight: 900; font-size: clamp(1.08rem, .8vw + .9rem, 1.3rem); line-height: 1.22; color: var(--text-strong); }
+  @media (min-width: 960px) { .club { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 4rem; } }
+
+  /* ───────── professional knowledge ───────── */
+  .know-grid { display: grid; gap: 14px; }
+  @media (min-width: 960px) { .know-grid.has-paper { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; } }
+  .k-paper {
+    display: grid; grid-template-columns: auto 1fr; gap: 1.3rem; align-items: start; padding: clamp(1.1rem, 3vw, 1.6rem);
+    border-radius: calc(var(--radius) + 4px); border: 1px solid var(--line);
+    background: radial-gradient(90% 90% at 100% 0%, rgba(192, 130, 226, .16), transparent 60%), var(--surface);
+    transition: border-color .2s, transform .2s var(--ease);
+  }
+  .k-paper:hover { border-color: rgba(192, 130, 226, .6); transform: translateY(-2px); }
+  .k-paper :global(.k-cover) { width: clamp(110px, 24vw, 180px); height: auto; border-radius: 10px; box-shadow: 0 24px 50px -24px #000, 0 0 0 1px var(--line-soft); }
+  .k-body { display: grid; gap: .7rem; justify-items: start; min-width: 0; }
+  .k-title { font-family: var(--display); font-weight: 900; font-size: clamp(1.3rem, 1.4vw + 1rem, 1.8rem); line-height: 1.2; color: var(--text-strong); }
+  .k-desc { color: var(--text); display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .k-go { display: inline-flex; align-items: center; gap: .35em; font-weight: 650; color: var(--orchid); }
+  @media (max-width: 520px) { .k-paper { grid-template-columns: 1fr; } }
+  .k-list { display: grid; gap: 12px; }
+  .k-item {
+    display: grid; grid-template-columns: 64px 1fr; gap: 1rem; align-items: center; padding: .8rem 1rem .8rem .8rem;
+    border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-soft);
+    transition: border-color .2s, background .2s;
+  }
+  .k-item:hover { border-color: var(--line); background: var(--surface-2); }
+  .k-thumb { width: 64px; height: 88px; object-fit: cover; border-radius: 10px; box-shadow: 0 0 0 1px var(--line-soft); }
+  .k-text { display: grid; gap: .2rem; min-width: 0; }
+  .k-kick { font-size: .8rem; font-weight: 600; color: var(--orchid); }
+  .k-name { font-family: var(--display); font-weight: 900; font-size: clamp(1.02rem, .5vw + .95rem, 1.16rem); line-height: 1.3; color: var(--text-strong); }
+  .k-pts { font-size: .84rem; color: var(--muted); }
+  .k-disc { margin-top: 1rem; font-size: .82rem; color: var(--muted); }
+
   /* ───────── hero ───────── */
   .hero {
     position: relative; isolation: isolate; overflow: hidden;

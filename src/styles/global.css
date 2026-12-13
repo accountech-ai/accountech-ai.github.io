@@ -24,9 +24,9 @@
   --lilac: #C082E2;
   --orchid: #DDB0F2;        /* solid stand-in for the gradient at small sizes */
   --sky: #61A5FA;
-  --text: #D2C6E6;
+  --text: #DCD2EE;
   --text-strong: #F3ECFB;
-  --muted: #9F90BC;
+  --muted: #B3A6CC;
   --line: rgba(192, 130, 226, .24);
   --line-soft: rgba(255, 255, 255, .09);
   --surface: rgba(27, 13, 49, .72);
@@ -70,7 +70,7 @@ body {
   min-height: 100svh;
   color: var(--text);
   font-family: var(--sans);
-  font-weight: 330;
+  font-weight: 420;
   font-size: var(--fs-body);
   line-height: 1.75;
   -webkit-font-smoothing: antialiased;
@@ -159,13 +159,13 @@ h3, .h3 { font-size: var(--fs-h3); line-height: 1.3; font-weight: 700; color: va
   content: ''; width: 1.6em; height: 2px; border-radius: 2px; background: var(--grad-line);
 }
 .eyebrow.he { font-family: var(--sans); font-weight: 600; letter-spacing: .04em; font-size: .86rem; }
-.lead { font-size: clamp(1.08rem, .6vw + 1rem, 1.28rem); line-height: 1.7; color: var(--text); max-width: 46ch; }
+.lead { font-size: clamp(1.08rem, .6vw + 1rem, 1.28rem); line-height: 1.7; font-weight: 450; color: var(--text); max-width: 46ch; }
 .muted { color: var(--muted); }
 .small { font-size: var(--fs-small); }
 .tiny { font-size: var(--fs-tiny); }
 .latin { font-family: var(--latin); }
 .num { font-variant-numeric: tabular-nums; }
-strong, b { font-weight: 600; color: var(--text-strong); }
+strong, b { font-weight: 650; color: var(--text-strong); }
 
 .prose p + p { margin-top: 1em; }
 .prose p { max-width: 62ch; }
@@ -175,7 +175,7 @@ strong, b { font-weight: 600; color: var(--text-strong); }
   --b-bg: rgba(255, 255, 255, .06);
   display: inline-flex; align-items: center; justify-content: center; gap: .5em;
   min-height: 48px; padding: .7em 1.3em; border-radius: 999px;
-  font-weight: 600; font-size: 1rem; line-height: 1.2;
+  font-weight: 650; font-size: 1rem; line-height: 1.2;
   background: var(--b-bg); color: var(--text-strong);
   border: 1px solid var(--line);
   transition: background .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease);
@@ -195,7 +195,7 @@ strong, b { font-weight: 600; color: var(--text-strong); }
 .chip {
   display: inline-flex; align-items: center; gap: .45em;
   padding: .32em .85em; border-radius: 999px;
-  font-size: .85rem; font-weight: 500; line-height: 1.4;
+  font-size: .85rem; font-weight: 550; line-height: 1.4;
   color: var(--text-strong);
   background: rgba(255, 255, 255, .055);
   border: 1px solid var(--line-soft);
