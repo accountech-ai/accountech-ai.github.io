@@ -1,17 +1,24 @@
 ---
-/** The house band: Reichman | InBalance + LEAD WITH NUMBERS | Arison School / Arison Lead. On every page (the sponsorship requires it). */
+/** The house band: Reichman | InBalance + LEAD WITH NUMBERS | AI Finance | Arison School / Arison Lead. On every page (the sponsorship requires it).
+ *  Built by scripts/band-site.py from the three-mark band; phones get the same marks in two rows. */
 import { url } from '../lib/site';
 interface Props { class?: string }
 const { class: cls } = Astro.props;
 ---
 <div class:list={['partner-band', cls]} data-partner-band>
-  <img
-    src={url('logos/partners-band-white.svg')}
-    alt="אוניברסיטת רייכמן · InBalance, Lead with numbers · Arison School of Business | Arison Lead"
-    width="3000" height="376" loading="lazy" decoding="async"
-  />
+  <picture>
+    <source media="(max-width: 600px)" srcset={url('logos/partners-band-site-2row.svg')} width="1600" height="517" />
+    <img
+      src={url('logos/partners-band-site.svg')}
+      alt="אוניברסיטת רייכמן · InBalance, Lead with numbers · AI Finance · Arison School of Business | Arison Lead"
+      width="3000" height="286" loading="lazy" decoding="async"
+    />
+  </picture>
 </div>
 <style>
   .partner-band { display: flex; justify-content: center; }
-  .partner-band img { width: min(100%, 620px); height: auto; opacity: .92; }
+  /* 815px keeps each mark the size it had in the three-mark band at 620px */
+  .partner-band picture { display: block; width: min(100%, 815px); }
+  .partner-band img { width: 100%; height: auto; opacity: .92; }
+  @media (max-width: 600px) { .partner-band picture { width: min(100%, 320px); } }
 </style>
