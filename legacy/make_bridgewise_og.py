@@ -58,8 +58,8 @@ body{{font-family:Heebo,sans-serif;color:#fff;
 .lock .disc{{width:96px;height:96px;filter:drop-shadow(0 0 18px rgba(192,130,226,.45))}}
 .lock .x{{font-size:34px;font-weight:400;color:#9F90BC}}
 .lock .ey{{height:46px}}
-.eyebrow{{margin-top:30px;font-size:26px;font-weight:700;color:#C082E2;letter-spacing:.01em}}
-h1{{font-size:84px;font-weight:900;line-height:1.02;letter-spacing:-.03em;margin-top:6px}}
+.eyebrow{{margin-top:22px;font-size:26px;font-weight:700;color:#C082E2;letter-spacing:.01em}}
+h1{{font-size:68px;font-weight:900;line-height:1.04;letter-spacing:-.025em;margin-top:6px}}
 h1 .g{{background:linear-gradient(95deg,#C082E2,#61A5FA);-webkit-background-clip:text;color:transparent}}
 .meta{{margin-top:18px;border-inline-start:3px solid #C082E2;padding-inline-start:20px}}
 .meta b{{display:block;font-size:31px;font-weight:700}}
@@ -78,7 +78,7 @@ bdi{{direction:ltr}}
 <div class="pad">
   <div class="lock"><img class="disc" src="{disc}"><span class="x">×</span><img class="ey" src="{ey}"></div>
   <p class="eyebrow">{c['eyebrow']}</p>
-  <h1>נתראה <span class="g">ב-<bdi>{c['place']}</bdi>?</span></h1>
+  <h1>מפגש משותף עם<br><span class="g"><bdi>{c['place']}</bdi></span></h1>
   <div class="meta"><b>{c['speaker']}</b><span>{c['when']}</span></div>
   <p class="gift">{c['gift']}</p>
   <div class="foot"><div class="rule"></div><img class="band" src="{band}"></div>
