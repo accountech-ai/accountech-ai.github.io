@@ -32,7 +32,7 @@ def main() -> int:
     disc = b64(HERE / "assets/club-disc-320.png", "image/png")
     ey = b64(HERE / "assets/bridgewise-white.svg", "image/svg+xml")
     dor = b64(HERE.parent / "src/assets/people/dor-eligula.jpg", "image/jpeg")
-    band = b64(ROOT / "AccountechAI_Logo/פס שותפים/partners-band-white.png", "image/png")
+    band = b64(HERE.parent / "public/logos/partners-band-site.svg", "image/svg+xml")  # the site band, with AI Finance
     c = CARD
 
     html = f"""<!doctype html><html lang="he"><head><meta charset="utf-8"><style>

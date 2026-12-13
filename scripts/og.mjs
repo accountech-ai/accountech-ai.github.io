@@ -105,7 +105,7 @@ h1 { font-family: 'Rubik', 'Heebo', sans-serif; font-weight: 900; color: #F3ECFB
 
 const page = (body) => `<!doctype html><html lang="he" dir="rtl"><head><meta charset="utf-8"><style>${FONT_CSS}${CSS}</style></head>
 <body><div class="ground"></div>${body}
-<div class="band"><img src="${file('public/logos/partners-band-white.svg')}" alt=""></div></body></html>`;
+<div class="band"><img src="${file('public/logos/partners-band-site.svg')}" alt=""></div></body></html>`;
 
 /* ───────── the cards ───────── */
 
