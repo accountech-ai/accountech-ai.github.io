@@ -116,7 +116,7 @@ const siteCard = () => {
     <div class="art"><img class="logo" src="${file('public/logos/club-disc-640.png')}" alt=""></div>
     <div class="text">
       <h1 style="font-size: 64px">${bidi(l1)}<br><span class="grad">${bidi(l2)}</span></h1>
-      <p class="sub">${bidi('המועדון הרשמי תחת Arison Lead, בבית הספר למנהל עסקים באוניברסיטת רייכמן.')}</p>
+      <p class="sub">${bidi('מועדון רשמי תחת Arison Lead, בבית הספר למנהל עסקים באוניברסיטת רייכמן.')}</p>
     </div>`);
 };
 

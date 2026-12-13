@@ -27,6 +27,7 @@ const BLOCK = [
   [/התכנית לחשבונאות/, 'Not "התכנית לחשבונאות".'],
   [/אריסון ליד/, 'Arison Lead is written in Latin letters.'],
   [/נותנת החסות הרשמית|השותפה הרשמית/, 'InBalance is "נותנת חסות", without "הרשמית".'],
+  [/המועדון הרשמי|מועדון הסטודנטים הרשמי/, 'Accountech AI is "מועדון רשמי" under Arison Lead, without "ה": it is not the only official club.'],
   [/מנוי\s*(?:ל-?)?Claude|Claude\s+(?:Pro|Max)\b|מנוי חינם/i, 'No Claude-subscription promise.'],
   [/#AIinFinance|🤖/u, 'No #AIinFinance or 🤖 on the site.'],
 ];
