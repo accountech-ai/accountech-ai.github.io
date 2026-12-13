@@ -35,7 +35,7 @@ const photoB = img('photos/m01/crowd.jpg');
     <div class="wrap">
       <p class="big">
         {about.statement.map((line, i) => (
-          <span class:list={['line', { grad: i > 0 }]} set:html={bidi(line).replace(/[֐-׿]+-[֐-׿]+/g, '<span class="nw">$&</span>')} />
+          <span class:list={['line', { grad: i > 0 }]} set:html={bidi(line).replace(/[א-ת]+-[א-ת]+/g, '<span class="nw">$&</span>')} />
         ))}
       </p>
       <p class="sub" set:html={bidi(about.statementSub)} />
