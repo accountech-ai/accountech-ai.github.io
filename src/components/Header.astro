@@ -10,6 +10,7 @@ const NAV = [
   { href: 'content/', label: 'תוכן' },
   { href: 'partners/', label: 'שותפים' },
   { href: 'gallery/', label: 'גלריה' },
+  { href: 'bridgewise/', label: 'Bridgewise', hot: true },
 ];
 const path = Astro.url.pathname;
 const isActive = (href: string) => path.startsWith(url(href));
@@ -23,7 +24,7 @@ const isActive = (href: string) => path.startsWith(url(href));
     <nav class="nav" aria-label="ניווט ראשי">
       <ul>
         {NAV.map((n) => (
-          <li><a href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a></li>
+          <li><a href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined} class:list={{ hot: n.hot }}>{n.hot && <span class="hot-dot" aria-hidden="true"></span>}<bdi>{n.label}</bdi></a></li>
         ))}
       </ul>
     </nav>
@@ -44,7 +45,7 @@ const isActive = (href: string) => path.startsWith(url(href));
       <ul>
         <li><a href={url('')} aria-current={path === url('') ? 'page' : undefined}>בית</a></li>
         {NAV.map((n) => (
-          <li><a href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined}>{n.label}</a></li>
+          <li><a href={url(n.href)} aria-current={isActive(n.href) ? 'page' : undefined} class:list={{ hot: n.hot }}>{n.hot && <span class="hot-dot" aria-hidden="true"></span>}<bdi>{n.label}</bdi></a></li>
         ))}
       </ul>
     </nav>
@@ -80,6 +81,9 @@ const isActive = (href: string) => path.startsWith(url(href));
     transition: color .2s, background .2s;
   }
   .nav a:hover { color: var(--text-strong); background: rgba(255, 255, 255, .05); }
+  .hot-dot { width: 7px; height: 7px; margin-inline-end: .45rem; border-radius: 50%; background: #FFD66B; box-shadow: 0 0 0 3px rgba(255, 214, 107, .18); animation: hotpulse 2.4s ease-in-out infinite; flex: none; }
+  @keyframes hotpulse { 50% { box-shadow: 0 0 0 6px rgba(255, 214, 107, 0); } }
+  .nav a.hot { font-family: var(--latin); font-weight: 500; font-size: .9rem; }
   .nav a[aria-current='page'] { color: var(--text-strong); background: rgba(192, 130, 226, .14); box-shadow: inset 0 0 0 1px var(--line); }
   .actions { margin-inline-start: auto; display: flex; gap: .35rem; align-items: center; }
   .icon-btn {

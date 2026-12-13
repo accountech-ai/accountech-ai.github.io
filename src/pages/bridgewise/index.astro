@@ -1,0 +1,748 @@
+---
+/* The Bridgewise evening (27.12): RSVP, the company, the agenda, the speaker, a locked
+   contest teaser and how to get there. Ido asked for it as a tab of its own (13.12).
+   RSVP posts straight to the Google Form "אישור הגעה – Bridgewise · 27.12"; its Sheet has
+   a "סיכום" tab with the latest answer per phone. No ride board for this meeting. */
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Icon from '../../components/Icon.astro';
+import { url } from '../../lib/site';
+import { img } from '../../lib/media';
+import routes from '../../data/bridgewise-route.json';
+
+const dor = img('people/dor-eligula.jpg');
+const EVENT = {
+  start: '2026-12-27T19:00:00+02:00',
+  day: 'יום ראשון',
+  date: '27.12',
+  time: '19:00',
+  place: 'מגדל ONE',
+  address: 'דרך אבא הלל 21, רמת גן',
+};
+// Google Form behind the RSVP (edit 1XLrIRi8NEpgrm3UDC1xTB2fmvcR6ntweIYLkyvFSdOM,
+// Sheet 1ykmixHZLr6khx174xzJTuurqWlqWJh0uJ5T0EkvR5vI). Radio values must match the form's options.
+const FORM = {
+  id: '1FAIpQLSd-jzJUa8AEC15kDrh5BRZUiJ5Vxyrlme1tBlw6ulDGz103_A',
+  first: 'entry.1969058051',
+  last: 'entry.1736429621',
+  phone: 'entry.549804240',
+  going: 'entry.66582956',
+};
+/* parking near Migdal ONE - OpenStreetMap (amenity=parking), 13.12.2026; most have no name there */
+const PARKING = [
+  { name: 'חניון פתוח צמוד למגדל', sub: 'בתשלום, לפי OSM', at: [32.08633, 34.80379] },
+  { name: 'חניון קומות', sub: 'דרומית למגדל', at: [32.08408, 34.8038] },
+  { name: 'חניון קומות', sub: 'דרום-מערבית למגדל', at: [32.08415, 34.80218] },
+  { name: 'חניון לולאה', sub: 'אחוזת החוף · ליד תחנת סבידור', at: [32.08159, 34.79947] },
+];
+const P = routes.points;
+const meters = (a: number[], b: number[]) => {
+  const R = 6371e3, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r;
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+const ll = (p: number[]) => p.join(',');
+const links = {
+  waze: `https://waze.com/ul?ll=${ll(P.bw)}&navigate=yes`,
+  gmCar: `https://www.google.com/maps/dir/?api=1&origin=${ll(P.reichman)}&destination=${ll(P.bw)}&travelmode=driving`,
+  gmTransit: `https://www.google.com/maps/dir/?api=1&origin=${ll(P.reichman)}&destination=${ll(P.bw)}&travelmode=transit`,
+  moovit: `https://moovitapp.com/?from=${encodeURIComponent('אוניברסיטת רייכמן')}&fll=${P.reichman.join('_')}&to=${encodeURIComponent('דרך אבא הלל 21, רמת גן')}&tll=${P.bw.join('_')}&lang=he`,
+};
+const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: routes.walk_hrz.line, walkT: routes.walk_tlv.line };
+---
+<Base
+  title="מפגש ב-Bridgewise · 27.12"
+  description="דור אליגולא, מייסד שותף ב-Bridgewise · יום ראשון 27.12 · 19:00 · אבא הלל 21, רמת גן. אישור הגעה, מה בתוכנית, איך מגיעים וחניה. ובסוף הערב: חשיפת תחרות יזמות חדשה."
+  image={url('og/bridgewise.jpg')}
+  page="bw-page"
+>
+  <link slot="head" rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
+
+  <!-- ═════════ HERO ═════════ -->
+  <section class="hero wrap" aria-labelledby="bw-title">
+    <div class="hero-text">
+      <div class="lockup">
+        <img class="disc" src={url('logos/club-disc-320.png')} alt="Accountech AI" width="64" height="64" />
+        <span class="x" aria-hidden="true">×</span>
+        <img class="bwl" src={url('logos/bridgewise-white.svg')} alt="Bridgewise" width="427" height="84" />
+      </div>
+      <span class="eyebrow">External session · 27.12</span>
+      <h1 id="bw-title">נתראה <span class="grad">ב-<bdi>Bridgewise</bdi></span></h1>
+      <p class="lead">ערב בלעדי עם מייסדי <bdi>Bridgewise</bdi>, חברת הפינטק שהטכנולוגיה שלה כבר נמצאת באפליקציות המסחר של הבנקים המובילים בישראל. מאחורי הקלעים, הרצאת מייסדים, וחשיפה ראשונה של תחרות יזמות משותפת.</p>
+      <div class="btn-row">
+        <a class="btn primary" href="#rsvp">אישור הגעה <Icon name="arrow" /></a>
+        <a class="btn" href="#getting-there">איך מגיעים</a>
+      </div>
+    </div>
+
+    <aside class="ticket" aria-label="פרטי המפגש">
+      <div class="t-top">
+        <span class="chip live"><span class="dot"></span> מפגש חוץ</span>
+        <div class="count" id="count" role="timer" aria-live="off">
+          <div><b id="cd">–</b><span>ימים</span></div>
+          <div><b id="ch">–</b><span>שעות</span></div>
+          <div><b id="cm">–</b><span>דקות</span></div>
+          <div><b id="cs">–</b><span>שניות</span></div>
+        </div>
+      </div>
+      <div class="perf" aria-hidden="true"></div>
+      <dl class="t-rows">
+        <div><dt>מתי</dt><dd>{EVENT.day}, <bdi>{EVENT.date}</bdi> · <bdi>{EVENT.time}</bdi></dd></div>
+        <div><dt>איפה</dt><dd>מגדל <bdi>ONE</bdi>, {EVENT.address}</dd></div>
+        <div class="who"><dt>מרצה</dt><dd><Image src={dor} alt="" widths={[64, 96]} sizes="32px" class="mini" /> דור אליגולא · מייסד שותף</dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <!-- ═════════ RSVP ═════════ -->
+  <section class="section wrap rsvp-sec" id="rsvp" aria-labelledby="rsvp-title">
+    <div class="rsvp-intro reveal">
+      <span class="eyebrow">RSVP</span>
+      <h2 id="rsvp-title">מגיעים?</h2>
+      <p class="lead">המפגש במשרדי <bdi>Bridgewise</bdi> ברמת גן. אשרו הגעה כדי שנדע כמה אתם, חצי דקה ואתם ברשימה.</p>
+      <p class="muted small">משהו השתנה? חוזרים לכאן ומשנים תשובה, כמה פעמים שצריך.</p>
+    </div>
+
+    <div class="rsvp card reveal">
+      <form id="f" novalidate>
+        <div class="row2">
+          <div class="field"><label for="first">שם פרטי</label><input id="first" type="text" autocomplete="given-name" required /></div>
+          <div class="field"><label for="last">שם משפחה</label><input id="last" type="text" autocomplete="family-name" required /></div>
+        </div>
+        <div class="field">
+          <label for="phone">טלפון נייד</label>
+          <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="050-0000000" maxlength="16" required />
+          <p class="hint">רק בשביל רשימת המגיעים.</p>
+        </div>
+        <fieldset class="choices">
+          <legend>מגיעים?</legend>
+          <label class="choice"><input type="radio" name="going" value="מגיע/ה" /><span>כן<small>שמרו לי מקום</small></span></label>
+          <label class="choice"><input type="radio" name="going" value="לא מגיע/ה" /><span>לא<small>הפעם לא אגיע</small></span></label>
+        </fieldset>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn primary wide" id="go" type="submit">שליחה</button>
+      </form>
+
+      <div class="done" id="done" hidden>
+        <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+        <h3 id="doneTitle"></h3>
+        <p id="doneSub" class="muted"></p>
+        <p class="gline" id="doneGift" hidden>🔒 בסוף הערב: חשיפת התחרות</p>
+        <button type="button" class="linkbtn" id="change">שינוי תשובה</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ THE COMPANY ═════════ -->
+  <section class="section wrap" id="company" aria-labelledby="co-title">
+    <SectionHead eyebrow="The company" title="ה-AI שכבר נמצא" accent="באפליקציות המסחר של הבנקים" id="co-title" />
+    <div class="co reveal">
+      <div class="prose">
+        <p>חברת הפינטק הישראלית שהטכנולוגיה שלה כבר נמצאת <strong>באפליקציות המסחר של הבנקים המובילים בישראל</strong>, ומשרתת למעלה מ-25 מיליון משקיעים וגופים פיננסיים ברחבי העולם, מבורסת שווייץ ועד יפן.</p>
+        <p><bdi>Bridgewise</bdi> פיתחה <strong>מנועי <bdi>AI</bdi> מפוקחים, בלי ״הזיות״</strong>, שמנתחים עשרות אלפי ניירות ערך ומתרגמים דוחות כספיים מורכבים לתובנות השקעה ברורות בשפה טבעית.</p>
+      </div>
+      <ul class="stats" id="stats">
+        <li><b class="latin" data-to="25" data-fmt="M+">25M+</b><span>משקיעים וגופים פיננסיים</span></li>
+        <li><b class="latin" data-to="140" data-fmt="+">140+</b><span>מוסדות פיננסיים</span></li>
+        <li><b class="latin" data-to="60" data-fmt="K+">60,000+</b><span>נכסים בכיסוי</span></li>
+      </ul>
+    </div>
+    <ul class="tags reveal">
+      <li class="chip"><span class="dot"></span> בנקים מובילים בישראל</li>
+      <li class="chip"><span class="dot"></span> מבורסת שווייץ ועד יפן</li>
+      <li class="chip accent">בלי הזיות</li>
+      <li class="chip">דוחות כספיים ← תובנות בשפה טבעית</li>
+    </ul>
+  </section>
+
+  <!-- ═════════ THE EVENING ═════════ -->
+  <section class="section wrap" id="agenda" aria-labelledby="ag-title">
+    <SectionHead eyebrow="The evening" title="מה בתוכנית" id="ag-title" />
+    <ol class="agenda">
+      <li class="reveal">
+        <span class="n latin">01</span>
+        <h3>מאחורי הקלעים של <bdi>Bridgewise</bdi></h3>
+        <p>היכרות עם החברה, הטכנולוגיה שלה, ואיך בונים מוצר <bdi>AI</bdi> שעומד ברגולציה המחמירה של שוק ההון העולמי.</p>
+      </li>
+      <li class="reveal">
+        <span class="n latin">02</span>
+        <h3>הרצאת מייסדים</h3>
+        <p>שיחה על יזמות בעולמות ה-<bdi>AI</bdi>, אתגרים עסקיים והמגמות שמעצבות מחדש את עולם ההשקעות.</p>
+      </li>
+      <li class="reveal hot">
+        <span class="n latin">03</span>
+        <h3>השקת תחרות היזמות המשותפת</h3>
+        <p>חשיפה ראשונה לתחרות חדשה על גבי הפלטפורמה של <bdi>Bridgewise</bdi>.</p>
+        <a class="more" href="#contest">מה אפשר לדעת כבר עכשיו <Icon name="arrow" size={16} /></a>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ═════════ THE SPEAKER ═════════ -->
+  <section class="section wrap" id="speaker" aria-labelledby="sp-title">
+    <div class="speaker reveal">
+      <span class="ring"><Image src={dor} alt="דור אליגולא" widths={[240, 360, 480]} sizes="(min-width: 900px) 240px, 180px" loading="lazy" /></span>
+      <div class="sp-text">
+        <span class="eyebrow">Speaker</span>
+        <h2 id="sp-title">דור אליגולא</h2>
+        <p class="role">מייסד שותף ב-<bdi>Bridgewise</bdi><span class="sep"> · </span><bdi class="latin nw cbo">Chief Business Officer</bdi></p>
+        <p class="sp-about">אחד ממייסדי <bdi>Bridgewise</bdi>, ומי שמוביל את הצד העסקי של החברה. בערב הזה הוא מספר את הסיפור מבפנים.</p>
+        <a class="btn" href="https://bridgewise.com/" target="_blank" rel="noopener"><Icon name="external" /> האתר של <bdi>Bridgewise</bdi></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ CONTEST ═════════ -->
+  <section class="section wrap" id="contest" aria-labelledby="ct-title">
+    <SectionHead eyebrow="Revealed on the night" title="משהו חדש" accent="נחשף בערב הזה" id="ct-title"
+      lead="תחרות יזמות משותפת על גבי הפלטפורמה של Bridgewise: הזדמנות לבנות פתרונות בעולם ההשקעות וה-AI. פרטים מלאים על התחרות והפרס ייחשפו באירוע עצמו." />
+    <button type="button" class="vault reveal" id="vault" aria-describedby="vMsg">
+      <span class="v-top">
+        <span class="padlock" aria-hidden="true"><i class="sh"></i><i class="bd"></i><i class="kh"></i></span>
+        <span><b>נעול עד <bdi>27.12</bdi></b><small>הקישו על המנעול</small></span>
+      </span>
+      <span class="vrows" aria-hidden="true">
+        <span class="vrow"><span>מה בונים</span><i></i></span>
+        <span class="vrow"><span>איך משתתפים</span><i style="--w:72%"></i></span>
+        <span class="vrow"><span>הפרס</span><i style="--w:48%"></i></span>
+      </span>
+      <span class="msg" id="vMsg" aria-live="polite"></span>
+    </button>
+  </section>
+
+  <!-- ═════════ GETTING THERE ═════════ -->
+  <section class="section wrap" id="getting-there" aria-labelledby="gt-title">
+    <SectionHead eyebrow="Getting there" title="מרייכמן" accent="לרמת גן" id="gt-title"
+      lead={`המפגש במגדל ONE, דרך אבא הלל 21 ברמת גן, כ-${routes.walk_tlv.min} דקות הליכה מתחנת רכבת סבידור מרכז.`} />
+    <div class="gt reveal">
+      <div class="map-col">
+        <div class="tabs" role="tablist" aria-label="דרך הגעה">
+          <button role="tab" id="t-car" aria-selected="true" aria-controls="p-car">🚗 ברכב</button>
+          <button role="tab" id="t-train" aria-selected="false" aria-controls="p-train">🚆 ברכבת</button>
+          <button role="tab" id="t-park" aria-selected="false" aria-controls="p-park">🅿️ חניה</button>
+        </div>
+        <div id="map" role="region" aria-label="מפה"><p class="map-wait muted small">טוען מפה…</p></div>
+      </div>
+
+      <div class="how-col">
+        <div class="how" id="p-car" role="tabpanel" aria-labelledby="t-car">
+          <h3>נסיעה של כ-<bdi>{routes.car.km}</bdi> ק״מ</h3>
+          <ol class="steps">
+            <li>יוצאים מרייכמן דרומה, לכיוון <b>נתיבי איילון</b>.</li>
+            <li>ממשיכים לפי <bdi class="latin">Waze</bdi> אל <b>דרך אבא הלל</b> ברמת גן.</li>
+            <li>מגדל <bdi>ONE</bdi>, <b>דרך אבא הלל 21</b>. מתחילים ב-<bdi>19:00</bdi>.</li>
+          </ol>
+          <p class="muted small">בלי פקקים זה כ-{routes.car.min} דקות. ביום ראשון בערב איילון עמוס, אז שווה לבדוק ב-<bdi>Waze</bdi> לפני שיוצאים.</p>
+          <div class="btn-row">
+            <a class="btn" href={links.waze} target="_blank" rel="noopener"><bdi>Waze</bdi> <Icon name="external" /></a>
+            <a class="btn" href={links.gmCar} target="_blank" rel="noopener"><bdi>Google Maps</bdi> <Icon name="external" /></a>
+          </div>
+        </div>
+
+        <div class="how" id="p-train" role="tabpanel" aria-labelledby="t-train" hidden>
+          <h3>רכבת עד סבידור, ומשם ברגל</h3>
+          <ol class="steps">
+            <li>מגיעים ל<b>תחנת רכבת הרצליה</b>. מרייכמן זה <bdi>{routes.walk_hrz.km}</bdi> ק״מ, כ-{routes.walk_hrz.min} דקות ברגל, אז עדיף אוטובוס. <bdi>Moovit</bdi> ימצא את הקו.</li>
+            <li>רכבת לכיוון תל אביב, יורדים ב<b>תל אביב סבידור מרכז</b>.</li>
+            <li>מהתחנה למגדל <bdi>ONE</bdi>: <bdi>{routes.walk_tlv.km}</bdi> ק״מ, כ-{routes.walk_tlv.min} דקות הליכה.</li>
+          </ol>
+          <p class="muted small">הקו בין התחנות במפה סכמטי. זמני נסיעה ולוחות זמנים עדכניים יש באפליקציות.</p>
+          <div class="btn-row">
+            <a class="btn" href={links.moovit} target="_blank" rel="noopener"><bdi>Moovit</bdi> <Icon name="external" /></a>
+            <a class="btn" href={links.gmTransit} target="_blank" rel="noopener"><bdi>Google Maps</bdi> <Icon name="external" /></a>
+            <a class="btn" href="https://www.rail.co.il/" target="_blank" rel="noopener">רכבת ישראל <Icon name="external" /></a>
+          </div>
+        </div>
+
+        <div class="how" id="p-park" role="tabpanel" aria-labelledby="t-park" hidden>
+          <h3>חניונים ליד מגדל <bdi>ONE</bdi></h3>
+          <div class="pk" id="pk">
+            {PARKING.map((p, i) => (
+              <button type="button" data-i={i}>
+                <span class="pin p"><span>P</span></span>
+                <span><b>{p.name}</b><small>{p.sub}</small></span>
+                <span class="d"><bdi class="latin">~{Math.round(meters(p.at, P.bw) / 10) * 10}</bdi> מ׳</span>
+              </button>
+            ))}
+          </div>
+          <p class="muted small">מיקומים מ-<bdi>OpenStreetMap</bdi>. לא מצאנו מחירים מאומתים, אז תבדקו בשלט בכניסה לחניון או באפליקציה. המרחק הוא בקו אווירי.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="wrap disclaimer">התוכן לצורכי לימוד בלבד ואינו מהווה ייעוץ השקעות.</p>
+
+  <script is:inline type="application/json" id="bw-data" set:html={JSON.stringify({ event: EVENT, form: FORM, map: mapData })}></script>
+</Base>
+
+<script>
+  type Pt = [number, number];
+  const data = JSON.parse(document.getElementById('bw-data')!.textContent!);
+  const EVENT = data.event, FORM = data.form, MAP = data.map;
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const KEY = 'acc-rsvp:'; // shared with the old /rsvp page, so the name and phone carry over
+  const store = {
+    get(k: string) { try { return JSON.parse(localStorage.getItem(KEY + k) || 'null'); } catch { return null; } },
+    set(k: string, v: unknown) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} },
+  };
+  const DONE = 'done:bw-2712';
+
+  /* ───────── countdown ───────── */
+  const T0 = new Date(EVENT.start).getTime();
+  function tick() {
+    let s = Math.max(0, Math.floor((T0 - Date.now()) / 1000));
+    if (s === 0) {
+      const now = Date.now() - T0 < 4 * 3600e3;
+      $('count').classList.add('over');
+      $('count').innerHTML = `<p><b>${now ? 'עכשיו!' : 'היה מדהים 💜'}</b><span>${now ? 'נתראה ברמת גן' : 'תודה שהגעתם'}</span></p>`;
+      return;
+    }
+    $('cd').textContent = String(Math.floor(s / 86400)); s %= 86400;
+    $('ch').textContent = pad(Math.floor(s / 3600)); s %= 3600;
+    $('cm').textContent = pad(Math.floor(s / 60));
+    $('cs').textContent = pad(s % 60);
+    setTimeout(tick, 1000 - (Date.now() % 1000));
+  }
+  tick();
+
+  /* ───────── RSVP → Google Form ───────── */
+  /* 050-1234567, 0501234567, +972 50 123 4567 → 050-1234567 */
+  function normPhone(raw: string) {
+    let p = String(raw || '').replace(/\D/g, '');
+    if (p.startsWith('972')) p = '0' + p.slice(3);
+    return /^05\d{8}$/.test(p) ? `${p.slice(0, 3)}-${p.slice(3)}` : null;
+  }
+  type Ans = { first: string; last: string; phone: string; going: string };
+  const fields = (v: Ans) => [[FORM.first, v.first], [FORM.last, v.last], [FORM.phone, v.phone], [FORM.going, v.going]];
+  const prefillUrl = (v: Ans) => {
+    const p = new URLSearchParams({ usp: 'pp_url' });
+    for (const [k, val] of fields(v)) p.set(k, val);
+    return `https://docs.google.com/forms/d/e/${FORM.id}/viewform?${p}`;
+  };
+  function showDone(v: Ans, again: boolean) {
+    $('f').hidden = true; $('done').hidden = false;
+    const yes = v.going.startsWith('מגיע');
+    $('doneTitle').innerHTML = yes
+      ? `מעולה, ${esc(v.first)}. <span class="grad">נתראה ב-<bdi>Bridgewise</bdi>.</span>`
+      : `תודה שעדכנת, ${esc(v.first)}. <span class="grad">נתראה בפעם הבאה.</span>`;
+    $('doneSub').textContent = (again ? (yes ? 'כבר אישרת הגעה. ' : 'כבר עדכנת שלא תגיע/י. ') : '') + (yes ? 'ניפגש שם 💜' : 'משהו השתנה? אפשר לחזור לכאן ולשנות 💜');
+    $('doneGift').hidden = !yes;
+    $('change').textContent = yes ? 'לא אוכל להגיע? שינוי תשובה' : 'בכל זאת מגיע/ה? שינוי תשובה';
+  }
+  const me = store.get('me');
+  if (me) { $<HTMLInputElement>('first').value = me.first || ''; $<HTMLInputElement>('last').value = me.last || ''; $<HTMLInputElement>('phone').value = me.phone || ''; }
+  const prev = store.get(DONE);
+  if (prev) showDone(prev, true);
+  /* changing an answer just sends again: the Sheet keeps every row, and its "סיכום" tab takes the latest per phone */
+  $('change').addEventListener('click', () => {
+    $('done').hidden = true; $('f').hidden = false;
+    const go = $<HTMLButtonElement>('go'); go.disabled = false; go.textContent = 'עדכון תשובה';
+    const cur = store.get(DONE);
+    const wasYes = !!(cur && cur.going && cur.going.startsWith('מגיע'));
+    document.querySelector<HTMLInputElement>(`input[name=going][value="${wasYes ? 'לא מגיע/ה' : 'מגיע/ה'}"]`)!.checked = true;
+  });
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+    const going = document.querySelector<HTMLInputElement>('input[name=going]:checked');
+    const v = { first: clean($<HTMLInputElement>('first').value), last: clean($<HTMLInputElement>('last').value), phone: normPhone($<HTMLInputElement>('phone').value), going: going?.value };
+    const err = $('err'); err.textContent = '';
+    if (!v.first) { err.textContent = 'חסר שם פרטי.'; $('first').focus(); return; }
+    if (!v.last) { err.textContent = 'חסר שם משפחה.'; $('last').focus(); return; }
+    if (!v.phone) { err.textContent = 'מספר נייד בפורמט 05X-XXXXXXX, בבקשה.'; $('phone').focus(); return; }
+    if (!v.going) { err.textContent = 'מגיעים? כן או לא.'; return; }
+    const ans = v as Ans;
+    const go = $<HTMLButtonElement>('go'); go.disabled = true; go.textContent = 'שולחים…';
+    const body = new URLSearchParams();
+    for (const [k, val] of fields(ans)) body.set(k, val);
+    try {
+      // no-cors: Google answers with an opaque response, so a resolved fetch is the success signal
+      await fetch(`https://docs.google.com/forms/d/e/${FORM.id}/formResponse`, { method: 'POST', mode: 'no-cors', body });
+      store.set('me', { first: ans.first, last: ans.last, phone: ans.phone });
+      store.set(DONE, ans);
+      $<HTMLInputElement>('phone').value = ans.phone;
+      showDone(ans, false);
+    } catch {
+      go.disabled = false; go.textContent = 'שליחה';
+      err.innerHTML = `השליחה לא עברה. <a href='${prefillUrl(ans)}' target='_blank' rel='noopener'>שלחו מכאן ←</a>`;
+    }
+  });
+
+  /* ───────── counters ───────── */
+  function count(el: HTMLElement) {
+    const to = +el.dataset.to!, f = el.dataset.fmt, t0 = performance.now(), dur = 1300;
+    const fmt = (v: number) => (f === 'M+' ? v + 'M+' : f === 'K+' ? v + ',000+' : v + '+');
+    if (reduce) { el.textContent = fmt(to); return; }
+    const step = (now: number) => { const p = Math.min(1, (now - t0) / dur), k = 1 - Math.pow(1 - p, 3); el.textContent = fmt(Math.round(to * k)); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  new IntersectionObserver((es, io) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.querySelectorAll<HTMLElement>('b[data-to]').forEach(count);
+    io.unobserve(e.target);
+  }), { threshold: 0.3 }).observe($('stats'));
+
+  /* ───────── contest: locked until the night - no details, that's the point ───────── */
+  const VAULT = ['סבלנות 😉 הכול נחשף ב-27.12', 'עדיין נעול. רק מי שמגיע יודע ראשון', 'ניסיון יפה. נתראה ב-27.12 🔒'];
+  let tries = 0, vt = 0;
+  $('vault').addEventListener('click', () => {
+    const v = $('vault');
+    $('vMsg').textContent = VAULT[tries++ % VAULT.length];
+    if (reduce) return;
+    v.classList.remove('shake'); void v.offsetWidth; v.classList.add('shake');
+    clearTimeout(vt); vt = window.setTimeout(() => v.classList.remove('shake'), 650); // the shackle snaps shut again
+    const lock = v.querySelector('.padlock')!.getBoundingClientRect(), vr = v.getBoundingClientRect();
+    const cols = ['#FFD66B', '#E3A7F2', '#A9C8FF', '#FFFFFF', '#8BE3B5'];
+    for (let i = 0; i < 18; i++) {
+      const sp = document.createElement('i');
+      sp.className = 'spark';
+      const a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 70;
+      sp.style.cssText = `left:${lock.left - vr.left + 22}px;top:${lock.top - vr.top + 24}px;background:${cols[i % cols.length]};--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r - 20}px;animation-delay:${Math.random() * 0.1}s`;
+      v.appendChild(sp);
+      setTimeout(() => sp.remove(), 1100);
+    }
+  });
+
+  /* ───────── map: MapLibre on OpenFreeMap (no key, no Referer check), loaded when it comes near ───────── */
+  const PTS: Record<string, Pt> = MAP.points;
+  const PARKING: { name: string; sub: string; at: Pt; m?: any }[] = MAP.parking;
+  let map: any, mapOk = false, curTab = 'car';
+  const lnglat = (p: Pt) => [p[1], p[0]];
+  const LINES: Record<string, { id: string; line: Pt[]; color: string; w: number; dash?: number[] }[]> = {
+    car: [{ id: 'car', line: MAP.car, color: '#E3A7F2', w: 4 }],
+    train: [
+      { id: 'walkH', line: MAP.walkH, color: '#8BE3B5', w: 3, dash: [0.6, 1.8] },
+      { id: 'rail', line: [PTS.herzliya, PTS.savidor], color: '#A9C8FF', w: 4, dash: [2.2, 1.4] },
+      { id: 'walkT', line: MAP.walkT, color: '#8BE3B5', w: 3, dash: [0.6, 1.8] },
+    ],
+    park: [],
+  };
+  const marks: Record<string, any[]> = { base: [], car: [], train: [], park: [] };
+  function pin(cls: string, txt: string, at: Pt, html: string, group: string) {
+    const ml = (window as any).maplibregl;
+    const el = document.createElement('div'); // MapLibre owns this element's transform, so the rotated pin goes inside
+    el.innerHTML = `<div class="pin ${cls}"><span>${txt}</span></div>`;
+    const round = cls === 'p' || cls === 't';
+    const m = new ml.Marker({ element: el, anchor: round ? 'center' : 'bottom', offset: round ? [0, 0] : [0, -4] })
+      .setLngLat(lnglat(at)).setPopup(new ml.Popup({ offset: round ? 16 : 30, closeButton: false }).setHTML(html));
+    marks[group].push(m);
+    return m;
+  }
+  function mapFail() {
+    $('map').innerHTML = `<p class="map-wait">המפה לא נטענה במכשיר הזה. <a href="https://www.google.com/maps/search/?api=1&query=${PTS.bw.join(',')}" target="_blank" rel="noopener">פתחו את המיקום ב-Google Maps</a></p>`;
+  }
+  function boundsFor(k: string) {
+    const ml = (window as any).maplibregl;
+    const pts = k === 'park' ? [PTS.bw, ...PARKING.map((p) => p.at)] : [PTS.reichman, PTS.bw];
+    const b = new ml.LngLatBounds(lnglat(pts[0]), lnglat(pts[0]));
+    pts.forEach((p) => b.extend(lnglat(p)));
+    return b;
+  }
+  function initMap() {
+    const ml = (window as any).maplibregl;
+    if (!ml) return mapFail();
+    try {
+      if (ml.getRTLTextPluginStatus() === 'unavailable')
+        ml.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js', true);
+      $('map').innerHTML = '';
+      map = new ml.Map({
+        container: 'map', style: 'https://tiles.openfreemap.org/styles/dark',
+        bounds: boundsFor('car'), fitBoundsOptions: { padding: 48 },
+        attributionControl: { compact: true }, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false,
+        locale: {
+          'CooperativeGesturesHandler.WindowsHelpText': 'Ctrl + גלגלת כדי להתקרב',
+          'CooperativeGesturesHandler.MacHelpText': '⌘ + גלגלת כדי להתקרב',
+          'CooperativeGesturesHandler.MobileHelpText': 'הזיזו את המפה עם שתי אצבעות',
+        },
+      });
+    } catch { return mapFail(); }
+    map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-left');
+    map.touchZoomRotate.disableRotation();
+    pin('r', 'R', PTS.reichman, '<b>אוניברסיטת רייכמן</b><br>הרצליה', 'base');
+    pin('e', 'B', PTS.bw, `<b>Bridgewise · מגדל ONE</b><br>${esc(EVENT.address)}<br>בשעה ${esc(EVENT.time)}`, 'base');
+    pin('t', '🚆', PTS.herzliya, '<b>תחנת רכבת הרצליה</b>', 'train');
+    pin('t', '🚆', PTS.savidor, '<b>תחנת תל אביב סבידור מרכז</b>', 'train');
+    PARKING.forEach((p) => {
+      p.m = pin('p', 'P', p.at, `<b>${esc(p.name)}</b><br>${esc(p.sub)}<br><a href="https://waze.com/ul?ll=${p.at.join(',')}&navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze ↗</a>`, 'park');
+    });
+    marks.base.forEach((m) => m.addTo(map));
+    map.on('load', () => {
+      // street and place names in Hebrew where OSM has them, in the site's purple palette
+      const paint = (id: string, prop: string, v: unknown) => { try { if (map.getLayer(id)) map.setPaintProperty(id, prop, v); } catch {} };
+      for (const l of map.getStyle().layers) {
+        if (l.type === 'symbol' && map.getLayoutProperty(l.id, 'text-field') != null) {
+          map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:he'], ['get', 'name']]);
+          paint(l.id, 'text-color', l.id.startsWith('place_city') || l.id === 'place_town' ? '#F3ECFB' : '#CDBBEA');
+          paint(l.id, 'text-halo-color', '#120822');
+        }
+      }
+      paint('background', 'background-color', '#140A26');
+      paint('water', 'fill-color', '#090516');
+      paint('landuse_park', 'fill-color', 'rgba(139,227,181,.07)');
+      paint('landcover_wood', 'fill-color', 'rgba(139,227,181,.05)');
+      paint('building', 'fill-color', '#22133A');
+      paint('highway_minor', 'line-color', '#33224F');
+      paint('highway_path', 'line-color', '#2A1C42');
+      paint('highway_major_casing', 'line-color', '#120822');
+      paint('highway_major_inner', 'line-color', '#4E3778');
+      paint('highway_major_subtle', 'line-color', '#4E3778');
+      paint('highway_motorway_casing', 'line-color', '#120822');
+      paint('highway_motorway_inner', 'line-color', '#6A4B9E');
+      paint('highway_motorway_subtle', 'line-color', '#6A4B9E');
+      ['railway', 'railway_transit', 'railway_minor'].forEach((id) => paint(id, 'line-color', '#3F5E92'));
+      for (const list of Object.values(LINES)) for (const L of list) {
+        map.addSource(L.id, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: L.line.map(lnglat) } } });
+        map.addLayer({ id: L.id + '-glow', type: 'line', source: L.id, layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'none' },
+          paint: { 'line-color': L.color, 'line-width': L.w + 9, 'line-opacity': 0.2, 'line-blur': 4 } });
+        map.addLayer({ id: L.id, type: 'line', source: L.id, layout: { 'line-cap': L.dash ? 'butt' : 'round', 'line-join': 'round', visibility: 'none' },
+          paint: { 'line-color': L.color, 'line-width': L.w, ...(L.dash ? { 'line-dasharray': L.dash } : {}) } });
+      }
+      mapOk = true;
+      show(curTab, true);
+    });
+    map.on('error', (e: any) => { if (!mapOk && e?.error && /style|Failed to fetch/i.test(String(e.error.message))) mapFail(); });
+  }
+  function show(k: string, instant = false) {
+    curTab = k;
+    ['car', 'train', 'park'].forEach((x) => {
+      $('t-' + x).setAttribute('aria-selected', String(x === k));
+      $('p-' + x).hidden = x !== k;
+    });
+    if (!mapOk) return;
+    for (const [x, list] of Object.entries(LINES)) for (const L of list)
+      for (const id of [L.id + '-glow', L.id]) map.setLayoutProperty(id, 'visibility', x === k ? 'visible' : 'none');
+    for (const x of ['car', 'train', 'park']) marks[x].forEach((m) => (x === k ? m.addTo(map) : m.remove()));
+    map.fitBounds(boundsFor(k), { padding: k === 'park' ? 70 : 48, duration: instant || reduce ? 0 : 900 });
+  }
+  ['car', 'train', 'park'].forEach((k) => $('t-' + k).addEventListener('click', () => show(k)));
+  $('pk').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-i]'); if (!b || !mapOk) return;
+    const p = PARKING[+b.dataset.i!];
+    marks.park.forEach((m) => m.getPopup().isOpen() && m.togglePopup());
+    map.flyTo({ center: lnglat(p.at), zoom: 16.5, duration: reduce ? 0 : 900 });
+    map.once('moveend', () => p.m.togglePopup());
+    $('map').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  });
+  let mapLoading = false;
+  function loadMap() {
+    if (mapLoading) return; mapLoading = true;
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+    document.head.appendChild(css);
+    const js = document.createElement('script');
+    js.src = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+    js.onload = initMap; js.onerror = mapFail;
+    document.head.appendChild(js);
+  }
+  new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); loadMap(); } }, { rootMargin: '600px 0px' }).observe($('map'));
+</script>
+
+<style>
+  /* ───────── hero ───────── */
+  .hero { display: grid; gap: clamp(2rem, 5vw, 3.5rem); align-items: center; padding-top: clamp(2.5rem, 7vw, 5rem); padding-bottom: clamp(1rem, 3vw, 2rem); }
+  .hero-text { display: grid; gap: 1.1rem; justify-items: start; }
+  .lockup { display: flex; align-items: center; gap: 1rem; margin-bottom: .4rem; }
+  .lockup .disc { width: 56px; height: 56px; filter: drop-shadow(0 0 16px rgba(192, 130, 226, .45)); }
+  .lockup .x { color: var(--muted); font-size: 1.3rem; }
+  .lockup .bwl { height: 28px; width: auto; }
+  .hero h1 { max-width: 12ch; }
+  .hero .lead { max-width: 50ch; }
+  @media (min-width: 960px) { .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); } }
+
+  /* the ticket: the evening's details, with a perforation */
+  .ticket {
+    position: relative; border-radius: calc(var(--radius) + 6px); overflow: hidden;
+    background:
+      radial-gradient(90% 70% at 85% 0%, rgba(192, 130, 226, .22), transparent 65%),
+      linear-gradient(170deg, rgba(43, 18, 71, .85), rgba(20, 10, 38, .9));
+    border: 1px solid var(--line);
+    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .03) inset;
+  }
+  .t-top { display: grid; gap: 1rem; padding: 1.3rem 1.3rem 1.2rem; justify-items: start; }
+  .count { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; width: 100%; direction: rtl; }
+  .count div { text-align: center; padding: .7rem .2rem .55rem; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line-soft); }
+  .count b { display: block; font-family: var(--latin); font-weight: 600; font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.05; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+  .count span { font-size: .78rem; color: var(--muted); }
+  .count.over { display: block; }
+  .count.over :global(p) { display: grid; gap: .1rem; }
+  .count.over :global(b) { font-family: var(--display); font-weight: 900; font-size: 2rem; color: var(--text-strong); }
+  .perf { position: relative; height: 0; border-top: 2px dashed rgba(192, 130, 226, .3); margin: 0 1.2rem; }
+  .perf::before, .perf::after { content: ''; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--ink-0); border: 1px solid var(--line); }
+  .perf::before { inset-inline-start: calc(-1.2rem - 13px); }
+  .perf::after { inset-inline-end: calc(-1.2rem - 13px); }
+  .t-rows { margin: 0; padding: 1.1rem 1.3rem 1.3rem; display: grid; gap: .75rem; }
+  .t-rows div { display: grid; grid-template-columns: 4.2rem 1fr; gap: .6rem; align-items: center; }
+  .t-rows dt { font-size: .8rem; font-weight: 600; letter-spacing: .04em; color: var(--orchid); }
+  .t-rows dd { margin: 0; color: var(--text-strong); font-weight: 450; line-height: 1.45; }
+  .t-rows .who dd { display: flex; align-items: center; gap: .55rem; }
+  .t-rows :global(.mini) { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--lilac); }
+
+  /* ───────── RSVP ───────── */
+  .rsvp-sec { display: grid; gap: 2rem; align-items: start; scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .rsvp-intro { display: grid; gap: .9rem; justify-items: start; }
+  @media (min-width: 900px) { .rsvp-sec { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 4rem; } .rsvp-intro { position: sticky; top: calc(var(--header-h) + 2rem); } }
+  .rsvp { padding: clamp(1.2rem, 4vw, 2rem); border-color: var(--line); background: linear-gradient(170deg, rgba(43, 18, 71, .6), rgba(27, 13, 49, .7)); }
+  form { display: grid; gap: 1.1rem; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+  @media (max-width: 420px) { .row2 { grid-template-columns: 1fr; } }
+  .field label, legend { display: block; font-size: .88rem; font-weight: 500; color: var(--muted); margin-bottom: .4rem; }
+  .hint { font-size: .8rem; color: var(--muted); opacity: .85; margin-top: .4rem; }
+  input[type=text], input[type=tel] {
+    width: 100%; font: inherit; font-size: 1.05rem; font-weight: 400; color: var(--text-strong);
+    background: rgba(255, 255, 255, .055); border: 1px solid var(--line-soft); border-radius: var(--radius-sm);
+    padding: .8rem .9rem; outline: none; transition: border-color .2s, background .2s; color-scheme: dark;
+  }
+  input[type=tel] { direction: ltr; text-align: right; font-family: var(--latin); letter-spacing: .02em; }
+  input::placeholder { color: rgba(210, 198, 230, .4); }
+  input:focus { border-color: var(--lilac); background: rgba(255, 255, 255, .085); }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .choices legend { grid-column: 1 / -1; float: right; width: 100%; font-family: var(--display); font-weight: 900; font-size: 1.25rem; color: var(--text-strong); margin-bottom: .2rem; }
+  .choice { position: relative; }
+  .choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .choice span {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .1rem; min-height: 78px; padding: .7rem;
+    text-align: center; border-radius: 14px; border: 1px solid var(--line-soft); background: rgba(255, 255, 255, .04);
+    font-family: var(--display); font-weight: 900; font-size: 1.2rem; color: var(--text);
+    transition: border-color .2s, background .2s, color .2s, transform .16s var(--ease);
+  }
+  .choice small { font-family: var(--sans); font-size: .8rem; font-weight: 400; color: var(--muted); }
+  .choice input:checked + span { border-color: var(--lilac); color: var(--text-strong); background: linear-gradient(160deg, rgba(192, 130, 226, .24), rgba(97, 165, 250, .12)); box-shadow: inset 0 0 0 1px var(--lilac); }
+  .choice input:active + span { transform: scale(.97); }
+  .choice input:focus-visible + span { outline: 2px solid var(--orchid); outline-offset: 3px; }
+  .wide { width: 100%; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .err { font-size: .92rem; color: #FFB4C8; min-height: 1em; }
+  .err :global(a) { color: var(--text-strong); text-decoration: underline; }
+  .done { display: grid; justify-items: center; text-align: center; gap: .55rem; padding: 1rem 0 .4rem; }
+  .check { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(140deg, #E9B8F7, #9DBDFB); margin-bottom: .4rem; animation: pop .6s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+  .check svg { width: 34px; height: 34px; fill: none; stroke: #1A0B2E; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes pop { from { transform: scale(.5); opacity: 0; } }
+  .done h3 { font-family: var(--display); font-weight: 900; font-size: clamp(1.4rem, 2vw + 1rem, 1.8rem); line-height: 1.2; }
+  .gline { margin-top: .4rem; padding: .35rem .9rem; border-radius: 999px; font-size: .9rem; font-weight: 600; color: var(--text-strong); background: rgba(255, 214, 107, .1); border: 1px solid rgba(255, 214, 107, .32); }
+  .linkbtn { background: none; border: 0; padding: .4rem 0; cursor: pointer; color: var(--orchid); text-decoration: underline; text-underline-offset: 3px; font-size: .92rem; }
+
+  /* ───────── the company ───────── */
+  .co { display: grid; gap: 2rem; align-items: center; }
+  .co .prose p { font-size: clamp(1.02rem, .4vw + .96rem, 1.14rem); }
+  @media (min-width: 900px) { .co { grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 3.5rem; } }
+  .stats { display: grid; gap: 12px; }
+  .stats li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 1.1rem 1.3rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-soft); }
+  .stats b { font-size: clamp(1.9rem, 3vw + 1rem, 2.6rem); font-weight: 600; line-height: 1; direction: ltr; font-variant-numeric: tabular-nums; background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .stats span { color: var(--muted); font-size: .95rem; text-align: end; }
+  .tags { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.6rem; }
+
+  /* ───────── the evening ───────── */
+  .agenda { display: grid; gap: 14px; }
+  @media (min-width: 860px) { .agenda { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .agenda li { display: grid; gap: .7rem; align-content: start; padding: 1.5rem 1.4rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line-soft); }
+  .agenda .n { color: var(--orchid); font-weight: 600; letter-spacing: .08em; font-size: .85rem; direction: ltr; justify-self: start; }
+  .agenda h3 { font-family: var(--display); font-weight: 900; font-size: clamp(1.2rem, .8vw + 1rem, 1.42rem); line-height: 1.25; }
+  .agenda p { color: var(--text); }
+  .agenda li.hot { border-color: rgba(255, 214, 107, .4); background: radial-gradient(90% 80% at 100% 0%, rgba(255, 214, 107, .1), transparent 60%), var(--surface); }
+  .agenda .more { display: inline-flex; align-items: center; gap: .35rem; min-height: 40px; color: #FFD66B; font-weight: 500; }
+
+  /* ───────── the speaker ───────── */
+  .speaker {
+    display: grid; gap: 1.8rem; justify-items: center; text-align: center; padding: clamp(1.6rem, 5vw, 3.2rem);
+    border-radius: calc(var(--radius) + 8px); border: 1px solid var(--line);
+    background: radial-gradient(70% 90% at 50% 0%, rgba(192, 130, 226, .18), transparent 65%), linear-gradient(180deg, rgba(43, 18, 71, .55), rgba(27, 13, 49, .55));
+  }
+  .ring { width: clamp(160px, 42vw, 240px); aspect-ratio: 1; border-radius: 50%; padding: 4px; background: linear-gradient(135deg, var(--sky), var(--lilac)); box-shadow: 0 30px 60px -28px rgba(192, 130, 226, .8); flex: none; }
+  .ring :global(img) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .sp-text { display: grid; gap: .8rem; justify-items: center; }
+  .sp-text .eyebrow { justify-self: center; }
+  .sp-text h2 { font-size: clamp(2rem, 3.5vw + 1rem, 3.2rem); }
+  .role { font-size: 1.1rem; color: var(--orchid); font-weight: 500; }
+  @media (max-width: 819px) { .role .sep { display: none; } .role .cbo { display: block; } }
+  .sp-about { max-width: 52ch; }
+  @media (min-width: 820px) {
+    .speaker { grid-template-columns: auto 1fr; text-align: start; justify-items: start; gap: 3rem; align-items: center; }
+    .sp-text { justify-items: start; }
+    .sp-text .eyebrow { justify-self: start; }
+  }
+
+  /* ───────── contest: the locked card ───────── */
+  .vault {
+    all: unset; box-sizing: border-box; cursor: pointer; position: relative; display: block; width: 100%;
+    padding: clamp(1.3rem, 4vw, 2rem); border-radius: calc(var(--radius) + 6px); overflow: hidden;
+    background: radial-gradient(80% 120% at 100% 0%, rgba(255, 214, 107, .12), transparent 60%), linear-gradient(170deg, rgba(43, 18, 71, .6), rgba(20, 10, 38, .75));
+    border: 1px solid rgba(255, 214, 107, .38);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .vault:focus-visible { outline: 2px solid #FFD66B; outline-offset: 3px; }
+  .v-top { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.2rem; }
+  .v-top b { display: block; font-family: var(--display); font-weight: 900; font-size: 1.35rem; color: var(--text-strong); line-height: 1.2; }
+  .v-top small { font-size: .88rem; color: var(--muted); }
+  .vrows { display: grid; gap: .6rem; }
+  @media (min-width: 760px) { .vrows { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .vrow { display: grid; gap: .6rem; padding: .9rem 1rem; border-radius: 14px; background: rgba(7, 5, 26, .45); border: 1px solid var(--line-soft); }
+  .vrow span { font-size: .9rem; font-weight: 600; color: var(--muted); }
+  .vrow i { display: block; width: var(--w, 100%); height: 12px; border-radius: 6px; background: linear-gradient(90deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .22), rgba(255, 255, 255, .08)); background-size: 200% 100%; animation: shim 2.4s linear infinite; }
+  @keyframes shim { from { background-position: 200% 0; } to { background-position: 0 0; } }
+  .msg { display: block; margin-top: 1rem; min-height: 1.6em; text-align: center; font-weight: 600; color: #FFD66B; }
+  .padlock { position: relative; flex: none; width: 46px; height: 52px; }
+  .padlock i { position: absolute; display: block; }
+  .padlock .sh { left: 10px; right: 10px; top: 2px; height: 27px; border: 5px solid #FFD66B; border-bottom: 0; border-radius: 15px 15px 0 0; transform-origin: 85% 100%; transition: transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+  .padlock .bd { left: 2px; right: 2px; bottom: 2px; height: 27px; border-radius: 8px; background: linear-gradient(160deg, #E3A7F2, #8C5BD8); }
+  .padlock .kh { left: 20px; bottom: 9px; width: 6px; height: 11px; border-radius: 3px; background: #170A26; }
+  .vault:not(.shake) .padlock { animation: wiggle 3.6s ease-in-out infinite; }
+  @keyframes wiggle { 0%, 82%, 100% { transform: rotate(0); } 86% { transform: rotate(-9deg); } 90% { transform: rotate(8deg); } 94% { transform: rotate(-5deg); } }
+  .vault.shake { animation: shake .5s cubic-bezier(.36, .07, .19, .97); }
+  .vault.shake .sh { transform: translateY(-5px) rotate(14deg); }
+  @keyframes shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-5px); } 40%, 60% { transform: translateX(5px); } }
+  .vault :global(.spark) { position: absolute; width: 7px; height: 7px; border-radius: 2px; pointer-events: none; animation: burst .9s cubic-bezier(.1, .8, .3, 1) forwards; }
+  @keyframes burst { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), var(--dy)) rotate(260deg); opacity: 0; } }
+
+  /* ───────── getting there ───────── */
+  .gt { display: grid; gap: 1.6rem; }
+  @media (min-width: 960px) { .gt { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 2.5rem; align-items: start; } }
+  .tabs { display: flex; gap: .4rem; margin-bottom: .8rem; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: none; font-size: .95rem; font-weight: 500; color: var(--muted); min-height: 44px; padding: 0 1rem; border-radius: 999px; cursor: pointer; background: rgba(255, 255, 255, .04); border: 1px solid var(--line-soft); transition: all .2s; }
+  .tabs button[aria-selected=true] { color: var(--text-strong); border-color: var(--lilac); background: rgba(192, 130, 226, .16); }
+  #map { height: min(62vh, 480px); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #120822; position: relative; }
+  .map-wait { display: grid; place-items: center; height: 100%; padding: 1rem; text-align: center; }
+  .map-wait :global(a) { color: var(--orchid); text-decoration: underline; }
+  .how { display: grid; gap: .9rem; }
+  .how h3 { font-family: var(--display); font-weight: 900; font-size: 1.3rem; }
+  .steps { display: grid; gap: .7rem; counter-reset: s; }
+  .steps li { position: relative; padding-inline-start: 2.4rem; counter-increment: s; line-height: 1.6; }
+  .steps li::before { content: counter(s); position: absolute; inset-inline-start: 0; top: .1rem; width: 1.65rem; height: 1.65rem; border-radius: 50%; display: grid; place-items: center; font-family: var(--latin); font-size: .8rem; font-weight: 600; color: #1A0B2E; background: linear-gradient(140deg, #E9B8F7, #9DBDFB); }
+  .pk { display: grid; gap: .55rem; }
+  .pk button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: .8rem; padding: .75rem .9rem; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line-soft); transition: border-color .2s; }
+  .pk button:hover, .pk button:focus-visible { border-color: var(--lilac); }
+  .pk b { display: block; font-weight: 600; font-size: .98rem; }
+  .pk small { font-size: .82rem; color: var(--muted); }
+  .pk .d { margin-inline-start: auto; font-size: .82rem; color: var(--text); white-space: nowrap; }
+
+  /* map pins and popups live inside MapLibre's DOM */
+  :global(.bw-page .pin) { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50% 50% 50% 6px; transform: rotate(-45deg); font-family: var(--latin); font-weight: 600; font-size: 14px; box-shadow: 0 6px 16px rgba(0, 0, 0, .45); border: 2px solid rgba(255, 255, 255, .85); }
+  :global(.bw-page .pin span) { transform: rotate(45deg); }
+  :global(.bw-page .pin.r) { background: linear-gradient(160deg, #E3A7F2, #8C5BD8); color: #fff; }
+  :global(.bw-page .pin.e) { background: #fff; color: #0E061C; }
+  :global(.bw-page .pin.p) { width: 28px; height: 28px; border-radius: 8px; transform: none; background: #2B6BE0; color: #fff; font-size: 13px; }
+  :global(.bw-page .pin.t) { width: 28px; height: 28px; border-radius: 50%; transform: none; background: var(--ink-1); color: #fff; font-size: 14px; border-color: var(--sky); }
+  :global(.bw-page .pin.p span), :global(.bw-page .pin.t span) { transform: none; }
+  :global(.bw-page .maplibregl-map) { font-family: var(--sans); }
+  :global(.bw-page .maplibregl-popup-content) { background: var(--ink-1); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.5; direction: rtl; text-align: right; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+  :global(.bw-page .maplibregl-popup-content b) { color: var(--text-strong); }
+  :global(.bw-page .maplibregl-popup-content a) { color: var(--orchid); }
+  :global(.bw-page .maplibregl-popup-anchor-bottom .maplibregl-popup-tip) { border-top-color: var(--ink-1); }
+  :global(.bw-page .maplibregl-popup-anchor-top .maplibregl-popup-tip) { border-bottom-color: var(--ink-1); }
+  :global(.bw-page .maplibregl-ctrl-group) { background: var(--ink-1) !important; border: 1px solid var(--line); }
+  :global(.bw-page .maplibregl-ctrl-group button + button) { border-top-color: var(--line) !important; }
+  :global(.bw-page .maplibregl-ctrl-group button .maplibregl-ctrl-icon) { filter: invert(1); }
+  :global(.bw-page .maplibregl-ctrl-attrib) { direction: ltr; font-size: 10px; }
+  :global(.bw-page .maplibregl-ctrl-attrib.maplibregl-compact) { background: rgba(14, 6, 28, .75) !important; color: var(--muted); }
+  :global(.bw-page .maplibregl-ctrl-attrib a) { color: var(--text) !important; }
+  :global(.bw-page .maplibregl-ctrl-attrib-button) { filter: invert(1); }
+  :global(.bw-page .maplibregl-cooperative-gesture-screen) { font-family: var(--sans); font-size: 17px; font-weight: 600; direction: rtl; }
+
+  .disclaimer { font-size: .85rem; color: var(--muted); padding-bottom: clamp(2rem, 5vw, 3.5rem); }
+  .disclaimer::before { content: ''; display: block; height: 1px; margin-bottom: 1.2rem; background: linear-gradient(90deg, transparent, var(--line), transparent); }
+</style>

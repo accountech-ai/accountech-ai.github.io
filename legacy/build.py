@@ -11,12 +11,6 @@
                                legacy/rsvp/index.html + legacy/rsvp/route.json.
                                noindex, with a share card (public/rsvp/og.jpg,
                                drawn by legacy/make_rsvp_og.py).
-  public/bridgewise/index.html - the Bridgewise meeting mini-site (27.12):
-                               RSVP, Bridgewise + agenda, contest teaser, map,
-                               parking (no ride board). Cloned from the rsvp
-                               page; from legacy/bridgewise/index.html +
-                               route.json. noindex, share card drawn by
-                               legacy/make_bridgewise_og.py.
 
 Both have every local asset inlined as a data: URI, so each is one file that
 needs nothing beside it. Astro copies public/ into the build as it is.
@@ -33,8 +27,6 @@ CHECKIN_SRC = HERE / "checkin" / "index.html"
 CHECKIN = PUBLIC / "checkin" / "index.html"
 RSVP_SRC = HERE / "rsvp" / "index.html"
 RSVP = PUBLIC / "rsvp" / "index.html"
-BW_SRC = HERE / "bridgewise" / "index.html"
-BW = PUBLIC / "bridgewise" / "index.html"
 
 SITE_URL = "https://accountech-ai.github.io/"
 
@@ -82,8 +74,6 @@ RSVP_TITLE = "מפגש 5 ב-EY · כל מה שצריך"
 RSVP_DESC = "רן מתוקי · יום ראשון 29.11 · התכנסות 18:30 במידטאון. אישור הגעה, מי זה רן, איך מגיעים, חניה וטרמפים. ומחכה לכם הפתעה חמודה 🎁"
 
 
-BW_TITLE = "מפגש ב-Bridgewise · 27.12"
-BW_DESC = "דור אליגולה, מייסד שותף ב-Bridgewise · יום ראשון 27.12 · 19:00 · אבא הלל 21, רמת גן. אישור הגעה, מה בתוכנית, איך מגיעים וחניה. ובסוף הערב: חשיפת תחרות יזמות חדשה 🔒"
 
 
 def wrap_rsvp(body: str, path: str = "rsvp/", title: str = RSVP_TITLE, desc: str = RSVP_DESC) -> str:
@@ -119,15 +109,7 @@ def main() -> int:
     # its share card, drawn by make_rsvp_og.py
     (RSVP.parent / "og.jpg").write_bytes((HERE / "assets" / "og-rsvp.jpg").read_bytes())
 
-    BW.parent.mkdir(parents=True, exist_ok=True)
-    bw = inline(BW_SRC.read_text(encoding="utf-8"), BW_SRC.parent)
-    routes = BW_SRC.parent / "route.json"
-    if routes.exists():
-        bw = bw.replace("/*ROUTES*/null", routes.read_text(encoding="utf-8").strip())
-    BW.write_text(wrap_rsvp(bw, "bridgewise/", BW_TITLE, BW_DESC), encoding="utf-8")
-    (BW.parent / "og.jpg").write_bytes((HERE / "assets" / "og-bridgewise.jpg").read_bytes())
-
-    for p in (CHECKIN, RSVP, BW):
+    for p in (CHECKIN, RSVP):
         print(f"{p.relative_to(HERE.parent)}  {p.stat().st_size / 1024:.0f} KB")
     return 0
 

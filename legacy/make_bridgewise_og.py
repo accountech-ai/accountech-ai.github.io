@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Draw the 1200x630 share card for the Bridgewise page (bridgewise/index.html),
+"""Draw the 1200x630 share card for the Bridgewise page (/bridgewise/),
 so the link pasted into WhatsApp shows what it is. Cloned from make_rsvp_og.py.
 
-    python3 legacy/make_bridgewise_og.py && python3 legacy/build.py
+    python3 legacy/make_bridgewise_og.py
 
 Same recipe as make_og.py: an HTML card from the real brand assets, shot with
 headless Chrome. The copy lives in CARD below - keep it in step with EVENT in
-bridgewise/index.html. build.py copies assets/og-bridgewise.jpg to public/bridgewise/og.jpg.
+src/pages/bridgewise/index.astro. Writes public/og/bridgewise.jpg, the page's og:image.
 """
 import base64, pathlib, subprocess, sys, tempfile
 
@@ -17,7 +17,7 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 CARD = {
     "eyebrow": "הרצאת חוץ · אישור הגעה · מה בתוכנית · איך מגיעים",
     "place":   "Bridgewise",
-    "speaker": "דור אליגולה · מייסד שותף, Bridgewise",
+    "speaker": "דור אליגולא · מייסד שותף, Bridgewise",
     "when":    "יום ראשון 27.12 · 19:00 · אבא הלל 21, רמת גן",
     "gift":    "🔒 בסוף הערב: חשיפת תחרות היזמות",
 }
@@ -31,6 +31,7 @@ def main() -> int:
     heebo = {w: b64(ROOT / f"deck/fonts/Heebo-{w}.ttf", "font/ttf") for w in (400, 700, 900)}
     disc = b64(HERE / "assets/club-disc-320.png", "image/png")
     ey = b64(HERE / "assets/bridgewise-white.svg", "image/svg+xml")
+    dor = b64(HERE.parent / "src/assets/people/dor-eligula.jpg", "image/jpeg")
     band = b64(ROOT / "AccountechAI_Logo/פס שותפים/partners-band-white.png", "image/png")
     c = CARD
 
@@ -69,8 +70,11 @@ bdi{{direction:ltr}}
 .foot{{margin-top:auto;display:flex;align-items:center;gap:28px}}
 .rule{{flex:1;height:1px;background:linear-gradient(270deg,#C082E2,#61A5FA 60%,transparent)}}
 .band{{height:40px;opacity:.85}}
+.dor{{position:absolute;left:84px;top:150px;width:270px;height:270px;border-radius:50%;padding:5px;background:linear-gradient(135deg,#61A5FA,#C082E2);box-shadow:0 30px 60px -24px rgba(192,130,226,.75)}}
+.dor img{{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}}
 </style></head><body>
 <div class="bloom b1"></div><div class="bloom b2"></div>
+<div class="dor"><img src="{dor}"></div>
 <div class="pad">
   <div class="lock"><img class="disc" src="{disc}"><span class="x">×</span><img class="ey" src="{ey}"></div>
   <p class="eyebrow">{c['eyebrow']}</p>
@@ -89,7 +93,7 @@ bdi{{direction:ltr}}
                        check=True, capture_output=True)
 
     from PIL import Image
-    jpg = HERE / "assets" / "og-bridgewise.jpg"
+    jpg = HERE.parent / "public" / "og" / "bridgewise.jpg"
     Image.open(png).convert("RGB").save(jpg, quality=88, optimize=True, progressive=True)
     print(f"{png.name} {png.stat().st_size // 1024} KB   {jpg.name} {jpg.stat().st_size // 1024} KB")
     return 0

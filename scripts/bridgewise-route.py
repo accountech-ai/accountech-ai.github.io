@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Fetch the real routes for the Bridgewise meeting map once, into route.json.
+"""Fetch the real routes for the Bridgewise page map once, into src/data/bridgewise-route.json.
 
-    python3 legacy/bridgewise/route.py
+    python3 scripts/bridgewise-route.py
 
 Routing: FOSSGIS OSRM (routing.openstreetmap.de), OpenStreetMap data.
-build.py inlines route.json into public/bridgewise/index.html, so the page
-never calls a router itself. Re-run only if a point moves.
+src/pages/bridgewise/index.astro imports the JSON, so the page never calls
+a router itself. Re-run only if a point moves.
 """
 import json, pathlib, subprocess
 
@@ -44,7 +44,7 @@ def main():
     for key, profile, a, b in LEGS:
         out[key] = route(profile, a, b)
         print(key, out[key]["km"], "km", out[key]["min"], "min", len(out[key]["line"]), "pts")
-    (HERE / "route.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (HERE.parent / "src" / "data" / "bridgewise-route.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 
 if __name__ == "__main__":
