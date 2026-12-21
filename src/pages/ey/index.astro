@@ -33,10 +33,11 @@ const FORM = {
   club: 'entry.1208494406',
 };
 /* 60 seats, numbers only on both ends:
+   The club's managers are not counted (the script and the sheet hold that list, not this public repo).
    live = the form's Apps Script web app ("הרצאה ב-EY · נעילה ב-60"): real-time {registered, cap, open}; the same script closes the form at 60.
    url  = the Sheet's "מונה" tab published as CSV (a few minutes behind), used if live fails.
    With neither, the page shows the cap without a count. */
-const SEATS = { cap: 60, live: '', url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR5PIqbl0N0z0v3rHVFe-UDf_oOp8JW0SAW7F7pzbWQy1n3nc2Q4ZkhaIFR-j4GKxdTCV2LNPb2cR5S/pub?gid=1002&single=true&output=csv' };
+const SEATS = { cap: 60, live: 'https://script.google.com/macros/s/AKfycbzyQAokpguD9mrjXtDcglsgRUs6hEkb1-XBWEBijnRXavlAbQjr_2qFCCu8XxXXnP1Y/exec', url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR5PIqbl0N0z0v3rHVFe-UDf_oOp8JW0SAW7F7pzbWQy1n3nc2Q4ZkhaIFR-j4GKxdTCV2LNPb2cR5S/pub?gid=1002&single=true&output=csv' };
 const ORIGIN = { member: 'AccountechAI', other: 'מועדון אחר', none: 'לא חלק מאף מועדון' };
 /* public, paid parking near Midtown - OpenStreetMap, 22.11.2026 (the old /rsvp page) */
 const PARKING = [
@@ -364,7 +365,10 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
   async function getCount(): Promise<Count | null> {
     if (SEATS.live) {
       try {
-        const j = await (await fetch(`${SEATS.live}?t=${Date.now()}`)).json();
+        const ctl = new AbortController();
+        const timer = setTimeout(() => ctl.abort(), 6000); // a slow answer falls back to the sheet
+        const j = await (await fetch(`${SEATS.live}?t=${Date.now()}`, { signal: ctl.signal })).json();
+        clearTimeout(timer);
         if (Number.isFinite(j.registered)) return { registered: j.registered, cap: j.cap || SEATS.cap, open: j.open !== false };
       } catch { /* fall through to the sheet */ }
     }
