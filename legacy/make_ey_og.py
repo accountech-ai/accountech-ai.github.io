@@ -15,11 +15,11 @@ ROOT = HERE.parent.parent  # the Accountech folder (club-site/legacy -> Accounte
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 CARD = {
-    "eyebrow": "הרצאה פתוחה לכולם · הרשמה · איך מגיעים",
+    "eyebrow": "הרצאה פתוחה לכולם · 60 מקומות בלבד",
     "place":   "EY",
     "speaker": "ציון ששון · שותף בכיר ב-EY ישראל",
     "when":    "יום ראשון 27.12 · 19:00 · מידטאון, תל אביב",
-    "topic":   "החלטות עסקיות ועתיד עולם ראיית החשבון",
+    "topic":   "קבלת החלטות עסקיות בעידן ה-AI",
 }
 
 

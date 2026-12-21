@@ -32,6 +32,9 @@ const FORM = {
   origin: 'entry.66582956',
   club: 'entry.1208494406',
 };
+/* 60 seats. The count is the Sheet's own tab "מונה" (unique phones, numbers only), published to the web as CSV.
+   Until url is set, or if it fails to load, the page shows the cap without a count. */
+const SEATS = { cap: 60, url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR5PIqbl0N0z0v3rHVFe-UDf_oOp8JW0SAW7F7pzbWQy1n3nc2Q4ZkhaIFR-j4GKxdTCV2LNPb2cR5S/pub?gid=1002&single=true&output=csv' };
 const ORIGIN = { member: 'AccountechAI', other: 'מועדון אחר', none: 'לא חלק מאף מועדון' };
 /* public, paid parking near Midtown - OpenStreetMap, 22.11.2026 (the old /rsvp page) */
 const PARKING = [
@@ -57,7 +60,7 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
 ---
 <Base
   title="הרצאה ב-EY · 27.12"
-  description="ציון ששון, שותף בכיר ב-EY ישראל, על החלטות עסקיות ועתיד עולם ראיית החשבון · יום ראשון 27.12 · 19:00 · מידטאון, תל אביב. הרצאה פתוחה לכולם: הרשמה, איך מגיעים וחניה."
+  description="ציון ששון, שותף בכיר ב-EY ישראל, על קבלת החלטות עסקיות בעידן ה-AI · יום ראשון 27.12 · 19:00 · מידטאון, תל אביב. הרצאה פתוחה לכולם: הרשמה, איך מגיעים וחניה."
   image={url('og/ey.jpg')}
   page="ey-page"
 >
@@ -73,7 +76,7 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
       </div>
       <span class="eyebrow">Open lecture · 27.12</span>
       <h1 id="ey-title">הרצאת חוץ ב-<span class="grad"><bdi>EY</bdi></span></h1>
-      <p class="lead">ציון ששון, שותף בכיר ב-<bdi>EY</bdi> ישראל, על החלטות עסקיות ועל העתיד של עולם ראיית החשבון. ההרצאה פתוחה לכולם, גם למי שלא חבר/ה במועדון.</p>
+      <p class="lead">ציון ששון, שותף בכיר ב-<bdi>EY</bdi> ישראל, על קבלת החלטות עסקיות בעידן ה-<bdi>AI</bdi>. ההרצאה פתוחה לכולם, גם למי שלא חבר/ה במועדון, ומוגבלת ל-60 מקומות.</p>
       <div class="btn-row">
         <a class="btn primary" href="#rsvp">להרשמה <Icon name="arrow" /></a>
         <a class="btn" href="#getting-there">איך מגיעים</a>
@@ -95,7 +98,8 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
         <div><dt>מתי</dt><dd>{EVENT.day}, <bdi>{EVENT.date}</bdi> · <bdi>{EVENT.time}</bdi></dd></div>
         <div><dt>איפה</dt><dd>משרדי <bdi>EY</bdi>, {EVENT.address}</dd></div>
         <div class="who"><dt>מרצה</dt><dd><Image src={zion} alt="" widths={[64, 96]} sizes="32px" class="mini" /><span>ציון ששון · שותף בכיר ב-<bdi>EY</bdi></span></dd></div>
-        <div><dt>נושא</dt><dd>החלטות עסקיות ועתיד עולם ראיית החשבון</dd></div>
+        <div><dt>נושא</dt><dd>קבלת החלטות עסקיות בעידן ה-<bdi>AI</bdi></dd></div>
+        <div><dt>מקומות</dt><dd><span id="seatsRow">מוגבל ל-<bdi>{SEATS.cap}</bdi> נרשמים</span></dd></div>
       </dl>
     </aside>
   </section>
@@ -106,6 +110,7 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
       <span class="eyebrow">Registration</span>
       <h2 id="rsvp-title">נרשמים</h2>
       <p class="lead">ההרצאה במשרדי <bdi>EY</bdi> במידטאון, צמוד לתחנת רכבת השלום. היא פתוחה לכולם, וההרשמה לוקחת חצי דקה.</p>
+      <p class="seats-note" id="seatsNote">מספר המקומות מוגבל ל-<bdi>60</bdi> נרשמים, כל הקודם זוכה.</p>
       <p class="muted small">משהו השתנה? חוזרים לכאן ומעדכנים את הפרטים, כמה פעמים שצריך.</p>
     </div>
 
@@ -131,6 +136,11 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
         <button class="btn primary wide" id="go" type="submit">הרשמה</button>
       </form>
 
+      <div class="done full" id="full" hidden>
+        <h3>ההרשמה מלאה. <span class="grad">כל 60 המקומות נתפסו.</span></h3>
+        <p class="muted">תודה על ההתעניינות 💜 מי שכבר נרשם/ה יכול/ה לעדכן פרטים מהמכשיר שבו נרשם/ה.</p>
+      </div>
+
       <div class="done" id="done" hidden>
         <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
         <h3 id="doneTitle"></h3>
@@ -144,7 +154,7 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
   <section class="section wrap" id="topic" aria-labelledby="tp-title">
     <div class="topic reveal">
       <span class="eyebrow">The lecture</span>
-      <h2 id="tp-title" class="topic-title">החלטות עסקיות <span class="grad">ועתיד עולם ראיית החשבון</span></h2>
+      <h2 id="tp-title" class="topic-title">קבלת החלטות עסקיות <span class="grad">בעידן ה-<bdi>AI</bdi></span></h2>
       <ul class="tags">
         <li class="chip accent">פתוח לכולם</li>
         <li class="chip"><span class="dot"></span> חברי <bdi>Accountech AI</bdi></li>
@@ -232,13 +242,13 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
     </div>
   </section>
 
-  <script is:inline type="application/json" id="ey-data" set:html={JSON.stringify({ event: EVENT, form: FORM, origin: ORIGIN, map: mapData })}></script>
+  <script is:inline type="application/json" id="ey-data" set:html={JSON.stringify({ event: EVENT, form: FORM, origin: ORIGIN, seats: SEATS, map: mapData })}></script>
 </Base>
 
 <script>
   type Pt = [number, number];
   const data = JSON.parse(document.getElementById('ey-data')!.textContent!);
-  const EVENT = data.event, FORM = data.form, ORIGIN = data.origin, MAP = data.map;
+  const EVENT = data.event, FORM = data.form, ORIGIN = data.origin, MAP = data.map, SEATS = data.seats;
   const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
   const pad = (n: number) => String(n).padStart(2, '0');
   const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -343,6 +353,32 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
       err.innerHTML = `השליחה לא עברה. <a href='${prefillUrl(ans)}' target='_blank' rel='noopener'>נרשמים מכאן ←</a>`;
     }
   });
+
+  /* ───────── 60 seats: read the published count, show what's left, close the form when full ───────── */
+  async function seats() {
+    if (!SEATS.url) return;
+    try {
+      const r = await fetch(`${SEATS.url}&t=${Date.now()}`, { cache: 'no-store' });
+      const row = (await r.text()).trim().split(/\r?\n/)[1] || '';
+      const n = parseInt(row.split(',')[0], 10);
+      if (!Number.isFinite(n)) return;
+      const left = Math.max(0, SEATS.cap - n);
+      if (left > 0) {
+        const txt = left <= 10 ? `נשארו רק ${left} מקומות!` : `נשארו ${left} מתוך ${SEATS.cap} מקומות`;
+        $('seatsRow').textContent = txt;
+        $('seatsNote').innerHTML = `${esc(txt)} · כל הקודם זוכה.`;
+        if (left <= 10) $('seatsNote').classList.add('hot');
+        return;
+      }
+      /* full: a device that already registered keeps its "done" card and can still update */
+      $('seatsRow').textContent = 'ההרשמה מלאה';
+      $('seatsNote').textContent = `כל ${SEATS.cap} המקומות נתפסו.`;
+      document.querySelector('.ticket .chip.live')?.replaceChildren('ההרשמה מלאה');
+      document.querySelectorAll<HTMLAnchorElement>('a[href="#rsvp"]').forEach((a) => (a.textContent = 'ההרשמה מלאה'));
+      if (!store.get(DONE)) { $('f').hidden = true; $('done').hidden = true; $('full').hidden = false; }
+    } catch { /* keep the static cap text */ }
+  }
+  seats();
 
   /* ───────── map: MapLibre on OpenFreeMap (no key, no Referer check), loaded when it comes near ───────── */
   const PTS: Record<string, Pt> = MAP.points;
@@ -525,6 +561,8 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
   .rsvp { padding: clamp(1.2rem, 4vw, 2rem); border-color: var(--line); background: linear-gradient(170deg, rgba(43, 18, 71, .6), rgba(27, 13, 49, .7)); }
   form { display: grid; gap: 1.1rem; }
   .field label, legend { display: block; font-size: .88rem; font-weight: 500; color: var(--muted); margin-bottom: .4rem; }
+  .seats-note { font-weight: 600; color: var(--text-strong); margin: .2rem 0 .6rem; }
+  .seats-note.hot { color: var(--orchid); }
   .hint { font-size: .8rem; color: var(--muted); opacity: .85; margin-top: .4rem; }
   input[type=text], input[type=tel] {
     width: 100%; font: inherit; font-size: 1.05rem; font-weight: 400; color: var(--text-strong);
