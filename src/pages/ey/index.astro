@@ -1,0 +1,638 @@
+---
+/* The open lecture at EY (27.12), in the slot of the postponed Bridgewise evening:
+   registration open to everyone, the topic, the speaker and how to get there. Ido asked
+   for it on 21.12, "זהה למה שעשינו לברידג׳וויז", as a tab of its own; the Bridgewise page
+   waits in src/pages/_bridgewise/ until its new date.
+   Registration posts straight to the Google Form "הרשמה – הרצאה ב-EY · 27.12"; its Sheet has
+   a "סיכום" tab with the latest registration per phone, counts by origin and the other clubs. */
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Icon from '../../components/Icon.astro';
+import { url } from '../../lib/site';
+import { img } from '../../lib/media';
+import routes from '../../data/ey-route.json';
+
+/* EY's own headshot (ey.co.il partners page, 200px there), enlarged without AI: ask EY for the original */
+const zion = img('people/zion-sason.jpg');
+const EVENT = {
+  start: '2026-12-27T19:00:00+02:00',
+  day: 'יום ראשון',
+  date: '27.12',
+  time: '19:00',
+  place: 'מידטאון, תל אביב',
+  address: 'מידטאון, דרך מנחם בגין 144א, תל אביב',
+};
+// Google Form behind the registration (edit 1brfNsMrVJn03E8bp-Wkn-3efzdBuVdYR53Thdba7p9I,
+// Sheet 1MYhQmb1IT_T1KrQOumG3MnRJc1MmCZ_8JPyrtRPeJo0). The origin values must match the form's options.
+const FORM = {
+  id: '1FAIpQLScK3JGT2eSFek69NdIrqyNV_nxHW_L3IMaYJEMecaa4dTcxug',
+  name: 'entry.1969058051',
+  phone: 'entry.549804240',
+  origin: 'entry.66582956',
+  club: 'entry.1208494406',
+};
+const ORIGIN = { member: 'AccountechAI', other: 'מועדון אחר', none: 'לא חלק מאף מועדון' };
+/* public, paid parking near Midtown - OpenStreetMap, 22.11.2026 (the old /rsvp page) */
+const PARKING = [
+  { name: 'חניון מידטאון', sub: 'בתוך המתחם', at: [32.07728, 34.79335] },
+  { name: 'חניון עזריאלי 2', sub: 'חניון קומות', at: [32.07361, 34.79165] },
+  { name: 'חניון היובל', sub: 'חניון תת-קרקעי', at: [32.07282, 34.78852] },
+  { name: 'חניון גולדה', sub: 'חניון תת-קרקעי', at: [32.07697, 34.78704] },
+];
+const P = routes.points;
+const meters = (a: number[], b: number[]) => {
+  const R = 6371e3, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r;
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+};
+const ll = (p: number[]) => p.join(',');
+const links = {
+  waze: `https://waze.com/ul?ll=${ll(P.ey)}&navigate=yes`,
+  gmCar: `https://www.google.com/maps/dir/?api=1&origin=${ll(P.reichman)}&destination=${ll(P.ey)}&travelmode=driving`,
+  gmTransit: `https://www.google.com/maps/dir/?api=1&origin=${ll(P.reichman)}&destination=${ll(P.ey)}&travelmode=transit`,
+  moovit: `https://moovitapp.com/?from=${encodeURIComponent('אוניברסיטת רייכמן')}&fll=${P.reichman.join('_')}&to=${encodeURIComponent('מידטאון, דרך מנחם בגין 144')}&tll=${P.ey.join('_')}&lang=he`,
+};
+const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: routes.walk_hrz.line, walkT: routes.walk_tlv.line };
+---
+<Base
+  title="הרצאה ב-EY · 27.12"
+  description="ציון ששון, שותף ב-EY ישראל, על החלטות עסקיות ועתיד עולם ראיית החשבון · יום ראשון 27.12 · 19:00 · מידטאון, תל אביב. הרצאה פתוחה לכולם: הרשמה, איך מגיעים וחניה."
+  image={url('og/ey.jpg')}
+  page="ey-page"
+>
+  <link slot="head" rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
+
+  <!-- ═════════ HERO ═════════ -->
+  <section class="hero wrap" aria-labelledby="ey-title">
+    <div class="hero-text">
+      <div class="lockup">
+        <img class="disc" src={url('logos/club-disc-320.png')} alt="Accountech AI" width="64" height="64" />
+        <span class="x" aria-hidden="true">×</span>
+        <img class="eyl" src={url('logos/ey-white.png')} alt="EY" width="1005" height="1028" />
+      </div>
+      <span class="eyebrow">Open lecture · 27.12</span>
+      <h1 id="ey-title">הרצאת חוץ ב-<span class="grad"><bdi>EY</bdi></span></h1>
+      <p class="lead">ציון ששון, שותף ב-<bdi>EY</bdi> ישראל, על החלטות עסקיות ועל העתיד של עולם ראיית החשבון. ההרצאה פתוחה לכולם, גם למי שלא חבר/ה במועדון.</p>
+      <div class="btn-row">
+        <a class="btn primary" href="#rsvp">להרשמה <Icon name="arrow" /></a>
+        <a class="btn" href="#getting-there">איך מגיעים</a>
+      </div>
+    </div>
+
+    <aside class="ticket" aria-label="פרטי ההרצאה">
+      <div class="t-top">
+        <span class="chip live"><span class="dot"></span> פתוח לכולם</span>
+        <div class="count" id="count" role="timer" aria-live="off">
+          <div><b id="cd">–</b><span>ימים</span></div>
+          <div><b id="ch">–</b><span>שעות</span></div>
+          <div><b id="cm">–</b><span>דקות</span></div>
+          <div><b id="cs">–</b><span>שניות</span></div>
+        </div>
+      </div>
+      <div class="perf" aria-hidden="true"></div>
+      <dl class="t-rows">
+        <div><dt>מתי</dt><dd>{EVENT.day}, <bdi>{EVENT.date}</bdi> · <bdi>{EVENT.time}</bdi></dd></div>
+        <div><dt>איפה</dt><dd>משרדי <bdi>EY</bdi>, {EVENT.address}</dd></div>
+        <div class="who"><dt>מרצה</dt><dd><Image src={zion} alt="" widths={[64, 96]} sizes="32px" class="mini" /><span>ציון ששון · שותף ב-<bdi>EY</bdi></span></dd></div>
+        <div><dt>נושא</dt><dd>החלטות עסקיות ועתיד עולם ראיית החשבון</dd></div>
+      </dl>
+    </aside>
+  </section>
+
+  <!-- ═════════ REGISTRATION ═════════ -->
+  <section class="section wrap rsvp-sec" id="rsvp" aria-labelledby="rsvp-title">
+    <div class="rsvp-intro reveal">
+      <span class="eyebrow">Registration</span>
+      <h2 id="rsvp-title">נרשמים</h2>
+      <p class="lead">ההרצאה במשרדי <bdi>EY</bdi> במידטאון, צמוד לתחנת רכבת השלום. היא פתוחה לכולם, וההרשמה לוקחת חצי דקה.</p>
+      <p class="muted small">משהו השתנה? חוזרים לכאן ומעדכנים את הפרטים, כמה פעמים שצריך.</p>
+    </div>
+
+    <div class="rsvp card reveal">
+      <form id="f" novalidate>
+        <div class="field"><label for="name">שם מלא</label><input id="name" type="text" autocomplete="name" required /></div>
+        <div class="field">
+          <label for="phone">טלפון נייד</label>
+          <input id="phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="050-0000000" maxlength="16" required />
+          <p class="hint">רק בשביל רשימת הנרשמים.</p>
+        </div>
+        <fieldset class="choices three">
+          <legend>מאיפה את/ה מגיע/ה?</legend>
+          <label class="choice"><input type="radio" name="origin" value={ORIGIN.member} /><span><bdi>Accountech AI</bdi><small>חברי המועדון</small></span></label>
+          <label class="choice"><input type="radio" name="origin" value={ORIGIN.other} /><span>מועדון אחר<small>ספרו לנו איזה</small></span></label>
+          <label class="choice"><input type="radio" name="origin" value={ORIGIN.none} /><span>לא חלק מאף מועדון<small>גם אתם מוזמנים</small></span></label>
+        </fieldset>
+        <div class="field club" id="clubField" hidden>
+          <label for="club">איזה מועדון?</label>
+          <input id="club" type="text" autocomplete="organization" placeholder="שם המועדון" />
+        </div>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn primary wide" id="go" type="submit">הרשמה</button>
+      </form>
+
+      <div class="done" id="done" hidden>
+        <span class="check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+        <h3 id="doneTitle"></h3>
+        <p id="doneSub" class="muted"></p>
+        <button type="button" class="linkbtn" id="change">עדכון פרטים</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ THE TOPIC ═════════ -->
+  <section class="section wrap" id="topic" aria-labelledby="tp-title">
+    <div class="topic reveal">
+      <span class="eyebrow">The lecture</span>
+      <h2 id="tp-title" class="topic-title">החלטות עסקיות <span class="grad">ועתיד עולם ראיית החשבון</span></h2>
+      <ul class="tags">
+        <li class="chip accent">פתוח לכולם</li>
+        <li class="chip"><span class="dot"></span> חברי <bdi>Accountech AI</bdi></li>
+        <li class="chip"><span class="dot"></span> חברי מועדונים אחרים</li>
+        <li class="chip"><span class="dot"></span> מי שלא חבר/ה באף מועדון</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ═════════ THE SPEAKER ═════════ -->
+  <section class="section wrap" id="speaker" aria-labelledby="sp-title">
+    <div class="speaker reveal">
+      <span class="ring"><Image src={zion} alt="ציון ששון" widths={[240, 360, 480]} sizes="(min-width: 900px) 240px, 180px" loading="lazy" /></span>
+      <div class="sp-text">
+        <span class="eyebrow">Speaker</span>
+        <h2 id="sp-title">ציון ששון</h2>
+        <p class="role">רו״ח, שותף ב-<bdi>EY</bdi> ישראל<span class="sep"> · </span><bdi class="latin nw cbo">Assurance Partner</bdi></p>
+        <p class="sp-about">שותף בחטיבת הביקורת של <bdi>EY</bdi> ישראל, בתחום ההייטק. בכנס ה-<bdi>M&amp;A</bdi> של <bdi>EY</bdi> ביוני 2026 השתתף בשיחה על צמיחה וחדשנות בעולם הרחפנים, לצד חן גולן, יו״ר <bdi>NextVision</bdi>.</p>
+        <a class="btn" href="https://www.linkedin.com/in/sason-zion-20a1b5a/" target="_blank" rel="noopener"><Icon name="linkedin" /> לינקדאין</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═════════ GETTING THERE ═════════ -->
+  <section class="section wrap" id="getting-there" aria-labelledby="gt-title">
+    <SectionHead eyebrow="Getting there" title="מרייכמן" accent="למידטאון" id="gt-title"
+      lead={`ההרצאה במשרדי EY במידטאון, דרך מנחם בגין 144א בתל אביב, כ-${routes.walk_tlv.min} דקות הליכה מתחנת רכבת השלום.`} />
+    <div class="gt reveal">
+      <div class="map-col">
+        <div class="tabs" role="tablist" aria-label="דרך הגעה">
+          <button role="tab" id="t-car" aria-selected="true" aria-controls="p-car">🚗 ברכב</button>
+          <button role="tab" id="t-train" aria-selected="false" aria-controls="p-train">🚆 ברכבת</button>
+          <button role="tab" id="t-park" aria-selected="false" aria-controls="p-park">🅿️ חניה</button>
+        </div>
+        <div id="map" role="region" aria-label="מפה"><p class="map-wait muted small">טוען מפה…</p></div>
+      </div>
+
+      <div class="how-col">
+        <div class="how" id="p-car" role="tabpanel" aria-labelledby="t-car">
+          <h3>נסיעה של כ-<bdi>{routes.car.km}</bdi> ק״מ</h3>
+          <ol class="steps">
+            <li>יוצאים מרייכמן דרומה, לכיוון <b>נתיבי איילון</b>.</li>
+            <li>יורדים ביציאה <b>השלום</b> ונכנסים לדרך מנחם בגין.</li>
+            <li>מידטאון, <b>דרך מנחם בגין 144א</b>. מתחילים ב-<bdi>19:00</bdi>.</li>
+          </ol>
+          <p class="muted small">בלי פקקים זה כ-{routes.car.min} דקות. ביום ראשון בערב איילון עמוס, אז שווה לבדוק ב-<bdi>Waze</bdi> לפני שיוצאים.</p>
+          <div class="btn-row">
+            <a class="btn" href={links.waze} target="_blank" rel="noopener"><bdi>Waze</bdi> <Icon name="external" /></a>
+            <a class="btn" href={links.gmCar} target="_blank" rel="noopener"><bdi>Google Maps</bdi> <Icon name="external" /></a>
+          </div>
+        </div>
+
+        <div class="how" id="p-train" role="tabpanel" aria-labelledby="t-train" hidden>
+          <h3>רכבת עד השלום, ומשם ברגל</h3>
+          <ol class="steps">
+            <li>מגיעים ל<b>תחנת רכבת הרצליה</b>. מרייכמן זה <bdi>{routes.walk_hrz.km}</bdi> ק״מ, כ-{routes.walk_hrz.min} דקות ברגל, אז עדיף אוטובוס. <bdi>Moovit</bdi> ימצא את הקו.</li>
+            <li>רכבת לכיוון תל אביב, יורדים ב<b>תל אביב השלום</b>.</li>
+            <li>מהתחנה למידטאון: <bdi>{routes.walk_tlv.km}</bdi> ק״מ, כ-{routes.walk_tlv.min} דקות הליכה.</li>
+          </ol>
+          <p class="muted small">הקו בין התחנות במפה סכמטי. זמני נסיעה ולוחות זמנים עדכניים יש באפליקציות.</p>
+          <div class="btn-row">
+            <a class="btn" href={links.moovit} target="_blank" rel="noopener"><bdi>Moovit</bdi> <Icon name="external" /></a>
+            <a class="btn" href={links.gmTransit} target="_blank" rel="noopener"><bdi>Google Maps</bdi> <Icon name="external" /></a>
+            <a class="btn" href="https://www.rail.co.il/" target="_blank" rel="noopener">רכבת ישראל <Icon name="external" /></a>
+          </div>
+        </div>
+
+        <div class="how" id="p-park" role="tabpanel" aria-labelledby="t-park" hidden>
+          <h3>חניונים ליד מידטאון</h3>
+          <div class="pk" id="pk">
+            {PARKING.map((p, i) => {
+              const d = meters(p.at, P.ey);
+              return (
+                <button type="button" data-i={i}>
+                  <span class="pin p"><span>P</span></span>
+                  <span><b>{p.name}</b><small>{p.sub}</small></span>
+                  <span class="d">{d < 40 ? 'במתחם' : <><bdi class="latin">~{Math.round(d / 10) * 10}</bdi> מ׳</>}</span>
+                </button>
+              );
+            })}
+          </div>
+          <p class="muted small">מיקומים מ-<bdi>OpenStreetMap</bdi>. לא מצאנו מחירים מאומתים, אז תבדקו בשלט בכניסה לחניון או באפליקציה. המרחק הוא בקו אווירי.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline type="application/json" id="ey-data" set:html={JSON.stringify({ event: EVENT, form: FORM, origin: ORIGIN, map: mapData })}></script>
+</Base>
+
+<script>
+  type Pt = [number, number];
+  const data = JSON.parse(document.getElementById('ey-data')!.textContent!);
+  const EVENT = data.event, FORM = data.form, ORIGIN = data.origin, MAP = data.map;
+  const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const KEY = 'acc-rsvp:'; // shared with the other event pages, so the name and phone carry over
+  const store = {
+    get(k: string) { try { return JSON.parse(localStorage.getItem(KEY + k) || 'null'); } catch { return null; } },
+    set(k: string, v: unknown) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} },
+  };
+  const DONE = 'done:ey-2712';
+
+  /* ───────── countdown ───────── */
+  const T0 = new Date(EVENT.start).getTime();
+  function tick() {
+    let s = Math.max(0, Math.floor((T0 - Date.now()) / 1000));
+    if (s === 0) {
+      const now = Date.now() - T0 < 4 * 3600e3;
+      $('count').classList.add('over');
+      $('count').innerHTML = `<p><b>${now ? 'עכשיו!' : 'היה מדהים 💜'}</b><span>${now ? 'נתראה במידטאון' : 'תודה שהגעתם'}</span></p>`;
+      return;
+    }
+    $('cd').textContent = String(Math.floor(s / 86400)); s %= 86400;
+    $('ch').textContent = pad(Math.floor(s / 3600)); s %= 3600;
+    $('cm').textContent = pad(Math.floor(s / 60));
+    $('cs').textContent = pad(s % 60);
+    setTimeout(tick, 1000 - (Date.now() % 1000));
+  }
+  tick();
+
+  /* ───────── registration → Google Form ───────── */
+  /* 050-1234567, 0501234567, +972 50 123 4567 → 050-1234567 */
+  function normPhone(raw: string) {
+    let p = String(raw || '').replace(/\D/g, '');
+    if (p.startsWith('972')) p = '0' + p.slice(3);
+    return /^05\d{8}$/.test(p) ? `${p.slice(0, 3)}-${p.slice(3)}` : null;
+  }
+  type Ans = { name: string; phone: string; origin: string; club: string };
+  const fields = (v: Ans) => [[FORM.name, v.name], [FORM.phone, v.phone], [FORM.origin, v.origin], [FORM.club, v.club]];
+  const prefillUrl = (v: Ans) => {
+    const p = new URLSearchParams({ usp: 'pp_url' });
+    for (const [k, val] of fields(v)) if (val) p.set(k, val);
+    return `https://docs.google.com/forms/d/e/${FORM.id}/viewform?${p}`;
+  };
+  const nameIn = $<HTMLInputElement>('name'), phoneIn = $<HTMLInputElement>('phone'), clubIn = $<HTMLInputElement>('club');
+  const picked = () => document.querySelector<HTMLInputElement>('input[name=origin]:checked')?.value ?? '';
+  /* "מועדון אחר" opens the "which club" field */
+  function syncClub(focus = false) {
+    const other = picked() === ORIGIN.other;
+    $('clubField').hidden = !other;
+    if (other && focus) clubIn.focus();
+  }
+  document.querySelectorAll<HTMLInputElement>('input[name=origin]').forEach((r) => r.addEventListener('change', () => syncClub(true)));
+
+  function showDone(v: Ans, again: boolean) {
+    $('f').hidden = true; $('done').hidden = false;
+    $('doneTitle').innerHTML = `נרשמת, ${esc(v.name.split(' ')[0])}. <span class="grad">נתראה ב-<bdi>EY</bdi>.</span>`;
+    $('doneSub').innerHTML = `${again ? 'כבר נרשמת. ' : ''}${esc(EVENT.day)}, <bdi>${esc(EVENT.date)}</bdi> · <bdi>${esc(EVENT.time)}</bdi> · ${esc(EVENT.place)} 💜`;
+  }
+  const me = store.get('me');
+  if (me) { nameIn.value = me.name || [me.first, me.last].filter(Boolean).join(' '); phoneIn.value = me.phone || ''; }
+  const prev = store.get(DONE);
+  if (prev) showDone(prev, true);
+  /* updating just sends again: the Sheet keeps every row, and its "סיכום" tab takes the latest per phone */
+  $('change').addEventListener('click', () => {
+    $('done').hidden = true; $('f').hidden = false;
+    const go = $<HTMLButtonElement>('go'); go.disabled = false; go.textContent = 'עדכון פרטים';
+    const cur: Ans | null = store.get(DONE);
+    if (cur) {
+      nameIn.value = cur.name; phoneIn.value = cur.phone; clubIn.value = cur.club || '';
+      const r = document.querySelector<HTMLInputElement>(`input[name=origin][value="${CSS.escape(cur.origin)}"]`);
+      if (r) r.checked = true;
+      syncClub();
+    }
+    nameIn.focus();
+  });
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+    const v = { name: clean(nameIn.value), phone: normPhone(phoneIn.value), origin: picked(), club: '' };
+    const err = $('err'); err.textContent = '';
+    if (v.name.split(' ').length < 2) { err.textContent = 'שם מלא, בבקשה: שם פרטי ושם משפחה.'; nameIn.focus(); return; }
+    if (!v.phone) { err.textContent = 'מספר נייד בפורמט 05X-XXXXXXX, בבקשה.'; phoneIn.focus(); return; }
+    if (!v.origin) { err.textContent = 'מאיפה את/ה מגיע/ה? בחרו אחת מהאפשרויות.'; return; }
+    if (v.origin === ORIGIN.other) {
+      v.club = clean(clubIn.value);
+      if (!v.club) { err.textContent = 'איזה מועדון? כתבו את השם.'; clubIn.focus(); return; }
+    }
+    const ans = v as Ans;
+    const go = $<HTMLButtonElement>('go'); go.disabled = true; go.textContent = 'שולחים…';
+    const body = new URLSearchParams();
+    for (const [k, val] of fields(ans)) body.set(k, val);
+    try {
+      // no-cors: Google answers with an opaque response, so a resolved fetch is the success signal
+      await fetch(`https://docs.google.com/forms/d/e/${FORM.id}/formResponse`, { method: 'POST', mode: 'no-cors', body });
+      const [first, ...rest] = ans.name.split(' ');
+      store.set('me', { first, last: rest.join(' '), name: ans.name, phone: ans.phone }); // first/last: the older pages read those
+      store.set(DONE, ans);
+      phoneIn.value = ans.phone;
+      showDone(ans, false);
+    } catch {
+      go.disabled = false; go.textContent = 'הרשמה';
+      err.innerHTML = `השליחה לא עברה. <a href='${prefillUrl(ans)}' target='_blank' rel='noopener'>נרשמים מכאן ←</a>`;
+    }
+  });
+
+  /* ───────── map: MapLibre on OpenFreeMap (no key, no Referer check), loaded when it comes near ───────── */
+  const PTS: Record<string, Pt> = MAP.points;
+  const PARKING: { name: string; sub: string; at: Pt; m?: any }[] = MAP.parking;
+  let map: any, mapOk = false, curTab = 'car';
+  const lnglat = (p: Pt) => [p[1], p[0]];
+  const LINES: Record<string, { id: string; line: Pt[]; color: string; w: number; dash?: number[] }[]> = {
+    car: [{ id: 'car', line: MAP.car, color: '#E3A7F2', w: 4 }],
+    train: [
+      { id: 'walkH', line: MAP.walkH, color: '#8BE3B5', w: 3, dash: [0.6, 1.8] },
+      { id: 'rail', line: [PTS.herzliya, PTS.hashalom], color: '#A9C8FF', w: 4, dash: [2.2, 1.4] },
+      { id: 'walkT', line: MAP.walkT, color: '#8BE3B5', w: 3, dash: [0.6, 1.8] },
+    ],
+    park: [],
+  };
+  const marks: Record<string, any[]> = { base: [], car: [], train: [], park: [] };
+  function pin(cls: string, txt: string, at: Pt, html: string, group: string) {
+    const ml = (window as any).maplibregl;
+    const el = document.createElement('div'); // MapLibre owns this element's transform, so the rotated pin goes inside
+    el.innerHTML = `<div class="pin ${cls}"><span>${txt}</span></div>`;
+    const round = cls === 'p' || cls === 't';
+    const m = new ml.Marker({ element: el, anchor: round ? 'center' : 'bottom', offset: round ? [0, 0] : [0, -4] })
+      .setLngLat(lnglat(at)).setPopup(new ml.Popup({ offset: round ? 16 : 30, closeButton: false }).setHTML(html));
+    marks[group].push(m);
+    return m;
+  }
+  function mapFail() {
+    $('map').innerHTML = `<p class="map-wait">המפה לא נטענה במכשיר הזה. <a href="https://www.google.com/maps/search/?api=1&query=${PTS.ey.join(',')}" target="_blank" rel="noopener">פתחו את המיקום ב-Google Maps</a></p>`;
+  }
+  function boundsFor(k: string) {
+    const ml = (window as any).maplibregl;
+    const pts = k === 'park' ? [PTS.ey, ...PARKING.map((p) => p.at)] : [PTS.reichman, PTS.ey];
+    const b = new ml.LngLatBounds(lnglat(pts[0]), lnglat(pts[0]));
+    pts.forEach((p) => b.extend(lnglat(p)));
+    return b;
+  }
+  function initMap() {
+    const ml = (window as any).maplibregl;
+    if (!ml) return mapFail();
+    try {
+      if (ml.getRTLTextPluginStatus() === 'unavailable')
+        ml.setRTLTextPlugin('https://cdn.jsdelivr.net/npm/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js', true);
+      $('map').innerHTML = '';
+      map = new ml.Map({
+        container: 'map', style: 'https://tiles.openfreemap.org/styles/dark',
+        bounds: boundsFor('car'), fitBoundsOptions: { padding: 48 },
+        attributionControl: { compact: true }, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false,
+        locale: {
+          'CooperativeGesturesHandler.WindowsHelpText': 'Ctrl + גלגלת כדי להתקרב',
+          'CooperativeGesturesHandler.MacHelpText': '⌘ + גלגלת כדי להתקרב',
+          'CooperativeGesturesHandler.MobileHelpText': 'הזיזו את המפה עם שתי אצבעות',
+        },
+      });
+    } catch { return mapFail(); }
+    map.addControl(new ml.NavigationControl({ showCompass: false }), 'top-left');
+    map.touchZoomRotate.disableRotation();
+    pin('r', 'R', PTS.reichman, '<b>אוניברסיטת רייכמן</b><br>הרצליה', 'base');
+    pin('e', 'EY', PTS.ey, `<b>EY · מידטאון</b><br>${esc(EVENT.address)}<br>בשעה ${esc(EVENT.time)}`, 'base');
+    pin('t', '🚆', PTS.herzliya, '<b>תחנת רכבת הרצליה</b>', 'train');
+    pin('t', '🚆', PTS.hashalom, '<b>תחנת תל אביב השלום</b>', 'train');
+    PARKING.forEach((p) => {
+      p.m = pin('p', 'P', p.at, `<b>${esc(p.name)}</b><br>${esc(p.sub)}<br><a href="https://waze.com/ul?ll=${p.at.join(',')}&navigate=yes" target="_blank" rel="noopener">ניווט ב-Waze ↗</a>`, 'park');
+    });
+    marks.base.forEach((m) => m.addTo(map));
+    map.on('load', () => {
+      // street and place names in Hebrew where OSM has them, in the site's purple palette
+      const paint = (id: string, prop: string, v: unknown) => { try { if (map.getLayer(id)) map.setPaintProperty(id, prop, v); } catch {} };
+      for (const l of map.getStyle().layers) {
+        if (l.type === 'symbol' && map.getLayoutProperty(l.id, 'text-field') != null) {
+          map.setLayoutProperty(l.id, 'text-field', ['coalesce', ['get', 'name:he'], ['get', 'name']]);
+          paint(l.id, 'text-color', l.id.startsWith('place_city') || l.id === 'place_town' ? '#F3ECFB' : '#CDBBEA');
+          paint(l.id, 'text-halo-color', '#120822');
+        }
+      }
+      paint('background', 'background-color', '#140A26');
+      paint('water', 'fill-color', '#090516');
+      paint('landuse_park', 'fill-color', 'rgba(139,227,181,.07)');
+      paint('landcover_wood', 'fill-color', 'rgba(139,227,181,.05)');
+      paint('building', 'fill-color', '#22133A');
+      paint('highway_minor', 'line-color', '#33224F');
+      paint('highway_path', 'line-color', '#2A1C42');
+      paint('highway_major_casing', 'line-color', '#120822');
+      paint('highway_major_inner', 'line-color', '#4E3778');
+      paint('highway_major_subtle', 'line-color', '#4E3778');
+      paint('highway_motorway_casing', 'line-color', '#120822');
+      paint('highway_motorway_inner', 'line-color', '#6A4B9E');
+      paint('highway_motorway_subtle', 'line-color', '#6A4B9E');
+      ['railway', 'railway_transit', 'railway_minor'].forEach((id) => paint(id, 'line-color', '#3F5E92'));
+      for (const list of Object.values(LINES)) for (const L of list) {
+        map.addSource(L.id, { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: L.line.map(lnglat) } } });
+        map.addLayer({ id: L.id + '-glow', type: 'line', source: L.id, layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'none' },
+          paint: { 'line-color': L.color, 'line-width': L.w + 9, 'line-opacity': 0.2, 'line-blur': 4 } });
+        map.addLayer({ id: L.id, type: 'line', source: L.id, layout: { 'line-cap': L.dash ? 'butt' : 'round', 'line-join': 'round', visibility: 'none' },
+          paint: { 'line-color': L.color, 'line-width': L.w, ...(L.dash ? { 'line-dasharray': L.dash } : {}) } });
+      }
+      mapOk = true;
+      show(curTab, true);
+    });
+    map.on('error', (e: any) => { if (!mapOk && e?.error && /style|Failed to fetch/i.test(String(e.error.message))) mapFail(); });
+  }
+  function show(k: string, instant = false) {
+    curTab = k;
+    ['car', 'train', 'park'].forEach((x) => {
+      $('t-' + x).setAttribute('aria-selected', String(x === k));
+      $('p-' + x).hidden = x !== k;
+    });
+    if (!mapOk) return;
+    for (const [x, list] of Object.entries(LINES)) for (const L of list)
+      for (const id of [L.id + '-glow', L.id]) map.setLayoutProperty(id, 'visibility', x === k ? 'visible' : 'none');
+    for (const x of ['car', 'train', 'park']) marks[x].forEach((m) => (x === k ? m.addTo(map) : m.remove()));
+    map.fitBounds(boundsFor(k), { padding: k === 'park' ? 70 : 48, duration: instant || reduce ? 0 : 900 });
+  }
+  ['car', 'train', 'park'].forEach((k) => $('t-' + k).addEventListener('click', () => show(k)));
+  $('pk').addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>('button[data-i]'); if (!b || !mapOk) return;
+    const p = PARKING[+b.dataset.i!];
+    marks.park.forEach((m) => m.getPopup().isOpen() && m.togglePopup());
+    map.flyTo({ center: lnglat(p.at), zoom: 16.5, duration: reduce ? 0 : 900 });
+    map.once('moveend', () => p.m.togglePopup());
+    $('map').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  });
+  let mapLoading = false;
+  function loadMap() {
+    if (mapLoading) return; mapLoading = true;
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css';
+    document.head.appendChild(css);
+    const js = document.createElement('script');
+    js.src = 'https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js';
+    js.onload = initMap; js.onerror = mapFail;
+    document.head.appendChild(js);
+  }
+  new IntersectionObserver((es, io) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); loadMap(); } }, { rootMargin: '600px 0px' }).observe($('map'));
+</script>
+
+<style>
+  /* ───────── hero ───────── */
+  .hero { display: grid; gap: clamp(2rem, 5vw, 3.5rem); align-items: center; padding-top: clamp(2.5rem, 7vw, 5rem); padding-bottom: clamp(1rem, 3vw, 2rem); }
+  .hero-text { display: grid; gap: 1.1rem; justify-items: start; }
+  .lockup { display: flex; align-items: center; gap: 1rem; margin-bottom: .4rem; }
+  .lockup .disc { width: 56px; height: 56px; filter: drop-shadow(0 0 16px rgba(192, 130, 226, .45)); }
+  .lockup .x { color: var(--muted); font-size: 1.3rem; }
+  .lockup .eyl { height: 50px; width: auto; }
+  .hero h1 { max-width: 13ch; }
+  .hero .lead { max-width: 50ch; }
+  @media (min-width: 960px) { .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); } }
+
+  /* the ticket: the lecture's details, with a perforation */
+  .ticket {
+    position: relative; border-radius: calc(var(--radius) + 6px); overflow: hidden;
+    background:
+      radial-gradient(90% 70% at 85% 0%, rgba(192, 130, 226, .22), transparent 65%),
+      linear-gradient(170deg, rgba(43, 18, 71, .85), rgba(20, 10, 38, .9));
+    border: 1px solid var(--line);
+    box-shadow: 0 40px 80px -40px rgba(0, 0, 0, .9), 0 0 0 1px rgba(255, 255, 255, .03) inset;
+  }
+  .t-top { display: grid; gap: 1rem; padding: 1.3rem 1.3rem 1.2rem; justify-items: start; }
+  .count { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; width: 100%; direction: rtl; }
+  .count div { text-align: center; padding: .7rem .2rem .55rem; border-radius: 14px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line-soft); }
+  .count b { display: block; font-family: var(--latin); font-weight: 600; font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.05; color: var(--text-strong); font-variant-numeric: tabular-nums; }
+  .count span { font-size: .78rem; color: var(--muted); }
+  .count.over { display: block; }
+  .count.over :global(p) { display: grid; gap: .1rem; }
+  .count.over :global(b) { font-family: var(--display); font-weight: 900; font-size: 2rem; color: var(--text-strong); }
+  .perf { position: relative; height: 0; border-top: 2px dashed rgba(192, 130, 226, .3); margin: 0 1.2rem; }
+  .perf::before, .perf::after { content: ''; position: absolute; top: -13px; width: 24px; height: 24px; border-radius: 50%; background: var(--ink-0); border: 1px solid var(--line); }
+  .perf::before { inset-inline-start: calc(-1.2rem - 13px); }
+  .perf::after { inset-inline-end: calc(-1.2rem - 13px); }
+  .t-rows { margin: 0; padding: 1.1rem 1.3rem 1.3rem; display: grid; gap: .75rem; }
+  .t-rows div { display: grid; grid-template-columns: 4.2rem 1fr; gap: .6rem; align-items: center; }
+  .t-rows dt { font-size: .8rem; font-weight: 600; letter-spacing: .04em; color: var(--orchid); }
+  .t-rows dd { margin: 0; color: var(--text-strong); font-weight: 450; line-height: 1.45; }
+  .t-rows .who dd { display: flex; align-items: center; gap: .55rem; }
+  .t-rows :global(.mini) { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--lilac); }
+
+  /* ───────── registration ───────── */
+  .rsvp-sec { display: grid; gap: 2rem; align-items: start; scroll-margin-top: calc(var(--header-h) + 1rem); }
+  .rsvp-intro { display: grid; gap: .9rem; justify-items: start; }
+  @media (min-width: 900px) { .rsvp-sec { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 4rem; } .rsvp-intro { position: sticky; top: calc(var(--header-h) + 2rem); } }
+  .rsvp { padding: clamp(1.2rem, 4vw, 2rem); border-color: var(--line); background: linear-gradient(170deg, rgba(43, 18, 71, .6), rgba(27, 13, 49, .7)); }
+  form { display: grid; gap: 1.1rem; }
+  .field label, legend { display: block; font-size: .88rem; font-weight: 500; color: var(--muted); margin-bottom: .4rem; }
+  .hint { font-size: .8rem; color: var(--muted); opacity: .85; margin-top: .4rem; }
+  input[type=text], input[type=tel] {
+    width: 100%; font: inherit; font-size: 1.05rem; font-weight: 400; color: var(--text-strong);
+    background: rgba(255, 255, 255, .055); border: 1px solid var(--line-soft); border-radius: var(--radius-sm);
+    padding: .8rem .9rem; outline: none; transition: border-color .2s, background .2s; color-scheme: dark;
+  }
+  input[type=tel] { direction: ltr; text-align: right; font-family: var(--latin); letter-spacing: .02em; }
+  input::placeholder { color: rgba(210, 198, 230, .4); }
+  input:focus { border-color: var(--lilac); background: rgba(255, 255, 255, .085); }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .choices { display: grid; gap: .55rem; }
+  .choices legend { float: right; width: 100%; font-family: var(--display); font-weight: 900; font-size: 1.25rem; color: var(--text-strong); margin-bottom: .4rem; }
+  .choice { position: relative; }
+  .choice input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .choice span {
+    display: flex; align-items: center; justify-content: space-between; gap: .8rem; min-height: 58px; padding: .7rem 1rem;
+    border-radius: 14px; border: 1px solid var(--line-soft); background: rgba(255, 255, 255, .04);
+    font-family: var(--display); font-weight: 900; font-size: 1.1rem; color: var(--text);
+    transition: border-color .2s, background .2s, color .2s, transform .16s var(--ease);
+  }
+  .choice small { font-family: var(--sans); font-size: .82rem; font-weight: 400; color: var(--muted); text-align: end; }
+  .choice input:checked + span { border-color: var(--lilac); color: var(--text-strong); background: linear-gradient(160deg, rgba(192, 130, 226, .24), rgba(97, 165, 250, .12)); box-shadow: inset 0 0 0 1px var(--lilac); }
+  .choice input:active + span { transform: scale(.98); }
+  .choice input:focus-visible + span { outline: 2px solid var(--orchid); outline-offset: 3px; }
+  .club:not([hidden]) { animation: open .35s var(--ease); }
+  @keyframes open { from { opacity: 0; transform: translateY(-6px); } }
+  .wide { width: 100%; }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .err { font-size: .92rem; color: #FFB4C8; min-height: 1em; }
+  .err :global(a) { color: var(--text-strong); text-decoration: underline; }
+  .done { display: grid; justify-items: center; text-align: center; gap: .55rem; padding: 1rem 0 .4rem; }
+  .check { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(140deg, #E9B8F7, #9DBDFB); margin-bottom: .4rem; animation: pop .6s cubic-bezier(.2, 1.4, .4, 1) backwards; }
+  .check svg { width: 34px; height: 34px; fill: none; stroke: #1A0B2E; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  @keyframes pop { from { transform: scale(.5); opacity: 0; } }
+  .done h3 { font-family: var(--display); font-weight: 900; font-size: clamp(1.4rem, 2vw + 1rem, 1.8rem); line-height: 1.2; }
+  .linkbtn { background: none; border: 0; padding: .4rem 0; cursor: pointer; color: var(--orchid); text-decoration: underline; text-underline-offset: 3px; font-size: .92rem; }
+  @media (prefers-reduced-motion: reduce) { .club:not([hidden]) { animation: none; } }
+
+  /* ───────── the topic ───────── */
+  .topic {
+    display: grid; gap: 1.1rem; justify-items: start; padding: clamp(1.6rem, 5vw, 3.2rem);
+    border-radius: calc(var(--radius) + 8px); border: 1px solid var(--line);
+    background: radial-gradient(70% 110% at 100% 0%, rgba(255, 231, 0, .07), transparent 60%), linear-gradient(170deg, rgba(43, 18, 71, .6), rgba(20, 10, 38, .75));
+  }
+  .topic-title { font-size: clamp(2rem, 3.6vw + 1rem, 3.6rem); line-height: 1.1; max-width: 17ch; }
+  .tags { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .4rem; }
+
+  /* ───────── the speaker ───────── */
+  .speaker {
+    display: grid; gap: 1.8rem; justify-items: center; text-align: center; padding: clamp(1.6rem, 5vw, 3.2rem);
+    border-radius: calc(var(--radius) + 8px); border: 1px solid var(--line);
+    background: radial-gradient(70% 90% at 50% 0%, rgba(192, 130, 226, .18), transparent 65%), linear-gradient(180deg, rgba(43, 18, 71, .55), rgba(27, 13, 49, .55));
+  }
+  .ring { width: clamp(160px, 42vw, 240px); aspect-ratio: 1; border-radius: 50%; padding: 4px; background: linear-gradient(135deg, var(--sky), var(--lilac)); box-shadow: 0 30px 60px -28px rgba(192, 130, 226, .8); flex: none; }
+  .ring :global(img) { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+  .sp-text { display: grid; gap: .8rem; justify-items: center; }
+  .sp-text .eyebrow { justify-self: center; }
+  .sp-text h2 { font-size: clamp(2rem, 3.5vw + 1rem, 3.2rem); }
+  .role { font-size: 1.1rem; color: var(--orchid); font-weight: 500; }
+  @media (max-width: 819px) { .role .sep { display: none; } .role .cbo { display: block; } }
+  .sp-about { max-width: 52ch; }
+  @media (min-width: 820px) {
+    .speaker { grid-template-columns: auto 1fr; text-align: start; justify-items: start; gap: 3rem; align-items: center; }
+    .sp-text { justify-items: start; }
+    .sp-text .eyebrow { justify-self: start; }
+  }
+
+  /* ───────── getting there ───────── */
+  .gt { display: grid; gap: 1.6rem; }
+  @media (min-width: 960px) { .gt { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); gap: 2.5rem; align-items: start; } }
+  .tabs { display: flex; gap: .4rem; margin-bottom: .8rem; overflow-x: auto; scrollbar-width: none; }
+  .tabs button { flex: none; font-size: .95rem; font-weight: 500; color: var(--muted); min-height: 44px; padding: 0 1rem; border-radius: 999px; cursor: pointer; background: rgba(255, 255, 255, .04); border: 1px solid var(--line-soft); transition: all .2s; }
+  .tabs button[aria-selected=true] { color: var(--text-strong); border-color: var(--lilac); background: rgba(192, 130, 226, .16); }
+  #map { height: min(62vh, 480px); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #120822; position: relative; }
+  .map-wait { display: grid; place-items: center; height: 100%; padding: 1rem; text-align: center; }
+  .map-wait :global(a) { color: var(--orchid); text-decoration: underline; }
+  .how { display: grid; gap: .9rem; }
+  .how h3 { font-family: var(--display); font-weight: 900; font-size: 1.3rem; }
+  .steps { display: grid; gap: .7rem; counter-reset: s; }
+  .steps li { position: relative; padding-inline-start: 2.4rem; counter-increment: s; line-height: 1.6; }
+  .steps li::before { content: counter(s); position: absolute; inset-inline-start: 0; top: .1rem; width: 1.65rem; height: 1.65rem; border-radius: 50%; display: grid; place-items: center; font-family: var(--latin); font-size: .8rem; font-weight: 600; color: #1A0B2E; background: linear-gradient(140deg, #E9B8F7, #9DBDFB); }
+  .pk { display: grid; gap: .55rem; }
+  .pk button { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: .8rem; padding: .75rem .9rem; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line-soft); transition: border-color .2s; }
+  .pk button:hover, .pk button:focus-visible { border-color: var(--lilac); }
+  .pk b { display: block; font-weight: 600; font-size: .98rem; }
+  .pk small { font-size: .82rem; color: var(--muted); }
+  .pk .d { margin-inline-start: auto; font-size: .82rem; color: var(--text); white-space: nowrap; }
+
+  /* map pins and popups live inside MapLibre's DOM; EY's yellow only on its own pin */
+  :global(.ey-page .pin) { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50% 50% 50% 6px; transform: rotate(-45deg); font-family: var(--latin); font-weight: 600; font-size: 14px; box-shadow: 0 6px 16px rgba(0, 0, 0, .45); border: 2px solid rgba(255, 255, 255, .85); }
+  :global(.ey-page .pin span) { transform: rotate(45deg); }
+  :global(.ey-page .pin.r) { background: linear-gradient(160deg, #E3A7F2, #8C5BD8); color: #fff; }
+  :global(.ey-page .pin.e) { background: #FFE700; color: #2E2E38; font-weight: 700; font-size: 13px; }
+  :global(.ey-page .pin.p) { width: 28px; height: 28px; border-radius: 8px; transform: none; background: #2B6BE0; color: #fff; font-size: 13px; }
+  :global(.ey-page .pin.t) { width: 28px; height: 28px; border-radius: 50%; transform: none; background: var(--ink-1); color: #fff; font-size: 14px; border-color: var(--sky); }
+  :global(.ey-page .pin.p span), :global(.ey-page .pin.t span) { transform: none; }
+  :global(.ey-page .maplibregl-map) { font-family: var(--sans); }
+  :global(.ey-page .maplibregl-popup-content) { background: var(--ink-1); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.5; direction: rtl; text-align: right; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+  :global(.ey-page .maplibregl-popup-content b) { color: var(--text-strong); }
+  :global(.ey-page .maplibregl-popup-content a) { color: var(--orchid); }
+  :global(.ey-page .maplibregl-popup-anchor-bottom .maplibregl-popup-tip) { border-top-color: var(--ink-1); }
+  :global(.ey-page .maplibregl-popup-anchor-top .maplibregl-popup-tip) { border-bottom-color: var(--ink-1); }
+  :global(.ey-page .maplibregl-ctrl-group) { background: var(--ink-1) !important; border: 1px solid var(--line); }
+  :global(.ey-page .maplibregl-ctrl-group button + button) { border-top-color: var(--line) !important; }
+  :global(.ey-page .maplibregl-ctrl-group button .maplibregl-ctrl-icon) { filter: invert(1); }
+  :global(.ey-page .maplibregl-ctrl-attrib) { direction: ltr; font-size: 10px; }
+  :global(.ey-page .maplibregl-ctrl-attrib.maplibregl-compact) { background: rgba(14, 6, 28, .75) !important; color: var(--muted); }
+  :global(.ey-page .maplibregl-ctrl-attrib a) { color: var(--text) !important; }
+  :global(.ey-page .maplibregl-ctrl-attrib-button) { filter: invert(1); }
+  :global(.ey-page .maplibregl-cooperative-gesture-screen) { font-family: var(--sans); font-size: 17px; font-weight: 600; direction: rtl; }
+</style>

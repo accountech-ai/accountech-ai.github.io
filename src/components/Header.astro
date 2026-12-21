@@ -10,7 +10,10 @@ const NAV = [
   { href: 'content/', label: 'ידע מקצועי' },
   { href: 'partners/', label: 'שותפים' },
   { href: 'gallery/', label: 'גלריה' },
-  { href: 'bridgewise/', label: 'Bridgewise', hot: true },
+  { href: 'ey/', label: 'EY', hot: true },
+  // Bridgewise is postponed (21.12): its page waits in src/pages/_bridgewise/. To bring it back,
+  // git mv src/pages/_bridgewise src/pages/bridgewise and put this line back in:
+  // { href: 'bridgewise/', label: 'Bridgewise', hot: true },
 ];
 const path = Astro.url.pathname;
 const isActive = (href: string) => path.startsWith(url(href));
