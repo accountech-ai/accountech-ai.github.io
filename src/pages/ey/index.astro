@@ -32,9 +32,11 @@ const FORM = {
   origin: 'entry.66582956',
   club: 'entry.1208494406',
 };
-/* 60 seats. The count is the Sheet's own tab "מונה" (unique phones, numbers only), published to the web as CSV.
-   Until url is set, or if it fails to load, the page shows the cap without a count. */
-const SEATS = { cap: 60, url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR5PIqbl0N0z0v3rHVFe-UDf_oOp8JW0SAW7F7pzbWQy1n3nc2Q4ZkhaIFR-j4GKxdTCV2LNPb2cR5S/pub?gid=1002&single=true&output=csv' };
+/* 60 seats, numbers only on both ends:
+   live = the form's Apps Script web app ("הרצאה ב-EY · נעילה ב-60"): real-time {registered, cap, open}; the same script closes the form at 60.
+   url  = the Sheet's "מונה" tab published as CSV (a few minutes behind), used if live fails.
+   With neither, the page shows the cap without a count. */
+const SEATS = { cap: 60, live: '', url: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR5PIqbl0N0z0v3rHVFe-UDf_oOp8JW0SAW7F7pzbWQy1n3nc2Q4ZkhaIFR-j4GKxdTCV2LNPb2cR5S/pub?gid=1002&single=true&output=csv' };
 const ORIGIN = { member: 'AccountechAI', other: 'מועדון אחר', none: 'לא חלק מאף מועדון' };
 /* public, paid parking near Midtown - OpenStreetMap, 22.11.2026 (the old /rsvp page) */
 const PARKING = [
@@ -138,7 +140,7 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
 
       <div class="done full" id="full" hidden>
         <h3>ההרשמה מלאה. <span class="grad">כל 60 המקומות נתפסו.</span></h3>
-        <p class="muted">תודה על ההתעניינות 💜 מי שכבר נרשם/ה יכול/ה לעדכן פרטים מהמכשיר שבו נרשם/ה.</p>
+        <p class="muted">תודה על ההתעניינות 💜 נתראה באירועים הבאים של המועדון.</p>
       </div>
 
       <div class="done" id="done" hidden>
@@ -338,6 +340,7 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
     }
     const ans = v as Ans;
     const go = $<HTMLButtonElement>('go'); go.disabled = true; go.textContent = 'שולחים…';
+    if (isFull(await getCount())) { go.disabled = false; go.textContent = 'הרשמה'; showFull(); $('rsvp').scrollIntoView({ block: 'start' }); return; }
     const body = new URLSearchParams();
     for (const [k, val] of fields(ans)) body.set(k, val);
     try {
@@ -354,29 +357,44 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
     }
   });
 
-  /* ───────── 60 seats: read the published count, show what's left, close the form when full ───────── */
-  async function seats() {
-    if (!SEATS.url) return;
+  /* ───────── 60 seats ─────────
+     live: the form's own Apps Script (doGet → {registered, cap, open}), real time; it also closes the form at 60.
+     url: the Sheet's published "מונה" tab, a few minutes behind - the fallback. Both carry numbers only. */
+  type Count = { registered: number; cap: number; open: boolean };
+  async function getCount(): Promise<Count | null> {
+    if (SEATS.live) {
+      try {
+        const j = await (await fetch(`${SEATS.live}?t=${Date.now()}`)).json();
+        if (Number.isFinite(j.registered)) return { registered: j.registered, cap: j.cap || SEATS.cap, open: j.open !== false };
+      } catch { /* fall through to the sheet */ }
+    }
+    if (!SEATS.url) return null;
     try {
-      const r = await fetch(`${SEATS.url}&t=${Date.now()}`, { cache: 'no-store' });
-      const row = (await r.text()).trim().split(/\r?\n/)[1] || '';
+      const row = (await (await fetch(`${SEATS.url}&t=${Date.now()}`, { cache: 'no-store' })).text()).trim().split(/\r?\n/)[1] || '';
       const n = parseInt(row.split(',')[0], 10);
-      if (!Number.isFinite(n)) return;
-      const left = Math.max(0, SEATS.cap - n);
-      if (left > 0) {
-        const txt = left <= 10 ? `נשארו רק ${left} מקומות!` : `נשארו ${left} מתוך ${SEATS.cap} מקומות`;
-        $('seatsRow').textContent = txt;
-        $('seatsNote').innerHTML = `${esc(txt)} · כל הקודם זוכה.`;
-        if (left <= 10) $('seatsNote').classList.add('hot');
-        return;
-      }
-      /* full: a device that already registered keeps its "done" card and can still update */
-      $('seatsRow').textContent = 'ההרשמה מלאה';
-      $('seatsNote').textContent = `כל ${SEATS.cap} המקומות נתפסו.`;
-      document.querySelector('.ticket .chip.live')?.replaceChildren('ההרשמה מלאה');
-      document.querySelectorAll<HTMLAnchorElement>('a[href="#rsvp"]').forEach((a) => (a.textContent = 'ההרשמה מלאה'));
-      if (!store.get(DONE)) { $('f').hidden = true; $('done').hidden = true; $('full').hidden = false; }
-    } catch { /* keep the static cap text */ }
+      return Number.isFinite(n) ? { registered: n, cap: SEATS.cap, open: n < SEATS.cap } : null;
+    } catch { return null; }
+  }
+  const isFull = (c: Count | null) => !!c && (!c.open || c.registered >= c.cap);
+  function showFull() {
+    $('seatsRow').textContent = 'ההרשמה מלאה';
+    $('seatsNote').textContent = `כל ${SEATS.cap} המקומות נתפסו.`;
+    $('seatsNote').classList.remove('hot');
+    document.querySelector('.ticket .chip.live')?.replaceChildren('ההרשמה מלאה');
+    document.querySelectorAll<HTMLAnchorElement>('a[href="#rsvp"]').forEach((a) => (a.textContent = 'ההרשמה מלאה'));
+    $('change').hidden = true; // the form is closed, so there is nothing to update
+    if (store.get(DONE)) { $('f').hidden = true; $('full').hidden = true; $('done').hidden = false; }
+    else { $('f').hidden = true; $('done').hidden = true; $('full').hidden = false; }
+  }
+  async function seats() {
+    const c = await getCount();
+    if (!c) return; // keep the static "מוגבל ל-60" text
+    if (isFull(c)) return showFull();
+    const left = c.cap - c.registered;
+    const txt = left <= 10 ? `נשארו רק ${left} מקומות!` : `נשארו ${left} מתוך ${c.cap} מקומות`;
+    $('seatsRow').textContent = txt;
+    $('seatsNote').textContent = `${txt} · כל הקודם זוכה.`;
+    $('seatsNote').classList.toggle('hot', left <= 10);
   }
   seats();
 
