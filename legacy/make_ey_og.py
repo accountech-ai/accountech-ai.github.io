@@ -17,7 +17,7 @@ CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 CARD = {
     "eyebrow": "הרצאה פתוחה לכולם · הרשמה · איך מגיעים",
     "place":   "EY",
-    "speaker": "ציון ששון · שותף ב-EY ישראל",
+    "speaker": "ציון ששון · שותף בכיר ב-EY ישראל",
     "when":    "יום ראשון 27.12 · 19:00 · מידטאון, תל אביב",
     "topic":   "החלטות עסקיות ועתיד עולם ראיית החשבון",
 }
