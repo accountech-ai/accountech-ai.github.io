@@ -6,7 +6,7 @@ so the link pasted into WhatsApp shows what it is. Cloned from make_bridgewise_o
 
 Same recipe as make_og.py: an HTML card from the real brand assets, shot with
 headless Chrome. The copy lives in CARD below - keep it in step with EVENT in
-src/pages/ey/index.astro. Writes public/og/ey.jpg, the page's og:image.
+src/pages/ey/index.astro. Writes public/og/ey-deal.jpg, the page's og:image.
 """
 import base64, pathlib, subprocess, sys, tempfile
 
@@ -19,7 +19,7 @@ CARD = {
     "place":   "EY",
     "speaker": "ציון ששון · שותף בכיר ב-EY ישראל",
     "when":    "יום ראשון 27.12 · 19:00 · מידטאון, תל אביב",
-    "topic":   "מאחורי הקלעים של עסקה",
+    "topic":   "איך נולדת עסקה · מהשיחה הראשונה ועד החתימה",
 }
 
 
@@ -93,7 +93,7 @@ bdi{{direction:ltr}}
                        check=True, capture_output=True)
 
     from PIL import Image
-    jpg = HERE.parent / "public" / "og" / "ey.jpg"
+    jpg = HERE.parent / "public" / "og" / "ey-deal.jpg"
     Image.open(png).convert("RGB").save(jpg, quality=88, optimize=True, progressive=True)
     print(f"{png.name} {png.stat().st_size // 1024} KB   {jpg.name} {jpg.stat().st_size // 1024} KB")
     return 0
