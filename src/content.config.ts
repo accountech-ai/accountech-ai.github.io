@@ -65,6 +65,8 @@ const meetings = defineCollection({
     summary: z.array(z.string()).default([]),
     reels: z.array(reel).default([]),
     album: reference('albums').optional(),
+    /** a 9:16 still under src/assets/ for the card of a meeting that has no reel */
+    cover: z.string().optional(),
     links,
     /** touches markets or investing: the page carries the "not investment advice" line */
     market: z.boolean().default(false),

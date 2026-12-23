@@ -116,6 +116,15 @@
     "previewBytes": 263505,
     "source": "matoki-recap-v2.mp4"
   },
+  "m07-recap": {
+    "w": 720,
+    "h": 1280,
+    "duration": 37.7,
+    "bytes": 1934217,
+    "preview": true,
+    "previewBytes": 47232,
+    "source": "harosh-recap-v2.mp4"
+  },
   "news-ep01": {
     "w": 720,
     "h": 1280,

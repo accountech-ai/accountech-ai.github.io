@@ -1,6 +1,7 @@
 ---
 /** An episode as a 9:16 card, like a reel in the grid. Its cover moves when you reach it. */
-import type { Video } from '../lib/media';
+import { Image } from 'astro:assets';
+import { img, type Video } from '../lib/media';
 import { ddmm, pad2, oneLine } from '../lib/site';
 interface Props {
   href: string;
@@ -10,11 +11,13 @@ interface Props {
   title: string;
   sub?: string;
   video?: Video | null;
+  /** a still under src/assets/, shown when there is no video */
+  still?: string;
   draft?: boolean;
   /** smaller type for dense grids */
   compact?: boolean;
 }
-const { href, n, date, kicker, title, sub, video, draft = false, compact = false } = Astro.props;
+const { href, n, date, kicker, title, sub, video, still, draft = false, compact = false } = Astro.props;
 ---
 <a class:list={['ep-card', { compact }]} href={href} data-preview-host>
   <div class="media">
@@ -25,6 +28,8 @@ const { href, n, date, kicker, title, sub, video, draft = false, compact = false
           <video data-preview data-src={video.preview} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" width={video.w} height={video.h}></video>
         )}
       </>
+    ) : still ? (
+      <Image src={img(still)} alt="" widths={[360, 720]} sizes="(min-width: 700px) 300px, 50vw" loading="lazy" />
     ) : (
       <div class="soon" aria-hidden="true"><span>בקרוב</span></div>
     )}

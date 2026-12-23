@@ -168,8 +168,9 @@ const held = meetings.length;
         lead={`מרצים מהתעשייה, סדנאות ומפגשי חוץ: מי הגיע, על מה דיברנו, הסרטונים והתמונות. ${held > 0 ? `עד עכשיו ${held} מפגשים.` : ''}`}
         more={{ href: url('cohort-a/'), label: 'לכל המפגשים' }}
       />
+      {/* newest first: the row shows five, the rest are a scroll away */}
       <ul class="shelf" aria-label="המפגשים של המועדון">
-        {cards.map(({ m, sub, cover }) => (
+        {[...cards].reverse().map(({ m, sub, cover }) => (
           <li>
             <EpisodeCard
               href={epHref(m.data.n)}
@@ -178,7 +179,7 @@ const held = meetings.length;
               kicker={m.data.kicker}
               title={m.data.title}
               sub={sub}
-              video={cover?.video}
+              video={cover?.video} still={m.data.cover}
               draft={!m.data.published}
               compact
             />

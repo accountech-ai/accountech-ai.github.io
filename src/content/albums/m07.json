@@ -1,0 +1,19 @@
+{
+  "title": "מפגש 07 · מוטי הרוש",
+  "date": "2026-12-20",
+  "published": true,
+  "order": 0,
+  "meeting": 7,
+  "place": "אוניברסיטת רייכמן",
+  "cover": "photos/m07/motti-debt-equity.jpg",
+  "photos": [
+    {
+      "src": "photos/m07/motti-debt-equity.jpg",
+      "alt": "מוטי הרוש מסביר את ההבדל בין משקיע חוב למשקיע הון"
+    },
+    {
+      "src": "photos/m07/motti-smile.jpg",
+      "alt": "מוטי הרוש מרצה במועדון"
+    }
+  ]
+}

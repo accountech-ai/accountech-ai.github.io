@@ -28,7 +28,7 @@ const held = meetings.filter((m) => m.data.published).length;
             kicker={m.data.kicker}
             title={m.data.title}
             sub={sub}
-            video={cover?.video}
+            video={cover?.video} still={m.data.cover}
             draft={!m.data.published}
           />
         </li>
