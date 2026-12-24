@@ -17,6 +17,7 @@ import routes from '../../data/ey-route.json';
 const zion = img('people/zion-sason.jpg');
 const EVENT = {
   start: '2026-12-27T19:00:00+02:00',
+  closes: '2026-12-24T11:00:00+02:00', // registration closes, full or not (Ido, 24.12); the form's script closes it at the same minute
   day: 'יום ראשון',
   date: '27.12',
   time: '19:00',
@@ -112,9 +113,9 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
     <div class="rsvp-intro reveal">
       <span class="eyebrow">Registration</span>
       <h2 id="rsvp-title">נרשמים</h2>
-      <p class="lead">ההרצאה במשרדי <bdi>EY</bdi> במידטאון, צמוד לתחנת רכבת השלום. היא פתוחה לכולם, וההרשמה לוקחת חצי דקה.</p>
+      <p class="lead">ההרצאה במשרדי <bdi>EY</bdi> במידטאון, צמוד לתחנת רכבת השלום.<span id="openNote"> היא פתוחה לכולם, וההרשמה לוקחת חצי דקה.</span></p>
       <p class="seats-note" id="seatsNote">מספר המקומות מוגבל ל-<bdi>60</bdi> נרשמים, כל הקודם זוכה.</p>
-      <p class="muted small">משהו השתנה? חוזרים לכאן ומעדכנים את הפרטים, כמה פעמים שצריך.</p>
+      <p class="muted small" id="editNote">משהו השתנה? חוזרים לכאן ומעדכנים את הפרטים, כמה פעמים שצריך.</p>
     </div>
 
     <div class="rsvp card reveal">
@@ -140,7 +141,7 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
       </form>
 
       <div class="done full" id="full" hidden>
-        <h3>ההרשמה מלאה. <span class="grad">כל 60 המקומות נתפסו.</span></h3>
+        <h3 id="fullTitle">ההרשמה מלאה. <span class="grad">כל 60 המקומות נתפסו.</span></h3>
         <p class="muted">תודה על ההתעניינות 💜 נתראה באירועים הבאים של המועדון.</p>
       </div>
 
@@ -341,7 +342,8 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
     }
     const ans = v as Ans;
     const go = $<HTMLButtonElement>('go'); go.disabled = true; go.textContent = 'שולחים…';
-    if (isFull(await getCount())) { go.disabled = false; go.textContent = 'הרשמה'; showFull(); $('rsvp').scrollIntoView({ block: 'start' }); return; }
+    const c = await getCount();
+    if (isOver() || isFull(c)) { go.disabled = false; go.textContent = 'הרשמה'; showFull(c); $('rsvp').scrollIntoView({ block: 'start' }); return; }
     const body = new URLSearchParams();
     for (const [k, val] of fields(ans)) body.set(k, val);
     try {
@@ -380,26 +382,35 @@ const mapData = { points: P, parking: PARKING, car: routes.car.line, walkH: rout
     } catch { return null; }
   }
   const isFull = (c: Count | null) => !!c && (!c.open || c.registered >= c.cap);
-  function showFull() {
-    $('seatsRow').textContent = 'ההרשמה מלאה';
-    $('seatsNote').textContent = `כל ${SEATS.cap} המקומות נתפסו.`;
+  const isOver = () => Date.now() >= new Date(EVENT.closes).getTime();
+  function showFull(c: Count | null) {
+    const full = !!c && c.registered >= c.cap; // otherwise it closed on time, with seats left
+    const label = full ? 'ההרשמה מלאה' : 'ההרשמה נסגרה';
+    $('rsvp-title').textContent = label;
+    $('openNote').hidden = $('editNote').hidden = true;
+    if (!full) $('fullTitle').textContent = 'ההרשמה להרצאה נסגרה.';
+    $('seatsRow').textContent = label;
+    $('seatsNote').textContent = full ? `כל ${SEATS.cap} המקומות נתפסו.` : 'נרשמתם? נתראה ביום ראשון.';
     $('seatsNote').classList.remove('hot');
-    document.querySelector('.ticket .chip.live')?.replaceChildren('ההרשמה מלאה');
-    document.querySelectorAll<HTMLAnchorElement>('a[href="#rsvp"]').forEach((a) => (a.textContent = 'ההרשמה מלאה'));
+    document.querySelector('.ticket .chip.live')?.replaceChildren(label);
+    document.querySelectorAll<HTMLAnchorElement>('a[href="#rsvp"]').forEach((a) => (a.textContent = label));
     $('change').hidden = true; // the form is closed, so there is nothing to update
     if (store.get(DONE)) { $('f').hidden = true; $('full').hidden = true; $('done').hidden = false; }
     else { $('f').hidden = true; $('done').hidden = true; $('full').hidden = false; }
   }
   async function seats() {
     const c = await getCount();
+    if (isOver()) return showFull(c);
     if (!c) return; // keep the static "מוגבל ל-60" text
-    if (isFull(c)) return showFull();
+    if (isFull(c)) return showFull(c);
     const left = c.cap - c.registered;
     const txt = left <= 10 ? `נשארו רק ${left} מקומות!` : `נשארו ${left} מתוך ${c.cap} מקומות`;
     $('seatsRow').textContent = txt;
     $('seatsNote').textContent = `${txt} · כל הקודם זוכה.`;
     $('seatsNote').classList.toggle('hot', left <= 10);
   }
+  if (isOver()) showFull(null); // no waiting for the count
+  else setTimeout(seats, Math.min(new Date(EVENT.closes).getTime() - Date.now() + 500, 2 ** 31 - 1)); // a page left open closes too
   seats();
 
   /* ───────── map: MapLibre on OpenFreeMap (no key, no Referer check), loaded when it comes near ───────── */
