@@ -1,0 +1,39 @@
+{
+  "title": "מפגש 08 · ציון ששון במשרדי EY",
+  "date": "2026-12-27",
+  "published": true,
+  "order": 0,
+  "meeting": 8,
+  "place": "משרדי EY",
+  "cover": "photos/m08/room.jpg",
+  "photos": [
+    {
+      "src": "photos/m08/zion-title.jpg",
+      "alt": "ציון ששון פותח את ההרצאה מול השקף איך נולדת עסקה"
+    },
+    {
+      "src": "photos/m08/room.jpg",
+      "alt": "האולם במשרדי EY בזמן ההרצאה"
+    },
+    {
+      "src": "photos/m08/zion-talk.jpg",
+      "alt": "ציון ששון מסביר לאן הולך הכסף בעסקה"
+    },
+    {
+      "src": "photos/m08/hall.jpg",
+      "alt": "מבט מהקהל על ההרצאה במשרדי EY"
+    },
+    {
+      "src": "photos/m08/hall-back.jpg",
+      "alt": "הקהל וציון ששון מול שקף Primary ו-Secondary"
+    },
+    {
+      "src": "photos/m08/zion-money.jpg",
+      "alt": "ציון ששון ליד המסך בזמן ההרצאה"
+    },
+    {
+      "src": "photos/m08/before.jpg",
+      "alt": "פיצות ושיחות לפני ההרצאה"
+    }
+  ]
+}

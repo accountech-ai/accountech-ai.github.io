@@ -13,8 +13,8 @@ export default defineConfig({
   build: { format: 'directory' },
   integrations: [
     sitemap({
-      // the hand-made pages in public/ (checkin, rsvp) never reach the sitemap; admin is noindex
-      filter: (page) => !/\/admin\//.test(page),
+      // the hand-made pages in public/ (checkin, rsvp) never reach the sitemap; admin is noindex, ey only forwards
+      filter: (page) => !/\/(admin|ey)\//.test(page),
     }),
   ],
   devToolbar: { enabled: false },

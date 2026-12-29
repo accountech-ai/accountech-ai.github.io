@@ -2,7 +2,7 @@
   "name": "EY Israel",
   "order": 4,
   "published": true,
-  "role": "אירחו את הרצאת החוץ הראשונה של המועדון",
+  "role": "אירחו את שתי הרצאות החוץ של המועדון",
   "about": [
     "תודה ענקית ל-EY Israel על האירוח והמפגש."
   ],
@@ -13,5 +13,5 @@
       "h": 64
     }
   ],
-  "note": "Only the thanks line from the meeting-5 recap is public so far."
+  "note": "Hosted meetings 5 (29.11) and 8 (27.12). The thanks line is from the meeting-5 recap."
 }

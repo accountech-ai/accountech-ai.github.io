@@ -125,6 +125,15 @@
     "previewBytes": 47232,
     "source": "harosh-recap-v2.mp4"
   },
+  "m08-recap": {
+    "w": 720,
+    "h": 1280,
+    "duration": 50,
+    "bytes": 2607164,
+    "preview": true,
+    "previewBytes": 28910,
+    "source": "zion-recap-v1.mp4"
+  },
   "news-ep01": {
     "w": 720,
     "h": 1280,
