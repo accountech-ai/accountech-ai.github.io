@@ -125,14 +125,50 @@
     "previewBytes": 47232,
     "source": "harosh-recap-v2.mp4"
   },
+  "m08-clip-back": {
+    "w": 720,
+    "h": 1280,
+    "duration": 5.2,
+    "bytes": 608376,
+    "preview": false,
+    "previewBytes": 0,
+    "source": "site-4848.mp4"
+  },
+  "m08-clip-class": {
+    "w": 720,
+    "h": 1280,
+    "duration": 6.4,
+    "bytes": 672554,
+    "preview": false,
+    "previewBytes": 0,
+    "source": "site-4835v.mp4"
+  },
+  "m08-clip-money": {
+    "w": 720,
+    "h": 1280,
+    "duration": 4.8,
+    "bytes": 514982,
+    "preview": false,
+    "previewBytes": 0,
+    "source": "site-4847.mp4"
+  },
+  "m08-clip-zion": {
+    "w": 720,
+    "h": 1280,
+    "duration": 8.9,
+    "bytes": 1114283,
+    "preview": false,
+    "previewBytes": 0,
+    "source": "site-4836.mp4"
+  },
   "m08-recap": {
     "w": 720,
     "h": 1280,
-    "duration": 50,
-    "bytes": 2607164,
+    "duration": 35,
+    "bytes": 4216237,
     "preview": true,
-    "previewBytes": 28910,
-    "source": "zion-recap-v1.mp4"
+    "previewBytes": 213839,
+    "source": "zion-recap-v2.mp4"
   },
   "news-ep01": {
     "w": 720,

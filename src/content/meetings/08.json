@@ -35,6 +35,30 @@
       "kind": "recap",
       "title": "איך נולדת עסקה: ציון ששון במשרדי EY",
       "published": true
+    },
+    {
+      "id": "m08-clip-zion",
+      "kind": "clip",
+      "title": "מהכיתה אל הבמה",
+      "published": true
+    },
+    {
+      "id": "m08-clip-money",
+      "kind": "clip",
+      "title": "לאן הולך הכסף",
+      "published": true
+    },
+    {
+      "id": "m08-clip-back",
+      "kind": "clip",
+      "title": "המבט מאחור",
+      "published": true
+    },
+    {
+      "id": "m08-clip-class",
+      "kind": "clip",
+      "title": "כיתה שלמה במשרדי EY",
+      "published": true
     }
   ],
   "album": "m08",
